@@ -25,7 +25,6 @@ export function init() {
   pageLinks(lenis);
   magnetic();
   if (home) {
-    heroSheets();
     background();
     manifesto();
     featuredPan();
@@ -129,16 +128,6 @@ function magnetic() {
     });
     el.addEventListener('pointerleave', () => { x(0); y(0); });
   }
-}
-
-// Lembar bergeser ke susunan sejajar saat meninggalkan hero, memperkenalkan tiga bidang.
-function heroSheets() {
-  gsap.matchMedia().add('(min-width: 901px)', () => {
-    gsap.to('.hero-sheet', {
-      x: (i) => -i * 18, y: (i) => i * 12, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
-    });
-  });
 }
 
 // Judul utama: terbuka per baris. Hierarki: nama halaman muncul pertama.

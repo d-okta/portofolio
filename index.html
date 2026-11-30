@@ -36,20 +36,13 @@
         <a class="btn btn-ghost" href="#kontak" data-magnetic><span class="roll"><span lang="id">Kontak</span><span lang="en">Contact</span></span></a>
       </div>
     </div>
-    <nav class="hero-sheets" aria-label="Portfolio">
-      <a class="hero-sheet" href="/programming/" data-curtain="Programming">
-        <img src="/img/sgn.webp" alt="" width="1366" height="850" fetchpriority="high">
-        <span><b>Programming</b><span>Smart Global Nusantara</span></span>
-      </a>
-      <a class="hero-sheet" href="/uiux/" data-curtain="UI/UX">
-        <img src="/img/cetak-monokrom.webp" alt="" width="1600" height="1000">
-        <span><b>UI/UX</b><span>Web Cetak</span></span>
-      </a>
-      <a class="hero-sheet" href="/video/" data-curtain="Video">
-        <img src="/video/xploration.webp" alt="" width="1600" height="900">
-        <span><b>Video</b><span>Aftermovie Xploration</span></span>
-      </a>
-    </nav>
+    <div class="hero-wheel">
+      <nav class="wheel-stage" aria-label="Portfolio">
+        <p class="wheel-center"><span lang="id">Karya<br>pilihan</span><span lang="en">Selected<br>work</span></p>
+        <div class="wheel-rotor"><!--wheel--></div>
+      </nav>
+      <label class="wheel-pause"><input type="checkbox"><span lang="id">Jeda putaran</span><span lang="en">Pause rotation</span></label>
+    </div>
   </section>
 
   <section class="manifesto" aria-label="Cara kerja">
@@ -152,6 +145,7 @@
     </div>
   </section>
 </main>
+<!--wheel:dialogs-->
 <!--footer-->
 <script type="module" src="/src/main.ts"></script>
 </body>

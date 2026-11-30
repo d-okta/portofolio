@@ -167,6 +167,13 @@ function footer() {
 }
 
 export const blocks: Record<string, () => string> = {
+  wheel: () => [...featured, 'web-cetak', 'v-xploration'].map((id, i) => {
+    const p = byId(id);
+    const src = p.video ? `/video/${p.video}.webp` : `/img/${p.img}.webp`;
+    const open = p.video ? 'href="/video/"' : `href="#d-${p.id}" data-open="d-${p.id}" aria-haspopup="dialog"`;
+    return `<div class="wheel-spoke" style="--angle: ${i * 60}deg"><a class="wheel-card" ${open}><img src="${src}" alt="" width="320" height="200" decoding="async"><span>${esc(p.title)}</span></a></div>`;
+  }).join(''),
+  'wheel:dialogs': () => dialog(byId('web-cetak')),
   'header:home': () => header('home'),
   'header:programming': () => header('programming'),
   'header:uiux': () => header('uiux'),

@@ -112,16 +112,22 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .hero-title { font-size: clamp(3rem, 8.2vw, 9rem); }
 .hero-sub { max-width: 34ch; font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.4; margin: 1.75rem 0 2rem; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; }
-.hero-wheel { position: absolute; inset: 0 0 0 auto; width: 50%; overflow: clip; }
-.wheel-stage { position: absolute; left: 28%; top: 50%; width: clamp(700px, 76vw, 1200px); container-type: inline-size; aspect-ratio: 1; transform: translateY(-50%); }
-.wheel-center { display: none; }
-.wheel-rotor { position: absolute; inset: 0; }
-.wheel-spoke { position: absolute; left: 50%; top: 50%; width: 25cqw; transform: translate(-50%, -50%) rotate(var(--angle)) translateX(34cqw) rotate(calc(-1 * var(--angle))); }
-.wheel-card { display: block; padding: .4rem; background: var(--bg); color: var(--ink); text-decoration: none; border: 1px solid var(--line); }
+.hero-wheel { position: absolute; inset: 0 0 0 auto; width: 55%; overflow: clip; }
+.wheel-stage { position: absolute; left: 12%; top: 50%; width: clamp(960px, 100vw, 1800px); container-type: inline-size; aspect-ratio: 1; transform: translateY(-50%); }
+.wheel-stage::before, .wheel-stage::after { content: ''; position: absolute; inset: 16%; border: 1px solid var(--line); border-radius: 50%; pointer-events: none; }
+.wheel-stage::after { inset: 13%; border-style: dashed; }
+.wheel-rotor { position: absolute; inset: 0; z-index: 1; }
+.wheel-spoke { position: absolute; left: 50%; top: 50%; width: 33cqw; transform: translate(-50%, -50%) rotate(var(--angle)) translateX(34cqw) rotate(calc(-1 * var(--angle))); }
+.wheel-card { display: block; color: var(--ink); text-decoration: none; }
+.wheel-sheet { display: block; padding: clamp(.65rem, 1.3vw, 1.25rem); background: var(--bg); border: 1px solid var(--ink); transform: rotate(var(--tilt)); transition: transform .35s var(--ease), border-color .25s; }
+.wheel-meta { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .75rem; font-size: .8125rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .wheel-card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; background: #E5E5E1; }
-.wheel-card > span { display: block; padding-top: .4rem; font-size: clamp(.75rem, 1vw, .875rem); line-height: 1.25; min-height: 2.5em; }
-.wheel-card:is(:hover, :focus-visible) { border-color: var(--accent); color: var(--accent); }
-.wheel-pause { position: absolute; right: var(--pad); bottom: 1rem; display: none; width: fit-content; min-height: 44px; padding: 0 .75rem; background: var(--bg); align-items: center; gap: .65rem; cursor: pointer; }
+.wheel-caption { display: grid; gap: .6rem; padding-top: 1rem; }
+.wheel-caption b { font-size: clamp(1.125rem, 2vw, 2rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+.wheel-caption > span { font-size: .875rem; color: var(--muted); text-decoration: underline; text-underline-offset: .2em; }
+.wheel-card:is(:hover, :focus-visible) .wheel-sheet { border-color: var(--accent); }
+.wheel-card:is(:hover, :focus-visible) .wheel-caption b { color: var(--accent); }
+.wheel-pause { position: absolute; z-index: 2; right: var(--pad); bottom: 1rem; display: none; width: fit-content; min-height: 44px; padding: 0 .75rem; background: var(--bg); align-items: center; gap: .65rem; cursor: pointer; }
 .wheel-pause input { width: 20px; height: 20px; accent-color: var(--accent); }
 /* Counter-rotation keeps screenshots readable while the collection turns. */
 @media (prefers-reduced-motion: no-preference) {
@@ -133,16 +139,19 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 }
 @media (hover: hover) and (pointer: fine) {
   .hero-wheel:hover :is(.wheel-rotor, .wheel-card) { animation-play-state: paused; }
+  .motion .wheel-card:hover .wheel-sheet { transform: rotate(0deg) scale(1.025); }
 }
 @keyframes wheel-turn { to { transform: rotate(360deg); } }
 /* Bring keyboard-focused work into the visible half of the wheel. */
 .wheel-stage:focus-within .wheel-rotor { animation: none; transform: rotate(var(--focus-turn, 180deg)); }
 .wheel-stage:focus-within .wheel-card { animation: none; transform: rotate(calc(-1 * var(--focus-turn, 180deg))); }
+.wheel-card:focus-visible .wheel-sheet { transform: none; }
 @media (max-width: 900px) {
   .hero { min-height: auto; grid-template-columns: 1fr; }
   .hero-title { font-size: clamp(2.5rem, 11vw, 6rem); }
-  .hero-wheel { position: relative; width: calc(100% + var(--pad)); height: 450px; }
-  .wheel-stage { width: 650px; left: max(0px, calc(100% - 350px)); }
+  .hero-wheel { position: relative; width: calc(100% + var(--pad)); height: 520px; }
+  .wheel-stage { width: 800px; left: max(24px, calc(100% - 340px)); }
+  .wheel-caption b { font-size: 1.25rem; }
 }
 
 /* ---------- Manifesto: teks terisi saat di-scroll ---------- */

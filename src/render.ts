@@ -171,7 +171,7 @@ export const blocks: Record<string, () => string> = {
     const p = byId(id);
     const src = p.video ? `/video/${p.video}.webp` : `/img/${p.img}.webp`;
     const open = p.video ? 'href="/video/"' : `href="#d-${p.id}" data-open="d-${p.id}" aria-haspopup="dialog"`;
-    return `<div class="wheel-spoke" style="--angle: ${i * 60}deg"><a class="wheel-card" ${open}><img src="${src}" alt="" width="320" height="200" decoding="async"><span>${esc(p.title)}</span></a></div>`;
+    return `<div class="wheel-spoke" style="--angle: ${180 + i * 60}deg; --tilt: ${i % 2 ? 6 : -6}deg"><a class="wheel-card" ${open}><span class="wheel-sheet"><span class="wheel-meta"><span>${t(fieldName[p.fields[0]])}</span><span>${String(i + 1).padStart(2, '0')} / 06</span></span><img src="${src}" alt="" width="640" height="400" decoding="async"><span class="wheel-caption"><b>${esc(p.title)}</b><span>${t({ id: p.video ? 'Tonton karya' : 'Buka proyek', en: p.video ? 'Watch work' : 'Open project' })}</span></span></span></a></div>`;
   }).join(''),
   'wheel:dialogs': () => dialog(byId('web-cetak')),
   'header:home': () => header('home'),

@@ -104,6 +104,7 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 /* ---------- Hero Beranda ---------- */
 .hero {
   position: relative; min-height: calc(100dvh - 64px); padding: clamp(2rem, 6vw, 5rem) var(--pad) clamp(2rem, 5vw, 3.5rem);
+  margin-bottom: max(0px, calc(clamp(538px, 56vw, 1008px) - 50dvh + 32px));
    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center;
 }
 .hero-text { max-width: none; }
@@ -112,7 +113,7 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .hero-title { font-size: clamp(3rem, 8.2vw, 9rem); }
 .hero-sub { max-width: 34ch; font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.4; margin: 1.75rem 0 2rem; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; }
-.hero-wheel { position: absolute; inset: 0 0 0 auto; width: 55%; overflow: clip; }
+.hero-wheel { position: absolute; inset: 0 0 0 auto; width: 55%; }
 .wheel-stage { position: absolute; left: 12%; top: 50%; width: clamp(960px, 100vw, 1800px); container-type: inline-size; aspect-ratio: 1; transform: translateY(-50%); }
 .wheel-stage::before, .wheel-stage::after { content: ''; position: absolute; inset: 16%; border: 1px solid var(--line); border-radius: 50%; pointer-events: none; }
 .wheel-stage::after { inset: 13%; border-style: dashed; }
@@ -127,15 +128,11 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .wheel-caption > span { font-size: .875rem; color: var(--muted); text-decoration: underline; text-underline-offset: .2em; }
 .wheel-card:is(:hover, :focus-visible) .wheel-sheet { border-color: var(--accent); }
 .wheel-card:is(:hover, :focus-visible) .wheel-caption b { color: var(--accent); }
-.wheel-pause { position: absolute; z-index: 2; right: var(--pad); bottom: 1rem; display: none; width: fit-content; min-height: 44px; padding: 0 .75rem; background: var(--bg); align-items: center; gap: .65rem; cursor: pointer; }
-.wheel-pause input { width: 20px; height: 20px; accent-color: var(--accent); }
 /* Counter-rotation keeps screenshots readable while the collection turns. */
 @media (prefers-reduced-motion: no-preference) {
   .motion .wheel-rotor { animation: wheel-turn 48s linear infinite; }
   .motion .wheel-card { animation: wheel-turn 48s linear infinite reverse; }
-  .motion .wheel-pause { display: flex; }
-  .wheel-stage:focus-within :is(.wheel-rotor, .wheel-card),
-  .hero-wheel:has(input:checked) :is(.wheel-rotor, .wheel-card) { animation-play-state: paused; }
+  .wheel-stage:focus-within :is(.wheel-rotor, .wheel-card) { animation-play-state: paused; }
 }
 @media (hover: hover) and (pointer: fine) {
   .hero-wheel:hover :is(.wheel-rotor, .wheel-card) { animation-play-state: paused; }
@@ -147,7 +144,7 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .wheel-stage:focus-within .wheel-card { animation: none; transform: rotate(calc(-1 * var(--focus-turn, 180deg))); }
 .wheel-card:focus-visible .wheel-sheet { transform: none; }
 @media (max-width: 900px) {
-  .hero { min-height: auto; grid-template-columns: 1fr; }
+  .hero { min-height: auto; grid-template-columns: 1fr; margin-bottom: 190px; }
   .hero-title { font-size: clamp(2.5rem, 11vw, 6rem); }
   .hero-wheel { position: relative; width: calc(100% + var(--pad)); height: 520px; }
   .wheel-stage { width: 800px; left: max(24px, calc(100% - 340px)); }

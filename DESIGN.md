@@ -41,6 +41,7 @@ Nomor bagian besar (`01`, `02`, `03`) untuk tiap bidang dan tirai cobalt yang me
 - Latar `#F2F2EE` netral dingin-hangat: menyatu dengan latar foto studio abu-abu.
 - Radius 0: kesan lembar karya, mengikuti bentuk screenshot dan frame video.
 - Tanpa kartu berbayang: karya ditampilkan sebagai gambar + teks, bukan kotak melayang.
-- Hero: pemilik memilih roda berputar untuk menampilkan enam karya. Thumbnail tetap tegak, berhenti saat hover/fokus, tersedia kontrol jeda untuk layar sentuh, dan statis pada reduced motion. Gerak memperlihatkan koleksi di hero tanpa mengikuti scroll halaman.
+- Hero: pemilik memilih roda berputar untuk menampilkan enam karya. Thumbnail tetap tegak, berhenti saat hover/fokus, dan statis pada reduced motion. Kontrol jeda dihapus atas permintaan pemilik. Gerak memperlihatkan koleksi di hero tanpa mengikuti scroll halaman.
 - Roda diperbesar dengan pusat melewati tepi kanan hero, hanya sebagian lingkaran terlihat. Fokus keyboard membawa karya ke sisi yang terlihat.
 - Lembar karya berukuran besar dengan kategori, nomor urut, dan judul; kemiringan kecil memperjelas susunan radial. Dua garis lintasan menunjukkan arah putaran ketika pusat roda berada di luar layar. Hover meluruskan lembar untuk membaca karya.
+- Roda tidak dipotong pada batas vertikal hero; ruang sebelum manifesto menampung jangkauan kartu. Pemotongan hanya terjadi di tepi horizontal layar.

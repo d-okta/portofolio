@@ -108,4 +108,9 @@ for (const r of $$('.roll')) {
 }
 
 // ---------- Gerak ----------
+const wheel = document.querySelector<HTMLElement>('.wheel-stage');
+wheel?.addEventListener('focusin', (e) => {
+  const spoke = (e.target as Element).closest<HTMLElement>('.wheel-spoke');
+  if (spoke) wheel.style.setProperty('--focus-turn', `${180 - parseFloat(spoke.style.getPropertyValue('--angle'))}deg`);
+});
 if (motion) import('./motion').then((m) => m.init());

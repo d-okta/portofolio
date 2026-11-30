@@ -42,3 +42,4 @@ Nomor bagian besar (`01`, `02`, `03`) untuk tiap bidang dan tirai cobalt yang me
 - Radius 0: kesan lembar karya, mengikuti bentuk screenshot dan frame video.
 - Tanpa kartu berbayang: karya ditampilkan sebagai gambar + teks, bukan kotak melayang.
 - Hero: pemilik memilih roda berputar untuk menampilkan enam karya. Thumbnail tetap tegak, berhenti saat hover/fokus, tersedia kontrol jeda untuk layar sentuh, dan statis pada reduced motion. Gerak memperlihatkan koleksi di hero tanpa mengikuti scroll halaman.
+- Roda diperbesar dengan pusat melewati tepi kanan hero, hanya sebagian lingkaran terlihat. Fokus keyboard membawa karya ke sisi yang terlihat.

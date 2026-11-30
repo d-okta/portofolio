@@ -33,7 +33,7 @@ export const projects: Project[] = [
       id: 'Versi situs IAMTA (Indonesia Aircraft Maintenance Training Association) dengan tampilan bergaya lembar teknis bernomor dan model mesin turbofan 3D yang bisa diputar. Navigasi dibagi per lembar: profil, anatomi, struktur, anggota, regulasi, kontak.',
       en: 'A version of the IAMTA (Indonesia Aircraft Maintenance Training Association) site styled as numbered technical sheets, with a rotatable 3D turbofan engine. Navigation is split into sheets: profile, anatomy, structure, members, regulation, contact.',
     },
-    stack: ['Three.js', 'JavaScript', 'HTML', 'CSS'], links: [live('https://iamta-3d.vercel.app/')],
+    stack: ['JavaScript', 'HTML', 'CSS'], links: [live('https://iamta-3d.vercel.app/')],
   },
   {
     id: 'iamta', title: 'IAMTA', fields: ['web'], img: 'iamta',
@@ -51,7 +51,7 @@ export const projects: Project[] = [
       id: 'Situs profil asosiasi program studi penerbangan: kartu data organisasi, visi dan tujuan, struktur organisasi, pesawat 3D, dan logo yang terurai menjadi lapisan saat di-scroll. Semua isi diambil dari satu berkas data.',
       en: 'Profile site for an association of aviation study programs: organisation data, goals, structure, a 3D aircraft, and a logo that splits into layers on scroll. All content comes from one data file.',
     },
-    stack: ['JavaScript', 'Three.js', 'HTML', 'CSS'], links: [live('https://apbp.my.id/')],
+    stack: ['JavaScript', 'HTML', 'CSS'], links: [live('https://apbp.my.id/')],
   },
   {
     id: 'sgn', title: 'Smart Global Nusantara', fields: ['web'], img: 'sgn', solo: true,
@@ -191,7 +191,7 @@ export const projects: Project[] = [
       id: 'Editor video bergaya CapCut/Premiere yang berjalan sepenuhnya di komputer: timeline multi-track (video, teks, audio) dengan drag, trim, split, snap, zoom, preview real-time, subtitle, dan ekspor lewat FFmpeg.',
       en: 'A CapCut/Premiere-style editor that runs entirely on your machine: multi-track timeline (video, text, audio) with drag, trim, split, snap, zoom, live preview, subtitles, and FFmpeg export.',
     },
-    stack: ['Electron', 'React', 'TypeScript', 'FFmpeg'],
+    stack: ['React', 'TypeScript', 'FFmpeg'],
   },
   {
     id: 'warungku', title: 'WarungKu POS', fields: ['app'],
@@ -207,7 +207,7 @@ export const projects: Project[] = [
     id: 'retailpos', title: 'RetailPOS Desktop', fields: ['app'], img: 'retailpos',
     summary: { id: 'Kasir desktop Windows dengan installer ringan', en: 'Windows desktop POS with a small installer' },
     desc: { id: 'Transaksi kasir, produk dan stok, laporan penjualan dengan grafik, data tersimpan lokal.', en: 'Checkout, products and stock, sales reports with charts, data stored locally.' },
-    stack: ['Tauri', 'Rust', 'React', 'SQLite'],
+    stack: ['Rust', 'React', 'SQLite'],
   },
   {
     id: 'smartlib', title: 'SmartLib AI', fields: ['app'], img: 'smartlib',
@@ -278,7 +278,7 @@ export const projects: Project[] = [
       id: 'Platformer aksi 2D tiga bab dengan musuh dari cerita wayang, toko, cerita bergambar antar bab, dan efek suara gamelan slendro yang disintesis tanpa berkas audio. Lulus 203 uji otomatis.',
       en: 'A three-chapter 2D action platformer with enemies from wayang stories, a shop, illustrated interludes, and slendro gamelan sound synthesised without audio files. Passes 203 automated tests.',
     },
-    stack: ['Phaser', 'JavaScript', 'Capacitor'], links: [play('com.nusavision.gatotkaca')],
+    stack: ['JavaScript', 'Capacitor'], links: [play('com.nusavision.gatotkaca')],
   },
   {
     id: 'serangan-fajar', title: 'Serangan Fajar 1947', fields: ['game'], img: 'serangan-fajar',

@@ -2,7 +2,7 @@
 
 Arah dari pemilik: terinspirasi gerak Lusion / Oryzo, tema terang, aksen cobalt elektrik (dipilih pemilik), multidisiplin setara.
 
-Design Read: portofolio kreatif-developer untuk klien freelance dan perekrut, bahasa visual teknis-editorial terang, gerak scroll-driven + satu objek 3D.
+Design Read: portofolio kreatif-developer untuk klien freelance dan perekrut, bahasa visual teknis-editorial terang, lembar karya nyata dengan gerak scroll-driven di hero.
 
 Dial taste-skill: DESIGN_VARIANCE 7 / MOTION_INTENSITY 7 / VISUAL_DENSITY 4
 Dial antislop: ENERGY 3 / RHYTHM 3 / MOTION 3
@@ -18,7 +18,7 @@ Dial antislop: ENERGY 3 / RHYTHM 3 / MOTION 3
 | `--accent` | `#2F4BFF` | CTA, link aktif, tirai, tint 3D |
 | `--on-accent` | `#FFFFFF` | Teks di atas cobalt |
 
-Satu aksen. Tidak ada gradien. Satu tema terang.
+Satu aksen. Mesh lembut dipilih pemilik sebagai latar. Satu tema terang.
 
 ## Tipografi
 
@@ -37,7 +37,8 @@ Nomor bagian besar (`01`, `02`, `03`) untuk tiap bidang dan tirai cobalt yang me
 
 ## Alasan (R-31)
 
-- Cobalt: dipilih pemilik; kontras tinggi di latar terang, cocok dengan tint refraksi kaca 3D.
+- Cobalt: dipilih pemilik; menandai aksi di latar terang.
 - Latar `#F2F2EE` netral dingin-hangat: menyatu dengan latar foto studio abu-abu.
-- Radius 0: kesan lembar teknis, kontras dengan objek 3D organik.
+- Radius 0: kesan lembar karya, mengikuti bentuk screenshot dan frame video.
 - Tanpa kartu berbayang: karya ditampilkan sebagai gambar + teks, bukan kotak melayang.
+- Hero: tiga lembar karya menghubungkan Programming, UI/UX, dan Video ke halaman masing-masing; geraknya lokal di hero. Objek bulat dan label kursor dihapus atas arahan pemilik.

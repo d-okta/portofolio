@@ -88,8 +88,6 @@ main { padding-top: 64px; }
 .block { padding: clamp(4rem, 9vw, 8rem) var(--pad) 0; }
 .block-sub { max-width: 60ch; color: var(--muted); margin: -1rem 0 2rem; }
 
-/* ---------- Stage 3D (fixed, di belakang konten Beranda) ---------- */
-.stage { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; transition: opacity .2s; }
 body[data-page="home"] main, body[data-page="home"] .contact { position: relative; z-index: 1; }
 
 /* ---------- Preloader ---------- */
@@ -106,22 +104,35 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 /* ---------- Hero Beranda ---------- */
 .hero {
   position: relative; min-height: calc(100dvh - 64px); padding: clamp(2rem, 6vw, 5rem) var(--pad) clamp(2rem, 5vw, 3.5rem);
-  display: grid; align-items: end;
+   display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center;
 }
 .hero-text { max-width: none; }
 .hero-status { display: inline-flex; align-items: center; gap: .55rem; font-weight: 500; margin-bottom: 1.25rem; }
 .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); }
-.hero-title { font-size: clamp(3.5rem, 10.5vw, 11rem); }
+.hero-title { font-size: clamp(3rem, 8.2vw, 9rem); }
 .hero-sub { max-width: 34ch; font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.4; margin: 1.75rem 0 2rem; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; }
-.hero-hint, .hero-scroll { position: absolute; font-size: .875rem; color: var(--muted); }
-.hero-hint { right: var(--pad); bottom: clamp(2rem, 5vw, 3.5rem); max-width: 20ch; text-align: right; }
-.hero-scroll { right: var(--pad); top: clamp(2rem, 6vw, 5rem); writing-mode: vertical-rl; }
-:root:not(.motion) .hero-hint, .no-stage .hero-hint, :root:not(.motion) .stage { display: none; }
+.hero-sheets { display: grid; gap: 1.25rem; padding: 1rem 0; }
+.hero-sheet { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 1rem; text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+.hero-sheet:nth-child(2) { margin-left: 8%; }
+.hero-sheet:nth-child(3) { margin-left: 16%; }
+.hero-sheet img { width: 100%; height: clamp(90px, 10vw, 160px); object-fit: contain; transition: transform .4s var(--ease); }
+.hero-sheet > span { display: grid; gap: .35rem; }
+.hero-sheet b { font-weight: 600; font-size: clamp(1rem, 1.6vw, 1.5rem); }
+.hero-sheet span span { color: var(--muted); font-size: .875rem; }
+.hero-sheet:is(:hover, :focus-visible) b { color: var(--accent); }
+.motion .hero-sheet:is(:hover, :focus-visible) img { transform: translateY(-5px); }
 @media (max-width: 900px) {
-  .hero { min-height: calc(92dvh - 64px); }
-  .motion:not(.no-stage) .hero { padding-top: 34dvh; }
-  .hero-hint, .hero-scroll { display: none; }
+  .hero { min-height: auto; grid-template-columns: 1fr; }
+  .hero-title { font-size: clamp(2.5rem, 11vw, 6rem); }
+  .hero-sheets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .hero-sheet { grid-template-columns: 1fr; align-content: start; }
+  .hero-sheet:nth-child(n) { margin-left: 0; }
+  .hero-sheet img { height: auto; aspect-ratio: 16 / 10; }
+}
+@media (max-width: 540px) {
+  .hero-sheets { grid-template-columns: 1fr; }
+  .hero-sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
 }
 
 /* ---------- Manifesto: teks terisi saat di-scroll ---------- */
@@ -137,12 +148,6 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .motion a:hover .roll-a, .motion a:focus-visible .roll-a { transform: translateY(-105%); }
 .motion a:hover .roll-b, .motion a:focus-visible .roll-b { transform: translateY(0); }
 
-/* ---------- Label kursor (hanya pointer presisi) ---------- */
-.cursor-label {
-  position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none;
-  padding: .55rem 1rem; border-radius: 999px; background: var(--accent); color: var(--on-accent);
-  font-weight: 500; font-size: .9375rem; white-space: nowrap; transform: translate(-50%, -50%) scale(0); visibility: hidden;
-}
 
 /* ---------- Tiga bidang ---------- */
 .fields { border-top: 1px solid var(--line); }

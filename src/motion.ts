@@ -24,9 +24,8 @@ export function init() {
   fieldsStack();
   pageLinks(lenis);
   magnetic();
-  cursorLabel();
   if (home) {
-    loadStage();
+    heroSheets();
     background();
     manifesto();
     featuredPan();
@@ -132,32 +131,14 @@ function magnetic() {
   }
 }
 
-// Label mengikuti kursor di atas kartu/bidang: memberi tahu aksi klik ("Buka", "Tonton").
-function cursorLabel() {
-  const label = document.querySelector<HTMLElement>('.cursor-label');
-  if (!label || !fine()) return;
-  const x = gsap.quickTo(label, 'x', { duration: 0.35, ease: 'power3' });
-  const y = gsap.quickTo(label, 'y', { duration: 0.35, ease: 'power3' });
-  addEventListener('pointermove', (e) => { x(e.clientX); y(e.clientY); }, { passive: true });
-  for (const el of $$('[data-cursor]')) {
-    el.addEventListener('pointerenter', () => {
-      const [id, en] = el.dataset.cursor!.split('|');
-      label.textContent = document.documentElement.lang === 'en' ? en : id;
-      gsap.to(label, { scale: 1, autoAlpha: 1, duration: 0.35, ease: 'back.out(2)' });
+// Lembar bergeser ke susunan sejajar saat meninggalkan hero, memperkenalkan tiga bidang.
+function heroSheets() {
+  gsap.matchMedia().add('(min-width: 901px)', () => {
+    gsap.to('.hero-sheet', {
+      x: (i) => -i * 18, y: (i) => i * 12, ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
     });
-    el.addEventListener('pointerleave', () => gsap.to(label, { scale: 0, autoAlpha: 0, duration: 0.25 }));
-  }
-}
-
-// Stage 3D: hanya bila WebGL2 ada. Jika gagal, hero tetap utuh (teks saja).
-function loadStage() {
-  const canvas = document.querySelector<HTMLCanvasElement>('.stage');
-  if (!canvas || !document.createElement('canvas').getContext('webgl2')) {
-    canvas?.remove();
-    document.documentElement.classList.add('no-stage');
-    return;
-  }
-  import('./stage3d').then((m) => m.start(canvas)).catch(() => { canvas.remove(); document.documentElement.classList.add('no-stage'); });
+  });
 }
 
 // Judul utama: terbuka per baris. Hierarki: nama halaman muncul pertama.

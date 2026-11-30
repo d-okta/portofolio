@@ -21,7 +21,6 @@
   <div class="loader-name"><span>Diandra</span><span>Oktansyah</span></div>
   <div class="loader-bar"><span></span></div>
 </div>
-<canvas class="stage" aria-hidden="true"></canvas>
 <!--header:home-->
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
@@ -37,8 +36,20 @@
         <a class="btn btn-ghost" href="#kontak" data-magnetic><span class="roll"><span lang="id">Kontak</span><span lang="en">Contact</span></span></a>
       </div>
     </div>
-    <p class="hero-hint" aria-hidden="true"><span lang="id">Gerakkan kursor ke objek, klik untuk menekan</span><span lang="en">Move your cursor to the object, click to press it</span></p>
-    <p class="hero-scroll" aria-hidden="true">Scroll</p>
+    <nav class="hero-sheets" aria-label="Portfolio">
+      <a class="hero-sheet" href="/programming/" data-curtain="Programming">
+        <img src="/img/sgn.webp" alt="" width="1366" height="850" fetchpriority="high">
+        <span><b>Programming</b><span>Smart Global Nusantara</span></span>
+      </a>
+      <a class="hero-sheet" href="/uiux/" data-curtain="UI/UX">
+        <img src="/img/cetak-monokrom.webp" alt="" width="1600" height="1000">
+        <span><b>UI/UX</b><span>Web Cetak</span></span>
+      </a>
+      <a class="hero-sheet" href="/video/" data-curtain="Video">
+        <img src="/video/xploration.webp" alt="" width="1600" height="900">
+        <span><b>Video</b><span>Aftermovie Xploration</span></span>
+      </a>
+    </nav>
   </section>
 
   <section class="manifesto" aria-label="Cara kerja">
@@ -142,7 +153,6 @@
   </section>
 </main>
 <!--footer-->
-<div class="cursor-label" aria-hidden="true"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

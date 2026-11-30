@@ -98,8 +98,8 @@ function slide(p: Project, i: number) {
 
 // Stack: nama alat -> proyek yang memakainya (dihitung dari data, bukan angka karangan).
 const STACK_GROUPS: { name: L; tools: string[] }[] = [
-  { name: { id: 'Web', en: 'Web' }, tools: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Three.js', 'Supabase', 'Node.js'] },
-  { name: { id: 'Aplikasi & game', en: 'Apps & games' }, tools: ['Flutter', 'Electron', 'Tauri', 'Kotlin', 'Java', 'Godot', 'Phaser', 'Python'] },
+  { name: { id: 'Web', en: 'Web' }, tools: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Node.js'] },
+  { name: { id: 'Aplikasi & game', en: 'Apps & games' }, tools: ['Flutter', 'Kotlin', 'Java', 'Godot', 'Python'] },
   { name: { id: 'Desain & video', en: 'Design & video' }, tools: ['Figma', 'Photoshop', 'Lightroom', 'Premiere Pro', 'DaVinci Resolve', 'CapCut'] },
 ];
 const NON_CODE: Record<string, L> = {

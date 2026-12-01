@@ -137,16 +137,20 @@ const pages = [
 
 function header(current: string) {
   const links = pages
-    .map((p, i) => `<li><a href="${p.href}"${p.key === current ? ' aria-current="page"' : ''}><span class="nav-index" aria-hidden="true">0${i + 1}</span><span>${p.label}</span></a></li>`)
+    .map((p, i) => `<li><a href="${p.href}" data-curtain="${p.label}"${p.key === current ? ' aria-current="page"' : ''}><span class="nav-index" aria-hidden="true">0${i + 1}</span><span>${p.label}</span></a></li>`)
     .join('');
   return `<a class="skip" href="#main">${t({ id: 'Lewati ke konten', en: 'Skip to content' })}</a>
 <header class="site-header">
-   <a class="brand" href="/"${current === 'home' ? ' aria-current="page"' : ''}><span>Diandra OSM<span class="brand-period" aria-hidden="true">.</span></span><span class="brand-caption">${t({ id: 'Portofolio multidisiplin', en: 'Multidisciplinary portfolio' })}</span></a>
-  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">${t({ id: 'Menu', en: 'Menu' })}</button>
-  <nav id="site-nav" class="site-nav" aria-label="${current === 'home' ? 'Utama' : 'Halaman'}">
-    <ul>${links}<li><a class="nav-contact" href="#kontak">${t({ id: 'Kontak', en: 'Contact' })}<span aria-hidden="true">↗</span></a></li></ul>
+   <a class="brand" href="/"${current === 'home' ? ' aria-current="page"' : ''}>Diandra OSM<span class="brand-period" aria-hidden="true">.</span></a>
+   <div class="header-actions">
     <button class="lang-btn" type="button" data-lang-toggle><span class="lang-id" aria-hidden="true">ID</span><span class="lang-divider" aria-hidden="true">/</span><span class="lang-en" aria-hidden="true">EN</span></button>
-  </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="menu-label">Menu</span><span class="menu-close-label">${t({ id: 'Tutup', en: 'Close' })}</span><span class="menu-symbol" aria-hidden="true"></span></button>
+   </div>
+   <nav id="site-nav" class="site-nav" aria-label="${current === 'home' ? 'Utama' : 'Pages'}">
+    <div class="nav-heading"><span>${t({ id: 'Bidang & kontak', en: 'Disciplines & contact' })}</span><span>Diandra Oktansyah</span></div>
+    <ul>${links}<li><a class="nav-contact" href="#kontak"><span class="nav-index" aria-hidden="true">04</span>${t({ id: 'Kontak', en: 'Contact' })}</a></li></ul>
+    <div class="nav-footer"><span>${t({ id: 'Terbuka untuk freelance', en: 'Available for freelance' })}</span><span>Surabaya, Indonesia</span></div>
+   </nav>
 </header>`;
 }
 

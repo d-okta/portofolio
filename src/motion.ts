@@ -28,6 +28,8 @@ export function init() {
   gsap.ticker.lagSmoothing(0);
   addEventListener('dialogopen', () => lenis.stop());
   addEventListener('dialogclose', () => lenis.start());
+  addEventListener('menuopen', () => lenis.stop());
+  addEventListener('menuclose', () => lenis.start());
 
   const home = document.body.dataset.page === 'home';
   const intro = home ? preloader(lenis) : Promise.resolve();

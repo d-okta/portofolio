@@ -18,10 +18,25 @@ langBtn?.addEventListener('click', () => {
 // ---------- Menu mobile ----------
 const menuBtn = document.querySelector<HTMLButtonElement>('.menu-btn');
 const nav = document.getElementById('site-nav');
-const setMenu = (open: boolean) => { nav?.classList.toggle('open', open); menuBtn?.setAttribute('aria-expanded', String(open)); };
+const setMenu = (open: boolean) => {
+  nav?.classList.toggle('open', open);
+  menuBtn?.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('menu-open', open);
+  for (const el of $$<HTMLElement>('main, footer')) el.inert = open;
+  window.dispatchEvent(new Event(open ? 'menuopen' : 'menuclose'));
+};
 menuBtn?.addEventListener('click', () => setMenu(!nav?.classList.contains('open')));
+document.querySelector('.brand')?.addEventListener('click', () => setMenu(false));
+window.addEventListener('pageshow', (e) => { if (e.persisted) setMenu(false); });
 nav?.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setMenu(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav?.classList.contains('open')) { setMenu(false); menuBtn?.focus(); } });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || !nav?.classList.contains('open')) return;
+  const controls = $$<HTMLElement>('a[href], button', document.querySelector('.site-header')!);
+  const first = controls[0], last = controls.at(-1)!;
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 
 // ---------- Dialog proyek (native <dialog>: focus trap & Esc bawaan) ----------
 for (const a of $$<HTMLAnchorElement>('[data-open]')) {

@@ -21,17 +21,16 @@ export function init() {
   if (!home) curtainIn();
   intro.then(() => { revealTitles(); revealClips(); });
   parallax();
-  fieldsStack();
+  introSequence(lenis);
   pageLinks(lenis);
   magnetic();
   if (home) {
     background();
-    manifesto();
     featuredPan();
     timeline();
   }
 
-  addEventListener('langchange', () => { if (home) manifesto(); ScrollTrigger.refresh(); });
+  addEventListener('langchange', () => ScrollTrigger.refresh());
 }
 
 // ---------- Beranda ----------
@@ -60,25 +59,6 @@ function preloader(lenis: Lenis): Promise<void> {
       .to(el, { yPercent: -100, duration: 1, ease: 'expo.inOut' })
       .add(done, '-=0.55');
   }));
-}
-
-// Manifesto: kata terisi satu per satu mengikuti scroll (membaca sambil menggulir).
-let manifestoST: ScrollTrigger | undefined;
-function manifesto() {
-  const p = document.querySelector<HTMLElement>('[data-fill]');
-  if (!p) return;
-  manifestoST?.kill();
-  const span = p.querySelector<HTMLElement>(`[lang="${document.documentElement.lang}"]`)!;
-  if (!span.dataset.words) {
-    span.innerHTML = span.textContent!.trim().split(/\s+/).map((w) => `<span class="word">${w}</span>`).join(' ');
-    span.dataset.words = '1';
-  }
-  const words = span.querySelectorAll('.word');
-  gsap.set(words, { opacity: 0.14 });
-  manifestoST = gsap.to(words, {
-    opacity: 1, stagger: 0.1, ease: 'none',
-    scrollTrigger: { trigger: p, start: 'top 75%', end: 'bottom 45%', scrub: true },
-  }).scrollTrigger;
 }
 
 // Karya pilihan: panel di-pin lalu digeser ke samping; penghitung 01/06 ikut berubah.
@@ -164,22 +144,71 @@ function parallax() {
   }
 }
 
-// Beranda: tiga bidang ditumpuk, tiap bidang naik menutup yang sebelumnya (urutan 01 > 02 > 03).
-function fieldsStack() {
-  const track = document.querySelector<HTMLElement>('.fields-track');
-  if (!track) return;
-  gsap.matchMedia().add('(min-width: 901px)', () => {
-    const fields = gsap.utils.toArray<HTMLElement>('.field', track);
-    track.classList.add('is-stacked');
-    gsap.set(fields.slice(1), { yPercent: 100 });
+function introSequence(lenis: Lenis) {
+  const sequence = document.querySelector<HTMLElement>('.intro-sequence');
+  if (!sequence) return;
+  gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px)', () => {
+    sequence.classList.add('is-choreographed');
+    const stage = sequence.querySelector<HTMLElement>('.intro-stage')!;
+    const fields = [...sequence.querySelectorAll<HTMLAnchorElement>('.field')];
+    const media = fields.map((f) => f.querySelector<HTMLElement>('.field-media')!);
+    const copy = fields.map((f) => [...f.querySelectorAll('.field-num, .field-copy')]);
+    media.forEach((m, i) => { m.dataset.caption = `${String(i + 1).padStart(2, '0')} / ${m.querySelector('img')!.alt}`; });
+    gsap.set(copy.flat(), { autoAlpha: 0, y: 24 });
+    gsap.set('.manifesto', { autoAlpha: 0, y: 40 });
+    const readAt = [3.2, 5.1, 7];
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: track, start: 'top 64px', end: () => `+=${innerHeight * (fields.length - 1)}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+      defaults: { ease: 'power2.inOut' },
+      scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * 5}`, pin: stage, scrub: true, invalidateOnRefresh: true },
     });
-    fields.slice(1).forEach((f, i) => {
-      tl.to(f, { yPercent: 0, ease: 'none' }, i);
-      tl.to(fields[i], { scale: 0.94, opacity: 0.4, ease: 'none' }, i);
+    media.forEach((m, i) => {
+      tl.fromTo(m, {
+        x: () => [0, innerWidth * .045, -innerWidth * .025][i],
+        y: () => stage.clientHeight * [-.24, 0, .24][i],
+        scale: .55, rotation: [-8, 6, -5][i], opacity: 1,
+      }, {
+        x: () => innerWidth * [-.53, -.22, .09][i],
+        y: () => stage.clientHeight * .24,
+        scale: .55, rotation: 0, duration: 1.2,
+      }, .25);
     });
-    return () => track.classList.remove('is-stacked');
+    tl.to('.hero-text', { y: -60, autoAlpha: 0, duration: .6 }, .25)
+      .to('.manifesto', { autoAlpha: 1, y: 0, duration: .65 }, .8)
+      .to('.manifesto', { autoAlpha: 0, y: -40, duration: .55 }, 2)
+      .to(media.slice(1), { x: () => innerWidth * .6, opacity: 0, duration: .7, stagger: .1 }, 2.1)
+      .to(media[0], { x: 0, y: 0, scale: 1, rotation: 0, duration: .9 }, 2.2)
+      .to(copy[0], { autoAlpha: 1, y: 0, duration: .6 }, 2.65);
+    fields.slice(1).forEach((_, i) => {
+      const at = 4 + i * 1.9;
+      tl.to(copy[i], { autoAlpha: 0, y: -24, duration: .4 }, at)
+        .to(media[i], { y: () => -stage.clientHeight, opacity: 0, duration: .8 }, at)
+        .fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, opacity: 1 }, { y: 0, duration: .8, immediateRender: false }, at)
+        .fromTo(copy[i + 1], { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .6 }, at + .35);
+    });
+    tl.to('.intro-progress', { scaleX: 1, duration: 7.6, ease: 'none' }, 0);
+    const jump = (index: number) => {
+      const st = tl.scrollTrigger!;
+      lenis.scrollTo(st.start + (st.end - st.start) * readAt[index] / tl.duration(), { immediate: true });
+      ScrollTrigger.update();
+    };
+    const focus = fields.map((f, i) => {
+      const handler = () => jump(i);
+      f.addEventListener('focus', handler);
+      return handler;
+    });
+    const anchor = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest('a[href="#bidang"]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      jump(0);
+      fields[0].focus({ preventScroll: true });
+    };
+    document.addEventListener('click', anchor, true);
+    return () => {
+      sequence.classList.remove('is-choreographed');
+      fields.forEach((f, i) => f.removeEventListener('focus', focus[i]));
+      document.removeEventListener('click', anchor, true);
+    };
   });
 }
 

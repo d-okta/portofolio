@@ -23,34 +23,33 @@
 </div>
 <!--header:home-->
 <main id="main">
+  <div class="intro-sequence">
+  <div class="intro-stage">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-text">
       <p class="hero-status"><span class="dot" aria-hidden="true"></span><span lang="id">Terbuka untuk freelance</span><span lang="en">Available for freelance</span></p>
       <h1 id="hero-title" class="display hero-title" data-split>Diandra<br>Oktansyah</h1>
       <p class="hero-sub">
-        <span lang="id">Saya membangun website, aplikasi, dan game, lalu merekam dan menyunting cerita di baliknya.</span>
-        <span lang="en">I build websites, apps, and games, then film and edit the stories around them.</span>
+        <span lang="id">Website, aplikasi, game, antarmuka, dan video. Saya merancang dan mengerjakannya sampai bisa digunakan.</span>
+        <span lang="en">Websites, apps, games, interfaces, and films. I design and build them for people to use.</span>
       </p>
       <div class="hero-cta">
         <a class="btn btn-accent" href="#karya" data-magnetic><span class="roll"><span lang="id">Lihat karya</span><span lang="en">See the work</span></span></a>
         <a class="btn btn-ghost" href="#kontak" data-magnetic><span class="roll"><span lang="id">Kontak</span><span lang="en">Contact</span></span></a>
       </div>
     </div>
-    <div class="hero-wheel">
-      <nav class="wheel-stage" aria-label="Portfolio">
-        <div class="wheel-rotor"><!--wheel--></div>
-      </nav>
-    </div>
+    <a class="hero-preview" href="#bidang"><img src="/img/cetak-monokrom.webp" alt="Web Cetak" width="1600" height="1000" fetchpriority="high"><span>UI/UX <span aria-hidden="true">/</span> Web Cetak</span></a>
+    <div class="intro-guide" aria-hidden="true"><span>Programming / UI/UX / Video</span><span lang="id">Gulir untuk melihat bidang</span><span lang="en">Scroll through the disciplines</span><span class="intro-progress"></span></div>
   </section>
 
   <section class="manifesto" aria-label="Cara kerja">
-    <p class="manifesto-text" data-fill>
-      <span lang="id">Saya menulis kode, merancang antarmuka, dan menyunting video. Tiga bidang dengan satu kebiasaan: mengerjakannya sampai benar-benar bisa dipakai orang.</span>
-      <span lang="en">I write code, design interfaces, and edit video. Three disciplines, one habit: working on it until people can actually use it.</span>
+    <p class="manifesto-text">
+      <span lang="id">Dari ide di layar,<br>menjadi karya <em>yang digunakan.</em></span>
+      <span lang="en">From an idea on screen,<br>to work <em>people use.</em></span>
     </p>
   </section>
 
-  <section class="fields" aria-labelledby="fields-title">
+  <section class="fields" id="bidang" aria-labelledby="fields-title">
     <h2 id="fields-title" class="sr-only"><span lang="id">Tiga bidang</span><span lang="en">Three disciplines</span></h2>
     <div class="fields-track">
       <a class="field" href="/programming/" data-curtain="Programming" data-cursor="Buka|Open">
@@ -61,7 +60,7 @@
           <p class="field-count"><!--count:web--> web / <!--count:app--> <span lang="id">aplikasi</span><span lang="en">apps</span> / <!--count:game--> game</p>
           <span class="field-go"><span lang="id">Buka Programming</span><span lang="en">Open Programming</span></span>
         </div>
-        <figure class="field-media"><img src="/img/sgn.webp" alt="" loading="lazy" width="1366" height="850"></figure>
+        <figure class="field-media"><img src="/img/sgn.webp" alt="Smart Global Nusantara" width="1366" height="850" fetchpriority="high"></figure>
       </a>
       <a class="field" href="/uiux/" data-curtain="UI/UX" data-cursor="Buka|Open">
         <span class="field-num" aria-hidden="true">02</span>
@@ -71,7 +70,7 @@
           <p class="field-count">Figma / Stitch / Photoshop</p>
           <span class="field-go"><span lang="id">Buka UI/UX</span><span lang="en">Open UI/UX</span></span>
         </div>
-        <figure class="field-media"><img src="/img/cetak-monokrom.webp" alt="" loading="lazy" width="1600" height="1000"></figure>
+        <figure class="field-media"><img src="/img/cetak-monokrom.webp" alt="Web Cetak" width="1600" height="1000"></figure>
       </a>
       <a class="field" href="/video/" data-curtain="Video" data-cursor="Buka|Open">
         <span class="field-num" aria-hidden="true">03</span>
@@ -81,10 +80,12 @@
           <p class="field-count"><!--count:video--> aftermovie</p>
           <span class="field-go"><span lang="id">Buka Video</span><span lang="en">Open Video</span></span>
         </div>
-        <figure class="field-media"><video src="/video/pelindo.mp4" poster="/video/pelindo.webp" muted loop playsinline preload="none" aria-hidden="true"></video></figure>
+        <figure class="field-media"><img src="/video/pelindo.webp" alt="Aftermovie Pelindo" width="1600" height="900"></figure>
       </a>
     </div>
   </section>
+  </div>
+  </div>
 
   <section class="featured" id="karya" aria-labelledby="karya-title">
     <div class="featured-pin">
@@ -143,7 +144,6 @@
     </div>
   </section>
 </main>
-<!--wheel:dialogs-->
 <!--footer-->
 <script type="module" src="/src/main.ts"></script>
 </body>

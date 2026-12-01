@@ -2,7 +2,7 @@
 
 Arah dari pemilik: terinspirasi gerak Lusion / Oryzo, tema terang, aksen cobalt elektrik (dipilih pemilik), multidisiplin setara.
 
-Design Read: portofolio kreatif-developer untuk klien freelance dan perekrut, bahasa visual teknis-editorial terang, roda thumbnail karya nyata di hero.
+Design Read: portofolio kreatif-developer untuk klien freelance dan perekrut, bahasa visual teknis-editorial terang, susunan karya yang berkembang menjadi pengenalan tiga bidang.
 
 Dial taste-skill: DESIGN_VARIANCE 7 / MOTION_INTENSITY 7 / VISUAL_DENSITY 4
 Dial antislop: ENERGY 3 / RHYTHM 3 / MOTION 3
@@ -41,7 +41,8 @@ Nomor bagian besar (`01`, `02`, `03`) untuk tiap bidang dan tirai cobalt yang me
 - Latar `#F2F2EE` netral dingin-hangat: menyatu dengan latar foto studio abu-abu.
 - Radius 0: kesan lembar karya, mengikuti bentuk screenshot dan frame video.
 - Tanpa kartu berbayang: karya ditampilkan sebagai gambar + teks, bukan kotak melayang.
-- Hero: pemilik memilih roda berputar untuk menampilkan enam karya. Thumbnail tetap tegak, berhenti saat hover/fokus, dan statis pada reduced motion. Kontrol jeda dihapus atas permintaan pemilik. Gerak memperlihatkan koleksi di hero tanpa mengikuti scroll halaman.
-- Roda diperbesar dengan pusat melewati tepi kanan hero, hanya sebagian lingkaran terlihat. Fokus keyboard membawa karya ke sisi yang terlihat.
-- Lembar karya berukuran besar dengan kategori, nomor urut, dan judul; kemiringan kecil memperjelas susunan radial. Dua garis lintasan menunjukkan arah putaran ketika pusat roda berada di luar layar. Hover meluruskan lembar untuk membaca karya.
-- Roda tidak dipotong pada batas vertikal hero; ruang sebelum manifesto menampung jangkauan kartu. Pemotongan hanya terjadi di tepi horizontal layar.
+- Pemilik mengizinkan bentuk selain roda setelah meninjau LAIN Agency dan BOSS MGMT. Ketelitian label LAIN dan kesinambungan media BOSS menjadi referensi, menggunakan stack yang sudah ada.
+- Hero, manifesto, dan tiga bidang berada dalam satu rangkaian: karya bertumpuk di kanan, menyebar di bawah manifesto, lalu membesar saat bidangnya diperkenalkan. Gambar yang sama mempertahankan konteks sepanjang transisi.
+- Jeda baca setiap bidang memberi ruang untuk deskripsi dan tautan. Nomor, caption proyek nyata, dan garis progres memperjelas posisi baca.
+- Media memakai contain agar screenshot utuh. Panel solid menghindari bayangan teks bidang sebelumnya.
+- Mobile, layar pendek, reduced motion, dan tanpa JavaScript memakai alur vertikal biasa. Fokus keyboard pada bidang membawa panelnya ke posisi baca.

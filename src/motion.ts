@@ -10,6 +10,19 @@ const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySel
 export function init() {
   // Smooth scroll, disinkronkan ke ScrollTrigger lewat ticker GSAP (tanpa listener scroll manual).
   const lenis = new Lenis({ anchors: { offset: -64 } });
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href="#karya"], a[href="#kontak"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const target = document.querySelector<HTMLElement>(a.hash);
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const distance = Math.abs(target.getBoundingClientRect().top - 80);
+    lenis.scrollTo(target, {
+      offset: -80, duration: Math.min(4.8, Math.max(1.4, distance / 2200)),
+      easing: (t: number) => (1 - Math.cos(Math.PI * t)) / 2,
+    });
+  });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);

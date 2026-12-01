@@ -137,15 +137,15 @@ const pages = [
 
 function header(current: string) {
   const links = pages
-    .map((p) => `<li><a href="${p.href}"${p.key === current ? ' aria-current="page"' : ''}>${p.label}</a></li>`)
+    .map((p, i) => `<li><a href="${p.href}"${p.key === current ? ' aria-current="page"' : ''}><span class="nav-index" aria-hidden="true">0${i + 1}</span><span>${p.label}</span></a></li>`)
     .join('');
   return `<a class="skip" href="#main">${t({ id: 'Lewati ke konten', en: 'Skip to content' })}</a>
 <header class="site-header">
-  <a class="brand" href="/"${current === 'home' ? ' aria-current="page"' : ''}>Diandra OSM</a>
+   <a class="brand" href="/"${current === 'home' ? ' aria-current="page"' : ''}><span>Diandra OSM<span class="brand-period" aria-hidden="true">.</span></span><span class="brand-caption">${t({ id: 'Portofolio multidisiplin', en: 'Multidisciplinary portfolio' })}</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">${t({ id: 'Menu', en: 'Menu' })}</button>
   <nav id="site-nav" class="site-nav" aria-label="${current === 'home' ? 'Utama' : 'Halaman'}">
-    <ul>${links}<li><a href="#kontak">${t({ id: 'Kontak', en: 'Contact' })}</a></li></ul>
-    <button class="lang-btn" type="button" data-lang-toggle><span lang="id" aria-label="Switch to English">EN</span><span lang="en" aria-label="Ganti ke Bahasa Indonesia">ID</span></button>
+    <ul>${links}<li><a class="nav-contact" href="#kontak">${t({ id: 'Kontak', en: 'Contact' })}<span aria-hidden="true">↗</span></a></li></ul>
+    <button class="lang-btn" type="button" data-lang-toggle><span class="lang-id" aria-hidden="true">ID</span><span class="lang-divider" aria-hidden="true">/</span><span class="lang-en" aria-hidden="true">EN</span></button>
   </nav>
 </header>`;
 }

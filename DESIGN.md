@@ -46,3 +46,5 @@ Nomor bagian besar (`01`, `02`, `03`) untuk tiap bidang dan tirai cobalt yang me
 - Jeda baca setiap bidang memberi ruang untuk deskripsi dan tautan. Nomor, caption proyek nyata, dan garis progres memperjelas posisi baca.
 - Media memakai contain agar screenshot utuh. Panel solid menghindari bayangan teks bidang sebelumnya.
 - Mobile, layar pendek, reduced motion, dan tanpa JavaScript memakai alur vertikal biasa. Fokus keyboard pada bidang membawa panelnya ke posisi baca.
+- Navbar memakai indeks yang sesuai nomor bidang, identitas dua baris, dan Kontak berbentuk tombol agar hierarki navigasi lebih jelas. Panah pada Kontak menunjukkan tindakan menghubungi, bukan ornamen pada semua tautan.
+- Tautan Karya dan Kontak memakai scroll 1,4 sampai 4,8 detik sesuai jarak, dengan akselerasi dan perlambatan simetris. Petunjuk bergulir dihapus sesuai permintaan pemilik.

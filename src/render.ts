@@ -90,6 +90,7 @@ function slide(p: Project, i: number) {
       <p class="slide-field">${t(fieldName[p.fields[0]])}</p>
       <h3>${esc(p.title)}</h3>
       <p>${t(p.summary)}</p>
+      <span class="slide-action">${t({ id: p.video ? 'Lihat karya video' : 'Detail proyek', en: p.video ? 'View video work' : 'Project details' })}</span>
     </div>
   </a>
   ${p.video ? '' : dialog(p)}
@@ -102,30 +103,16 @@ const STACK_GROUPS: { name: L; tools: string[] }[] = [
   { name: { id: 'Aplikasi & game', en: 'Apps & games' }, tools: ['Flutter', 'Kotlin', 'Java', 'Godot', 'Python'] },
   { name: { id: 'Desain & video', en: 'Design & video' }, tools: ['Figma', 'Photoshop', 'Lightroom', 'Premiere Pro', 'DaVinci Resolve', 'CapCut'] },
 ];
-const NON_CODE: Record<string, L> = {
-  Figma: { id: 'Magang UI/UX, Web Cetak', en: 'UI/UX internship, Web Cetak' },
-  Photoshop: { id: 'Desain feed Black Broadcast', en: 'Black Broadcast feed design' },
-  Lightroom: { id: 'Foto dokumentasi acara', en: 'Event photography' },
-  'Premiere Pro': { id: '5 aftermovie di halaman Video', en: '5 aftermovies on the Video page' },
-  'DaVinci Resolve': { id: 'Penyuntingan dan grading', en: 'Editing and grading' },
-  CapCut: { id: 'Konten pendek komunitas', en: 'Short community content' },
-};
-
 function stackExplorer() {
   const groups = STACK_GROUPS.map((g) => {
     const items = g.tools.map((tool) => {
       const used = projects.filter((p) => p.stack.includes(tool)).map((p) => p.title);
-      const note = used.length ? esc(used.slice(0, 4).join(', ') + (used.length > 4 ? ` +${used.length - 4}` : '')) : NON_CODE[tool] ? t(NON_CODE[tool]) : '';
-      return `<li><button type="button" class="tool" aria-pressed="false" data-tool="${esc(tool)}"><span class="tool-name">${esc(tool)}</span><span class="tool-use">${note}</span></button></li>`;
+      if (!used.length) return `<li class="tool-static">${esc(tool)}</li>`;
+      return `<li><details class="tool" name="tool"><summary><span class="tool-name">${esc(tool)}</span><span class="tool-toggle" aria-hidden="true">+</span></summary><p class="tool-use">${esc(used.join(', '))}</p></details></li>`;
     }).join('');
     return `<div class="tool-group"><h3>${t(g.name)}</h3><ul>${items}</ul></div>`;
   }).join('');
   return groups;
-}
-
-function marquee() {
-  const names = projects.filter((p) => !p.video).map((p) => `<span>${esc(p.title)}</span>`).join('<span aria-hidden="true">/</span>');
-  return `<div class="marquee-track"><div class="marquee-row">${names}</div><div class="marquee-row" aria-hidden="true">${names}</div></div>`;
 }
 
 const EMAIL = 'diandra.oktansyah.s.m@gmail.com';
@@ -184,7 +171,6 @@ export const blocks: Record<string, () => string> = {
   // ponytail: 2 video sementara (versi final); ganti ID di sini setelah pemilik memilih.
   featured: () => [...featured, 'v-xploration', 'v-good-day'].map((id, i) => slide(byId(id), i)).join('\n'),
   stack: stackExplorer,
-  marquee,
   'count:web': () => String(of('web').length),
   'count:app': () => String(of('app').length),
   'count:game': () => String(of('game').length),

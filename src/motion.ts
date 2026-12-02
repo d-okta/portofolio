@@ -41,7 +41,7 @@ export function init() {
   magnetic();
   if (home) {
     background();
-    featuredPan();
+    featuredPan(lenis);
     timeline();
   }
 
@@ -77,23 +77,33 @@ function preloader(lenis: Lenis): Promise<void> {
 }
 
 // Karya pilihan: panel di-pin lalu digeser ke samping; penghitung 01/06 ikut berubah.
-function featuredPan() {
+function featuredPan(lenis: Lenis) {
   const pin = document.querySelector<HTMLElement>('.featured-pin');
   const track = pin?.querySelector<HTMLElement>('.featured-track');
   if (!pin || !track) return;
   const now = pin.querySelector('.fp-now')!;
   const slides = gsap.utils.toArray<HTMLElement>('.slide', track);
-  gsap.matchMedia().add('(min-width: 901px)', () => {
+  gsap.matchMedia().add('(min-width: 901px) and (min-height: 800px)', () => {
     pin.classList.add('is-pinned');
     const dist = () => track.scrollWidth - innerWidth;
-    gsap.to(track, {
+    const tween = gsap.to(track, {
       x: () => -dist(), ease: 'none',
       scrollTrigger: {
         trigger: pin, start: 'top 64px', end: () => `+=${dist()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true,
         onUpdate: (s) => { now.textContent = String(Math.min(slides.length, Math.round(s.progress * (slides.length - 1)) + 1)).padStart(2, '0'); },
       },
     });
-    return () => pin.classList.remove('is-pinned');
+    const focus = (e: FocusEvent) => {
+      const slide = (e.target as Element).closest<HTMLElement>('.slide');
+      if (!slide) return;
+      const st = tween.scrollTrigger!;
+      const offset = Math.min(dist(), Math.max(0, slide.offsetLeft - parseFloat(getComputedStyle(track).paddingLeft)));
+      lenis.scrollTo(st.start + offset, { immediate: true, force: true });
+      ScrollTrigger.update();
+      st.getTween()?.progress(1);
+    };
+    track.addEventListener('focusin', focus);
+    return () => { pin.classList.remove('is-pinned'); track.removeEventListener('focusin', focus); };
   });
 }
 

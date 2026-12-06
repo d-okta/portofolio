@@ -1,4 +1,5 @@
 import './styles.css';
+import { initDesignAreas } from './design-areas';
 
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)] as T[];
 const root = document.documentElement;
@@ -41,28 +42,7 @@ document.addEventListener('keydown', (e) => {
 // ---------- Dialog proyek (native <dialog>: focus trap & Esc bawaan) ----------
 const viewer = document.querySelector<HTMLDialogElement>('.design-viewer');
 if (viewer) {
-  for (const stage of $$('.chapter-stage')) {
-    const range = stage.querySelector<HTMLInputElement>('input[type="range"]')!;
-    const value = stage.querySelector('.zoom-value')!;
-    const resume = stage.querySelector<HTMLButtonElement>('.zoom-resume')!;
-    const setPosition = () => {
-      stage.style.setProperty('--crop-at', String(range.valueAsNumber / 100));
-      value.textContent = `${range.value}%`;
-      range.setAttribute('aria-valuetext', value.textContent);
-    };
-    range.addEventListener('input', () => {
-      stage.classList.add('inspecting');
-      setPosition();
-    });
-    resume.addEventListener('click', () => {
-      range.value = range.defaultValue;
-      setPosition();
-      range.focus({ preventScroll: true });
-      stage.classList.remove('inspecting');
-    });
-    setPosition();
-    range.disabled = false;
-  }
+  initDesignAreas();
   const title = viewer.querySelector('#screen-title')!;
   const picker = viewer.querySelector('select')!;
   const page = viewer.querySelector<HTMLElement>('.viewer-page')!;

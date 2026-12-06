@@ -56,28 +56,10 @@ function designChapters() {
       y: (_, image: HTMLImageElement) => -Math.max(0, image.offsetHeight - image.parentElement!.clientHeight), ease: 'none',
       scrollTrigger: { trigger: index, start: 'top 25%', end: 'bottom 15%', scrub: true, invalidateOnRefresh: true },
     });
-    const spreads: HTMLElement[] = [];
-    const sizes = new ResizeObserver(entries => {
-      const frames = new Set(entries.map(({ target }) => target.closest<HTMLElement>('.screen-window')!));
-      for (const frame of frames) {
-        const strip = frame.querySelector<HTMLElement>('.screen-strip');
-        if (!strip?.offsetHeight || !frame.clientWidth) continue;
-        const fit = Math.min(1, frame.clientHeight / strip.offsetHeight);
-        const overviewWidth = frame.clientWidth * fit;
-        const gutter = gsap.utils.clamp(4, 14, frame.clientWidth * .016);
-        const detailWidth = Math.max(1, frame.clientWidth - overviewWidth - gutter);
-        const spread = strip.closest<HTMLElement>('.screen-spread')!;
-        spread.style.setProperty('--fit', String(fit));
-        spread.style.setProperty('--frame-height', `${frame.clientHeight}px`);
-        spread.style.setProperty('--detail-width', `${detailWidth}px`);
-        // The outline marks exactly the fraction of the page visible in the enlargement.
-        spread.style.setProperty('--region-height', `${100 * Math.min(1, overviewWidth / detailWidth)}%`);
-      }
-    });
     for (const track of $$('.chapter-track')) {
       track.classList.add('chapter-animated');
       const stage = track.querySelector<HTMLElement>('.chapter-stage')!;
-      const covers = stage.querySelectorAll('.design-cover');
+      const covers = stage.querySelectorAll('.design-sample');
       gsap.from(covers, {
         scale: .93, yPercent: (i) => i ? 9 : 3, transformOrigin: '50% 100%', ease: 'none',
         scrollTrigger: { trigger: track, start: 'top 85%', end: 'top 80px', scrub: true },
@@ -85,29 +67,11 @@ function designChapters() {
       const sticky = () => getComputedStyle(stage).position === 'sticky';
       const timeline = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
         trigger: track, scrub: true, invalidateOnRefresh: true,
+        onUpdate: ({ progress }) => stage.classList.toggle('overview-ready', progress >= .96),
         start: () => sticky() ? 'top 80px' : 'top 70%',
         end: () => sticky() ? `+=${track.offsetHeight - stage.offsetHeight}` : 'bottom 20%',
       } });
-      for (const poster of track.querySelectorAll<HTMLImageElement>('[data-strip]')) {
-        const frame = poster.parentElement!;
-        const spread = document.createElement('span');
-        spread.className = 'screen-spread';
-        spread.setAttribute('aria-hidden', 'true');
-        const lens = document.createElement('span');
-        lens.className = 'screen-lens';
-        const strip = new Image();
-        strip.alt = ''; strip.className = 'screen-strip'; strip.loading = 'lazy';
-        strip.decoding = 'async';
-        strip.addEventListener('load', () => spread.classList.add('loaded'), { once: true });
-        strip.src = poster.src;
-        const detail = strip.cloneNode() as HTMLImageElement;
-        detail.className = 'screen-enlargement';
-        lens.append(strip);
-        spread.append(lens, detail);
-        frame.append(spread);
-        spreads.push(spread);
-        sizes.observe(strip);
-        sizes.observe(frame);
+      for (const spread of track.querySelectorAll('.screen-spread')) {
         timeline.fromTo(spread, { '--travel': 0 }, { '--travel': 1, duration: .67 }, 0);
         timeline.fromTo(spread, { '--pullback': 0 }, { '--pullback': 1, duration: .29, ease: 'power2.inOut' }, .67);
       }
@@ -120,8 +84,7 @@ function designChapters() {
       });
     }
     return () => {
-      sizes.disconnect();
-      spreads.forEach(spread => spread.remove());
+      for (const stage of $$('.overview-ready')) stage.classList.remove('overview-ready');
       for (const track of $$('.chapter-animated')) track.classList.remove('chapter-animated');
     };
   });

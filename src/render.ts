@@ -105,17 +105,22 @@ function designArchive() {
     sheets.push(`<article class="proof-set" id="pages-${id}" data-project="${esc(name)}" aria-labelledby="proof-${id}"><header><small>0${i + 1} / 0${designs.length}</small><h3 id="proof-${id}">${esc(name)}</h3><a href="#${id}">${t({id:'Lihat presentasi', en:'View presentation'})}</a></header><dl>${groups}</dl></article>`);
     const cover = (device: string, page = pages[0]) => {
       const path = file(device, page);
-      return `<a class="design-cover" href="${path}.webp" data-screen target="_blank" rel="noopener"><span class="screen-window ${device}"><img src="${path}-strip.webp" alt="" loading="lazy" decoding="async" data-strip></span><span class="cover-caption">${device === 'mobile' ? t({id: 'Ponsel', en: 'Mobile'}) : 'Desktop'} / ${t(designPages[page])}</span></a>`;
+      const caption = `caption-${id}-${device}-${page}`;
+      return `<div class="design-sample"><a class="design-cover" href="${path}.webp" data-screen target="_blank" rel="noopener">
+        <span class="screen-window ${device}"><span class="screen-spread" aria-hidden="true">
+          <span class="screen-lens"><img class="screen-strip" src="${path}-strip.webp" alt="" loading="lazy" decoding="async"></span>
+          <img class="screen-enlargement" src="${path}-strip.webp" alt="" loading="lazy" decoding="async">
+        </span></span><span class="cover-caption" id="${caption}">${device === 'mobile' ? t({id: 'Ponsel', en: 'Mobile'}) : 'Desktop'} / ${t(designPages[page])}</span></a>
+        <span class="area-map" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${focus}" aria-labelledby="area-label-${id} title-${id} ${caption}"></span></div>`;
     };
     const compare = pages.includes('alternative');
     return `<article class="design-project" id="${id}" data-project="${esc(name)}" aria-labelledby="title-${id}" tabindex="-1">
-      <div class="chapter-track"><div class="chapter-stage">
+      <div class="chapter-track"><div class="chapter-stage" data-focus="${focus}">
         <header class="chapter-head"><small aria-hidden="true">0${i + 1} / 0${designs.length}</small><h2 id="title-${id}">${esc(name)}</h2></header>
         <div class="design-samples${mobile ? ' with-mobile' : compare ? ' compare' : ''}">${cover('desktop')}${mobile ? cover('mobile') : compare ? cover('desktop', 'alternative') : ''}</div>
         <div class="chapter-meter" aria-hidden="true"><span></span></div>
-        <div class="zoom-controls"><label for="zoom-${id}">${t({id:'Posisi zoom', en:'Zoom position'})}<span class="sr-only">: ${esc(name)}</span></label>
-          <input id="zoom-${id}" type="range" min="0" max="100" value="${focus}" disabled><span class="zoom-value" aria-hidden="true">${focus}%</span>
-          <button type="button" class="zoom-resume">${t({id:'Ikuti scroll', en:'Follow scroll'})}</button></div>
+        <div class="zoom-controls" hidden><button type="button" class="area-toggle" disabled aria-pressed="false"><span id="area-label-${id}">${t({id:'Pilih area', en:'Select area'})}</span><span class="area-done">${t({id:'Selesai', en:'Done'})}</span></button>
+          <span class="area-hint">${t({id:'Pilih bagian pada miniatur.', en:'Pick a spot on the miniature.'})}</span></div>
       </div></div>
       <p class="chapter-note">${t(note)}</p>
       <a class="chapter-pages" href="#pages-${id}">${t({id:`Semua halaman ${name}`, en:`All ${name} pages`})}<small>(${pages.length * devices.length})</small></a>

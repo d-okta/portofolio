@@ -18,9 +18,10 @@ for (const [, collection] of collections) {
 }
 assert.equal(pages.size, 21);
 for (const [, id, content] of html.matchAll(/<article class="design-project" id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)) {
-  assert(content.includes(`for="zoom-${id}"`));
-  assert(content.includes(`id="zoom-${id}" type="range" min="0" max="100"`));
-  assert(content.includes('class="zoom-resume"'));
-  assert.match(content, /src="[^"<>]+-strip\.webp"[^>]*data-strip/);
+  assert(!content.includes('type="range"'));
+  assert(content.includes(`id="area-label-${id}"`));
+  assert(content.includes('class="area-toggle"'));
+  assert.equal([...content.matchAll(/class="area-map"/g)].length, [...content.matchAll(/class="design-cover"/g)].length);
+  assert.match(content, /class="screen-strip" src="[^"<>]+-strip\.webp"/);
 }
 console.log('5 collections, 21 unique screens, all full-page previews linked to the matching original.');

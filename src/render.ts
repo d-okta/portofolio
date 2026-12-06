@@ -103,17 +103,23 @@ function designArchive() {
       return `<div class="screen-list"><dt>${device === 'mobile' ? t({ id: 'Ponsel', en: 'Mobile' }) : 'Desktop'}</dt><dd>${links}</dd></div>`;
     }).join('');
     sheets.push(`<article class="proof-set" id="pages-${id}" data-project="${esc(name)}" aria-labelledby="proof-${id}"><header><small>0${i + 1} / 0${designs.length}</small><h3 id="proof-${id}">${esc(name)}</h3><a href="#${id}">${t({id:'Lihat presentasi', en:'View presentation'})}</a></header><dl>${groups}</dl></article>`);
+    const compare = pages.includes('alternative');
+    let desktopSize = 'min(100vw, 1040px)';
+    if (mobile) desktopSize = '(max-width: 650px) 70vw, 79vw';
+    if (compare) desktopSize = '48vw';
     const cover = (device: string, page = pages[0]) => {
       const path = file(device, page);
       const caption = `caption-${id}-${device}-${page}`;
+      const phone = device === 'mobile';
+      const sizes = phone ? '(max-width: 650px) 30vw, 21vw' : desktopSize;
+      const sources = `src="${path}-strip.webp" srcset="${path}-strip.webp ${phone ? 256 : 896}w, ${path}.webp ${phone ? 393 : 1728}w" sizes="${sizes}"`;
       return `<div class="design-sample"><a class="design-cover" href="${path}.webp" data-screen target="_blank" rel="noopener">
         <span class="screen-window ${device}"><span class="screen-spread" aria-hidden="true">
-          <span class="screen-lens"><img class="screen-strip" src="${path}-strip.webp" alt="" loading="lazy" decoding="async"></span>
-          <img class="screen-enlargement" src="${path}-strip.webp" alt="" loading="lazy" decoding="async">
+          <span class="screen-lens"><img class="screen-strip" ${sources} alt="" loading="lazy" decoding="async"></span>
+          <img class="screen-enlargement" ${sources} alt="" loading="lazy" decoding="async">
         </span></span><span class="cover-caption" id="${caption}">${device === 'mobile' ? t({id: 'Ponsel', en: 'Mobile'}) : 'Desktop'} / ${t(designPages[page])}</span></a>
         <span class="area-map" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${focus}" aria-labelledby="area-label-${id} title-${id} ${caption}"></span></div>`;
     };
-    const compare = pages.includes('alternative');
     return `<article class="design-project" id="${id}" data-project="${esc(name)}" aria-labelledby="title-${id}" tabindex="-1">
       <div class="chapter-track"><div class="chapter-stage" data-focus="${focus}">
         <header class="chapter-head"><small aria-hidden="true">0${i + 1} / 0${designs.length}</small><h2 id="title-${id}">${esc(name)}</h2></header>

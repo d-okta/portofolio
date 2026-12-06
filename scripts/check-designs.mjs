@@ -22,6 +22,13 @@ for (const [, id, content] of html.matchAll(/<article class="design-project" id=
   assert(content.includes(`id="area-label-${id}"`));
   assert(content.includes('class="area-toggle"'));
   assert.equal([...content.matchAll(/class="area-map"/g)].length, [...content.matchAll(/class="design-cover"/g)].length);
-  assert.match(content, /class="screen-strip" src="[^"<>]+-strip\.webp"/);
+  const images = [...content.matchAll(/<img class="screen-(?:strip|enlargement)" src="([^"]+)-strip\.webp"([^>]*)>/g)];
+  assert.equal(images.length, id === 'rohe' || id === 'first-project' ? 4 : 2);
+  for (const image of images) {
+    const [, path, attrs] = image;
+    const mobile = path.endsWith('/mobile-home');
+    assert(attrs.includes(`srcset="${path}-strip.webp ${mobile ? 256 : 896}w, ${path}.webp ${mobile ? 393 : 1728}w"`));
+    assert(attrs.includes('sizes="'));
+  }
 }
 console.log('5 collections, 21 unique screens, all full-page previews linked to the matching original.');

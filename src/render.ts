@@ -75,28 +75,34 @@ const designPages: Record<string, L> = {
   alternative: { id: 'Alternatif', en: 'Alternative' },
 };
 
+const catalogue = ['home', 'products', 'detail', 'about'];
+const designs = [
+  { name: 'Rohe', pages: catalogue, mobile: true, note: { id: 'Bandingkan tata letak katalog dan detail busana pada desktop dan ponsel.', en: 'Compare the catalogue and garment detail layouts on desktop and mobile.' } },
+  { name: 'Arvexa', pages: ['home', 'about', 'contact'], note: { id: 'Bidang biru melengkung membingkai foto dan formulir konsultasi layanan keuangan.', en: 'Blue curves frame the photography and the financial consultation form.' } },
+  { name: 'Masnada', pages: ['home', 'products', 'about', 'contact'], note: { id: 'Judul besar bertumpuk dengan potret hitam putih pada halaman koleksi.', en: 'Oversized lettering overlaps black-and-white portraits on the collection page.' } },
+  { name: 'Squat Wolf', pages: catalogue, note: { id: 'Foto latihan, latar gelap, dan aksen hijau menghubungkan beranda dengan katalog pakaian olahraga.', en: 'Training photography, dark backgrounds and lime accents carry through from the home page to the sportswear catalogue.' } },
+  { name: 'First Project', pages: ['primary', 'alternative'], note: { id: 'Dua versi beranda dengan foto pembuka yang sama: satu bernuansa merah, satu dengan warna foto yang lebih natural.', en: 'Two home pages use the same opening photograph: a red treatment in one, more natural tones in the other.' } },
+];
+const designId = (name: string) => name.toLowerCase().replaceAll(' ', '-');
+
 function designArchive() {
-  const catalogue = ['home', 'products', 'detail', 'about'];
-  const designs = [
-    { name: 'Rohe', pages: catalogue, mobile: true },
-    { name: 'Arvexa', pages: ['home', 'about', 'contact'] },
-    { name: 'Masnada', pages: ['home', 'products', 'about', 'contact'] },
-    { name: 'Squat Wolf', pages: catalogue },
-    { name: 'First Project', pages: ['primary', 'alternative'] },
-  ];
-  return designs.map(({ name, pages, mobile }, i) => {
-    const base = `/img/designs/${name.toLowerCase().replaceAll(' ', '-')}/`;
+  const tabs = designs.map(({ name }, i) => `<a id="tab-${designId(name)}" href="#${designId(name)}"><small>0${i + 1}</small>${esc(name)}</a>`).join('');
+  const panels = designs.map(({ name, pages, mobile, note }, i) => {
+    const id = designId(name);
+    const base = `/img/designs/${id}/`;
     const file = (device: string, page: string) => `${base}${['primary', 'alternative'].includes(page) ? '' : device + '-'}${page}`;
     const groups = (mobile ? ['desktop', 'mobile'] : ['desktop']).map(device => {
       const links = pages.map(page => `<a href="${file(device, page)}.webp" data-screen data-device="${device}" target="_blank" rel="noopener">${t(designPages[page])}</a>`).join('');
       return `<div class="screen-list"><dt>${device === 'mobile' ? t({ id: 'Ponsel', en: 'Mobile' }) : 'Desktop'}</dt><dd>${links}</dd></div>`;
     }).join('');
-    const cover = (device: string) => `<a class="design-cover" href="${file(device, pages[0])}.webp" data-screen data-device="${device}" target="_blank" rel="noopener"><img src="${file(device, pages[0])}-cover.webp" alt="" width="${device === 'mobile' ? 393 : 960}" height="${device === 'mobile' ? 680 : 622}" loading="lazy" decoding="async"><span class="sr-only">${esc(name)}, ${device}: ${t(designPages[pages[0]])}</span></a>`;
-    return `<article class="design-project${mobile ? ' design-lead' : ''}">
-      <div class="design-samples">${cover('desktop')}${mobile ? cover('mobile') : ''}</div>
-      <div class="design-info"><h3><small aria-hidden="true">0${i + 1}</small><span>${esc(name)}</span></h3><dl>${groups}</dl></div>
+    const cover = (device: string, page = pages[0]) => `<a class="design-cover" href="${file(device, page)}.webp" data-screen target="_blank" rel="noopener"><img src="${file(device, page)}-cover.webp" alt="" width="${device === 'mobile' ? 393 : 960}" height="${device === 'mobile' ? 680 : 622}" loading="${i ? 'lazy' : 'eager'}" decoding="async"><span class="cover-caption">${device === 'mobile' ? t({id: 'Ponsel', en: 'Mobile'}) : 'Desktop'} / ${t(designPages[page])}</span></a>`;
+    const compare = pages.includes('alternative');
+    return `<article class="design-project" id="${id}" data-project="${esc(name)}">
+      <div class="design-samples${mobile ? ' with-mobile' : compare ? ' compare' : ''}">${cover('desktop')}${mobile ? cover('mobile') : compare ? cover('desktop', 'alternative') : ''}</div>
+      <div class="design-info"><div><h2>${esc(name)}</h2><p>${t(note)}</p></div><dl>${groups}</dl></div>
     </article>`;
   }).join('');
+  return `<div class="archive-index"><p id="project-index-title">${t({id:'Indeks proyek',en:'Project index'})}</p><div class="archive-tabs" aria-labelledby="project-index-title">${tabs}</div></div><div class="archive-panels">${panels}</div>`;
 }
 
 const fieldName: Record<Field, L> = {
@@ -195,10 +201,13 @@ export const blocks: Record<string, () => string> = {
   'header:video': () => header('video'),
   footer,
   designs: designArchive,
+  'design:count': () => {
+    const count = designs.reduce((n, p) => n + p.pages.length * (p.mobile ? 2 : 1), 0);
+    return t({ id: `${designs.length} proyek / ${count} tampilan`, en: `${designs.length} projects / ${count} screens` });
+  },
   'cards:web': () => of('web').map((p, i) => card(p, i < 4 ? 'card-lg' : '')).join('\n'),
   'cards:app': () => of('app').map((p) => card(p, 'card-row')).join('\n'),
   'cards:game': () => of('game').map((p) => card(p, 'card-fit')).join('\n'),
-  'cards:uiux': () => of('uiux').filter((p) => p.id !== 'web-cetak').map((p) => card(p)).join('\n'),
   'cards:video': () => of('video').map((p, i) => videoCard(p, i < 2 ? 'card-lg' : '')).join('\n'),
   // ponytail: 2 video sementara (versi final); ganti ID di sini setelah pemilik memilih.
   featured: () => [...featured, 'v-xploration', 'v-good-day'].map((id, i) => slide(byId(id), i)).join('\n'),

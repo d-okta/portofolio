@@ -41,21 +41,33 @@ document.addEventListener('keydown', (e) => {
 // ---------- Dialog proyek (native <dialog>: focus trap & Esc bawaan) ----------
 const viewer = document.querySelector<HTMLDialogElement>('.design-viewer');
 if (viewer) {
-  const title = viewer.querySelector('h3')!;
+  const title = viewer.querySelector('#screen-title')!;
+  const picker = viewer.querySelector('select')!;
   const page = viewer.querySelector<HTMLElement>('.viewer-page')!;
   const img = page.querySelector('img')!;
   const original = viewer.querySelector<HTMLAnchorElement>('.viewer-original')!;
+  function showScreen() {
+    const option = picker.selectedOptions[0];
+    img.alt = `${title.textContent}, ${option.text}`;
+    img.src = original.href = option.value;
+    page.scrollTop = 0;
+  }
+  picker.addEventListener('change', showScreen);
   for (const link of $$<HTMLAnchorElement>('[data-screen]')) {
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const project = link.closest('article')!.querySelector('h3 span')!.textContent;
-      const screen = link.querySelector(`[lang="${root.lang}"]`)!.textContent;
-      const device = link.dataset.device === 'mobile' ? (root.lang === 'id' ? 'Ponsel' : 'Mobile') : 'Desktop';
-      title.textContent = `${project} / ${device} / ${screen}`;
-      img.alt = title.textContent;
-      img.src = original.href = link.href;
+      const project = link.closest('article')!;
+      title.textContent = project.dataset.project!;
+      const options = $$<HTMLAnchorElement>('.screen-list a', project).map(screen => {
+        const device = screen.dataset.device === 'mobile' ? (root.lang === 'id' ? 'Ponsel' : 'Mobile') : 'Desktop';
+        const name = screen.querySelector(`[lang="${root.lang}"]`)!.textContent;
+        return new Option(`${device} / ${name}`, screen.href);
+      });
+      picker.replaceChildren(...options);
+      picker.value = link.href;
+      showScreen();
       viewer.showModal();
       page.scrollTop = 0;
       window.dispatchEvent(new Event('dialogopen'));
@@ -109,24 +121,55 @@ if (motion) {
   videos.forEach((v) => { v.controls = true; }); // reduced motion: tidak autoplay, pengguna yang memutar
 }
 
-// ---------- Tab varian (pola WAI-ARIA tabs) ----------
-const tabs = $$<HTMLButtonElement>('[role="tab"]');
-const select = (t: HTMLButtonElement) => {
-  for (const x of tabs) {
-    const on = x === t;
-    x.setAttribute('aria-selected', String(on));
-    x.tabIndex = on ? 0 : -1;
-    document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+// Tanpa JS, indeks menaut ke artikel biasa dan semua proyek tetap terbaca.
+const index = document.querySelector('.archive-tabs');
+if (index) {
+  index.setAttribute('role', 'tablist');
+  const tabs = $$<HTMLAnchorElement>('a', index);
+  const vertical = matchMedia('(min-width: 901px)');
+  const orientation = () => index.setAttribute('aria-orientation', vertical.matches ? 'vertical' : 'horizontal');
+  orientation();
+  vertical.addEventListener('change', orientation);
+  function select(active: HTMLAnchorElement) {
+    for (const tab of tabs) {
+      const on = tab === active;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      document.getElementById(tab.hash.slice(1))!.hidden = !on;
+    }
   }
-  t.focus();
-};
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => select(t));
-  t.addEventListener('keydown', (e) => {
-    const n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (n) { e.preventDefault(); select(tabs[(i + n + tabs.length) % tabs.length]); }
+  tabs.forEach((tab, i) => {
+    const panel = document.getElementById(tab.hash.slice(1))!;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tab.id);
+    tab.addEventListener('click', e => {
+      if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      select(tab);
+      history.replaceState(history.state, '', tab.hash);
+    });
+    tab.addEventListener('keydown', e => {
+      const next = vertical.matches ? 'ArrowDown' : 'ArrowRight';
+      const previous = vertical.matches ? 'ArrowUp' : 'ArrowLeft';
+      let dest: number;
+      if (e.key === next) dest = (i + 1) % tabs.length;
+      else if (e.key === previous) dest = (i + tabs.length - 1) % tabs.length;
+      else if (e.key === 'Home') dest = 0;
+      else if (e.key === 'End') dest = tabs.length - 1;
+      else if (e.key === ' ') dest = i;
+      else return;
+      e.preventDefault();
+      tabs[dest].focus();
+      tabs[dest].click();
+    });
   });
-});
+  const selectHash = () => select(tabs.find(tab => tab.hash === location.hash) ?? tabs[0]);
+  selectHash();
+  addEventListener('hashchange', selectHash);
+}
 
 // ---------- Teks bergulir di tombol: gandakan isi (berfungsi di kedua bahasa) ----------
 for (const r of $$('.roll')) {

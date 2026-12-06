@@ -20,6 +20,9 @@ foreach ($file in (Get-ChildItem -LiteralPath $source -Recurse -File -Filter '*.
   New-Item -ItemType Directory -Force $dest | Out-Null
   ffmpeg -nostdin -loglevel error -y -i $file.FullName -frames:v 1 -c:v libwebp -quality 84 "$dest/$screen.webp"
   if ($LASTEXITCODE) { throw "Could not convert $($file.Name)" }
+  $proofWidth = if ($screen.StartsWith('mobile-')) { 144 } else { 320 }
+  ffmpeg -nostdin -loglevel error -y -i $file.FullName -vf "scale=${proofWidth}:-1:flags=lanczos" -frames:v 1 -c:v libwebp -quality 76 "$dest/$screen-proof.webp"
+  if ($LASTEXITCODE) { throw "Could not make overview for $($file.Name)" }
 
   if ($screen -in 'desktop-home', 'primary', 'alternative', 'mobile-home') {
     $crop = if ($screen -eq 'mobile-home') { 'crop=iw:680:0:0' } else { 'crop=iw:1120:0:0,scale=960:-1:flags=lanczos' }

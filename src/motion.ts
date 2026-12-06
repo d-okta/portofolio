@@ -52,11 +52,19 @@ export function init() {
 function designChapters() {
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const index = document.querySelector('.archive-index')!;
-    gsap.to('.index-plates a', {
-      yPercent: (i) => i % 2 ? -12 : 9, ease: 'none',
-      scrollTrigger: { trigger: index, start: 'top 25%', end: 'bottom top', scrub: true },
+    gsap.to('.plate-window img', {
+      y: (_, image: HTMLImageElement) => -Math.max(0, image.offsetHeight - image.parentElement!.clientHeight), ease: 'none',
+      scrollTrigger: { trigger: index, start: 'top 25%', end: 'bottom 15%', scrub: true, invalidateOnRefresh: true },
     });
-    const strips: HTMLImageElement[] = [];
+    const lenses: HTMLElement[] = [];
+    // Zoom around the last visible row: the bottom of each page stays in place.
+    const sizes = new ResizeObserver(entries => {
+      for (const { target } of entries) {
+        const frame = target.closest<HTMLElement>('.screen-window')!;
+        const strip = frame.querySelector<HTMLElement>('.screen-strip');
+        if (strip?.offsetHeight) frame.style.setProperty('--fit', String(Math.min(1, frame.clientHeight / strip.offsetHeight)));
+      }
+    });
     for (const track of $$('.chapter-track')) {
       track.classList.add('chapter-animated');
       const stage = track.querySelector<HTMLElement>('.chapter-stage')!;
@@ -73,19 +81,32 @@ function designChapters() {
       } });
       for (const poster of track.querySelectorAll<HTMLImageElement>('[data-strip]')) {
         const frame = poster.parentElement!;
+        const lens = document.createElement('span');
+        lens.className = 'screen-lens';
         const strip = new Image();
         strip.alt = ''; strip.className = 'screen-strip'; strip.loading = 'lazy';
-        strip.decoding = 'async'; strip.src = poster.dataset.strip!;
-        strip.addEventListener('error', () => strip.remove(), { once: true });
-        frame.append(strip);
-        strips.push(strip);
-        // Same fractional progress for both layouts, regardless of their image heights.
-        timeline.fromTo(strip, { yPercent: 0, y: 0 }, { yPercent: -100, y: () => frame.clientHeight, duration: 1 }, 0);
+        strip.decoding = 'async';
+        strip.addEventListener('load', () => lens.classList.add('loaded'), { once: true });
+        strip.src = poster.dataset.strip!;
+        lens.append(strip);
+        frame.append(lens);
+        lenses.push(lens);
+        sizes.observe(strip);
+        sizes.observe(frame);
+        timeline.fromTo(strip, { yPercent: 0, y: 0 }, { yPercent: -100, y: () => frame.clientHeight, duration: .67 }, 0);
+        timeline.fromTo(lens, { '--pullback': 0 }, { '--pullback': 1, duration: .29, ease: 'power2.inOut' }, .67);
       }
       timeline.to(track.querySelector('.chapter-meter span'), { scaleX: 1, duration: 1 }, 0);
     }
+    for (const row of $$('.screen-list dd')) {
+      gsap.from(row.querySelectorAll('.proof-mount'), {
+        y: (i) => 14 + i * 9, scale: .94, transformOrigin: '50% 100%', ease: 'none',
+        scrollTrigger: { trigger: row, start: 'top bottom', end: 'top 40%', scrub: true },
+      });
+    }
     return () => {
-      strips.forEach(strip => strip.remove());
+      sizes.disconnect();
+      lenses.forEach(lens => lens.remove());
       for (const track of $$('.chapter-animated')) track.classList.remove('chapter-animated');
     };
   });

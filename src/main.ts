@@ -46,6 +46,13 @@ if (viewer) {
   const page = viewer.querySelector<HTMLElement>('.viewer-page')!;
   const img = page.querySelector('img')!;
   const original = viewer.querySelector<HTMLAnchorElement>('.viewer-original')!;
+  const fit = viewer.querySelector<HTMLButtonElement>('.viewer-fit')!;
+  function fitPage(on: boolean) {
+    fit.setAttribute('aria-pressed', String(on));
+    page.classList.toggle('fit-page', on);
+    page.scrollTop = 0;
+  }
+  fit.addEventListener('click', () => fitPage(!page.classList.contains('fit-page')));
   function showScreen() {
     const option = picker.selectedOptions[0];
     img.alt = `${title.textContent}, ${option.text}`;
@@ -60,13 +67,15 @@ if (viewer) {
       event.preventDefault();
       const project = link.closest('article')!;
       title.textContent = project.dataset.project!;
-      const options = $$<HTMLAnchorElement>('.screen-list a', project).map(screen => {
+      const collection = project.classList.contains('proof-set') ? project : document.getElementById(`pages-${project.id}`)!;
+      const options = $$<HTMLAnchorElement>('.screen-list a', collection).map(screen => {
         const device = screen.dataset.device === 'mobile' ? (root.lang === 'id' ? 'Ponsel' : 'Mobile') : 'Desktop';
         const name = screen.querySelector(`[lang="${root.lang}"]`)!.textContent;
         return new Option(`${device} / ${name}`, screen.href);
       });
       picker.replaceChildren(...options);
       picker.value = link.href;
+      fitPage(project === collection);
       showScreen();
       viewer.showModal();
       page.scrollTop = 0;

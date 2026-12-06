@@ -86,19 +86,23 @@ const designs = [
 const designId = (name: string) => name.toLowerCase().replaceAll(' ', '-');
 
 function designArchive() {
+  const sheets: string[] = [];
+  const total = designs.reduce((n, p) => n + p.pages.length * (p.mobile ? 2 : 1), 0);
   const index = designs.map(({ name, pages }, i) => {
     const id = designId(name);
     const first = pages[0] === 'primary' ? 'primary' : 'desktop-home';
-    return `<a href="#${id}"><img src="/img/designs/${id}/${first}-cover.webp" alt="" width="960" height="622"><span><small>0${i + 1}</small>${esc(name)}</span></a>`;
+    return `<a href="#${id}"><span class="plate-window"><img src="/img/designs/${id}/${first}-proof.webp" alt="" decoding="async"></span><span class="plate-caption"><small>0${i + 1}</small>${esc(name)}</span></a>`;
   }).join('');
   const panels = designs.map(({ name, pages, mobile, note }, i) => {
     const id = designId(name);
     const base = `/img/designs/${id}/`;
     const file = (device: string, page: string) => `${base}${['primary', 'alternative'].includes(page) ? '' : device + '-'}${page}`;
-    const groups = (mobile ? ['desktop', 'mobile'] : ['desktop']).map(device => {
-      const links = pages.map(page => `<a href="${file(device, page)}.webp" data-screen data-device="${device}" target="_blank" rel="noopener">${t(designPages[page])}</a>`).join('');
+    const devices = mobile ? ['desktop', 'mobile'] : ['desktop'];
+    const groups = devices.map(device => {
+      const links = pages.map(page => `<a href="${file(device, page)}.webp" data-screen data-device="${device}" target="_blank" rel="noopener"><span class="proof-mount"><img src="${file(device, page)}-proof.webp" loading="lazy" decoding="async" alt=""></span><span class="proof-label">${t(designPages[page])}</span></a>`).join('');
       return `<div class="screen-list"><dt>${device === 'mobile' ? t({ id: 'Ponsel', en: 'Mobile' }) : 'Desktop'}</dt><dd>${links}</dd></div>`;
     }).join('');
+    sheets.push(`<article class="proof-set" id="pages-${id}" data-project="${esc(name)}" aria-labelledby="proof-${id}"><header><small>0${i + 1} / 0${designs.length}</small><h3 id="proof-${id}">${esc(name)}</h3><a href="#${id}">${t({id:'Lihat presentasi', en:'View presentation'})}</a></header><dl>${groups}</dl></article>`);
     const cover = (device: string, page = pages[0]) => {
       const path = file(device, page);
       return `<a class="design-cover" href="${path}.webp" data-screen target="_blank" rel="noopener"><span class="screen-window ${device}"><img src="${path}-cover.webp" ${device === 'mobile' ? 'width="393" height="680"' : 'width="960" height="622"'} alt="" loading="lazy" decoding="async" data-strip="${path}-strip.webp"></span><span class="cover-caption">${device === 'mobile' ? t({id: 'Ponsel', en: 'Mobile'}) : 'Desktop'} / ${t(designPages[page])}</span></a>`;
@@ -111,10 +115,15 @@ function designArchive() {
         <div class="chapter-meter" aria-hidden="true"><span></span></div>
         <p class="chapter-note">${t(note)}</p>
       </div></div>
-      <div class="design-info"><h3>${t({id:'Halaman lengkap', en:'Full pages'})}</h3><dl>${groups}</dl></div>
+      <a class="chapter-pages" href="#pages-${id}">${t({id:`Semua halaman ${name}`, en:`All ${name} pages`})}<small>(${pages.length * devices.length})</small></a>
     </article>`;
   }).join('');
-  return `<nav class="archive-index" aria-labelledby="project-index-title"><p id="project-index-title">${t({id:'Indeks proyek',en:'Project index'})}</p><div class="index-plates">${index}</div></nav>${panels}`;
+  return `<header class="archive-head">
+    <div class="archive-copy"><p class="archive-folio">02 / UI/UX</p><h1 class="display" id="archive-title"><span lang="id">Desain<br>website.</span><span lang="en">Website<br>design.</span></h1>
+    <a class="archive-shortcut" href="#semua-tampilan">${t({id:`Lihat ${total} tampilan`, en:`View all ${total} screens`})}</a></div>
+    <nav class="archive-index" aria-labelledby="project-index-title"><p id="project-index-title">${t({id:'Indeks proyek',en:'Project index'})}</p><div class="index-plates">${index}</div></nav>
+  </header>${panels}
+  <section class="proof-archive" id="semua-tampilan" aria-labelledby="proof-title"><h2 id="proof-title">${t({id:'Semua tampilan',en:'All screens'})}<sup>${total}</sup></h2>${sheets.join('')}</section>`;
 }
 
 const fieldName: Record<Field, L> = {
@@ -213,10 +222,6 @@ export const blocks: Record<string, () => string> = {
   'header:video': () => header('video'),
   footer,
   designs: designArchive,
-  'design:count': () => {
-    const count = designs.reduce((n, p) => n + p.pages.length * (p.mobile ? 2 : 1), 0);
-    return t({ id: `${designs.length} proyek / ${count} tampilan`, en: `${designs.length} projects / ${count} screens` });
-  },
   'cards:web': () => of('web').map((p, i) => card(p, i < 4 ? 'card-lg' : '')).join('\n'),
   'cards:app': () => of('app').map((p) => card(p, 'card-row')).join('\n'),
   'cards:game': () => of('game').map((p) => card(p, 'card-fit')).join('\n'),

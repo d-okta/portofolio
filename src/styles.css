@@ -194,8 +194,9 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .is-choreographed .field-copy { position: absolute; top: 33%; left: var(--pad); width: 35%; }
 .is-choreographed .field h3 { font-size: clamp(2.5rem, 4.2vw, 4.5rem); }
 .is-choreographed .field-media { position: absolute; width: 49%; height: 66%; top: 14%; right: var(--pad); transform-origin: center; transition: none; border: 1px solid var(--line); }
-.is-choreographed .field-media::after { content: attr(data-caption); position: absolute; inset: auto 0 0; padding: .7rem 1rem; background: var(--bg); border-top: 1px solid var(--line); font-size: clamp(1rem, 1.35vw, 1.25rem); }
-.is-choreographed .field-media img { padding-bottom: 2.75rem; }
+.is-choreographed .field-media { display: flex; flex-direction: column; }
+.is-choreographed .field-media::before { content: attr(data-caption); padding: .45rem .9rem; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 1.5rem; font-weight: 500; line-height: 1.25; }
+.is-choreographed .field-media img { flex: 1; min-height: 0; }
 .is-choreographed .field-copy, .is-choreographed .field-media { pointer-events: auto; }
 .is-choreographed .field:focus-visible { outline: none; }
 .is-choreographed .field:focus-visible .field-media { outline: 3px solid var(--accent); outline-offset: 4px; }

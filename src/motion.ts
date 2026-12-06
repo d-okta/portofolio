@@ -220,7 +220,7 @@ function introSequence(lenis: Lenis) {
     const fields = [...sequence.querySelectorAll<HTMLAnchorElement>('.field')];
     const media = fields.map((f) => f.querySelector<HTMLElement>('.field-media')!);
     const copy = fields.map((f) => [...f.querySelectorAll('.field-num, .field-copy')]);
-    media.forEach((m, i) => { m.dataset.caption = `${String(i + 1).padStart(2, '0')} / ${m.querySelector('img')!.alt}`; });
+    media.forEach((m, i) => { m.dataset.caption = `${fields[i].dataset.curtain} / ${m.querySelector('img')!.alt}`; });
     gsap.set(copy.flat(), { autoAlpha: 0, y: 24 });
     gsap.set('.manifesto', { autoAlpha: 0, y: 40 });
     const readAt = [3.2, 5.1, 7];
@@ -232,7 +232,7 @@ function introSequence(lenis: Lenis) {
       tl.fromTo(m, {
         x: () => [0, innerWidth * .045, -innerWidth * .025][i],
         y: () => stage.clientHeight * [-.24, 0, .24][i],
-        scale: .55, rotation: [-8, 6, -5][i], opacity: 1,
+        scale: .55, rotation: [-3, 2, -2][i], opacity: 1,
       }, {
         x: () => innerWidth * [-.53, -.22, .09][i],
         y: () => stage.clientHeight * .24,

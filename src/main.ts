@@ -39,6 +39,30 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- Dialog proyek (native <dialog>: focus trap & Esc bawaan) ----------
+const viewer = document.querySelector<HTMLDialogElement>('.design-viewer');
+if (viewer) {
+  const title = viewer.querySelector('h3')!;
+  const page = viewer.querySelector<HTMLElement>('.viewer-page')!;
+  const img = page.querySelector('img')!;
+  const original = viewer.querySelector<HTMLAnchorElement>('.viewer-original')!;
+  for (const link of $$<HTMLAnchorElement>('[data-screen]')) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const project = link.closest('article')!.querySelector('h3 span')!.textContent;
+      const screen = link.querySelector(`[lang="${root.lang}"]`)!.textContent;
+      const device = link.dataset.device === 'mobile' ? (root.lang === 'id' ? 'Ponsel' : 'Mobile') : 'Desktop';
+      title.textContent = `${project} / ${device} / ${screen}`;
+      img.alt = title.textContent;
+      img.src = original.href = link.href;
+      viewer.showModal();
+      page.scrollTop = 0;
+      window.dispatchEvent(new Event('dialogopen'));
+    });
+  }
+}
+
 for (const a of $$<HTMLAnchorElement>('[data-open]')) {
   a.addEventListener('click', (e) => {
     const d = document.getElementById(a.dataset.open!) as HTMLDialogElement | null;

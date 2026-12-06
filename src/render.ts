@@ -68,6 +68,37 @@ export function videoCard(p: Project, cls = '') {
 
 const of = (f: Field) => projects.filter((p) => p.fields.includes(f));
 
+const designPages: Record<string, L> = {
+  home: { id: 'Beranda', en: 'Home' }, about: { id: 'Tentang', en: 'About' },
+  products: { id: 'Katalog', en: 'Catalogue' }, detail: { id: 'Detail produk', en: 'Product details' },
+  contact: { id: 'Kontak', en: 'Contact' }, primary: { id: 'Versi utama', en: 'Original' },
+  alternative: { id: 'Alternatif', en: 'Alternative' },
+};
+
+function designArchive() {
+  const catalogue = ['home', 'products', 'detail', 'about'];
+  const designs = [
+    { name: 'Rohe', pages: catalogue, mobile: true },
+    { name: 'Arvexa', pages: ['home', 'about', 'contact'] },
+    { name: 'Masnada', pages: ['home', 'products', 'about', 'contact'] },
+    { name: 'Squat Wolf', pages: catalogue },
+    { name: 'First Project', pages: ['primary', 'alternative'] },
+  ];
+  return designs.map(({ name, pages, mobile }, i) => {
+    const base = `/img/designs/${name.toLowerCase().replaceAll(' ', '-')}/`;
+    const file = (device: string, page: string) => `${base}${['primary', 'alternative'].includes(page) ? '' : device + '-'}${page}`;
+    const groups = (mobile ? ['desktop', 'mobile'] : ['desktop']).map(device => {
+      const links = pages.map(page => `<a href="${file(device, page)}.webp" data-screen data-device="${device}" target="_blank" rel="noopener">${t(designPages[page])}</a>`).join('');
+      return `<div class="screen-list"><dt>${device === 'mobile' ? t({ id: 'Ponsel', en: 'Mobile' }) : 'Desktop'}</dt><dd>${links}</dd></div>`;
+    }).join('');
+    const cover = (device: string) => `<a class="design-cover" href="${file(device, pages[0])}.webp" data-screen data-device="${device}" target="_blank" rel="noopener"><img src="${file(device, pages[0])}-cover.webp" alt="" width="${device === 'mobile' ? 393 : 960}" height="${device === 'mobile' ? 680 : 622}" loading="lazy" decoding="async"><span class="sr-only">${esc(name)}, ${device}: ${t(designPages[pages[0]])}</span></a>`;
+    return `<article class="design-project${mobile ? ' design-lead' : ''}">
+      <div class="design-samples">${cover('desktop')}${mobile ? cover('mobile') : ''}</div>
+      <div class="design-info"><h3><small aria-hidden="true">0${i + 1}</small><span>${esc(name)}</span></h3><dl>${groups}</dl></div>
+    </article>`;
+  }).join('');
+}
+
 const fieldName: Record<Field, L> = {
   web: { id: 'Web', en: 'Web' }, app: { id: 'Aplikasi', en: 'App' }, game: { id: 'Game', en: 'Game' },
   uiux: { id: 'UI/UX', en: 'UI/UX' }, video: { id: 'Video', en: 'Video' },
@@ -163,6 +194,7 @@ export const blocks: Record<string, () => string> = {
   'header:uiux': () => header('uiux'),
   'header:video': () => header('video'),
   footer,
+  designs: designArchive,
   'cards:web': () => of('web').map((p, i) => card(p, i < 4 ? 'card-lg' : '')).join('\n'),
   'cards:app': () => of('app').map((p) => card(p, 'card-row')).join('\n'),
   'cards:game': () => of('game').map((p) => card(p, 'card-fit')).join('\n'),

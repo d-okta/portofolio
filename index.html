@@ -40,9 +40,9 @@
     </div>
     <nav class="hero-preview" aria-labelledby="hero-preview-title">
       <span class="sr-only" id="hero-preview-title"><span lang="id">Karya menurut bidang</span><span lang="en">Work by discipline</span></span>
-      <a href="/programming/" data-curtain="Programming"><img src="/img/sgn.webp" alt="" width="1366" height="850"><strong>Programming</strong><span>Smart Global Nusantara</span></a>
+      <a href="/programming/" data-curtain="Programming"><img src="/img/apbp.webp" alt="" width="1366" height="850"><strong>Programming</strong><span>APBP</span></a>
       <a href="/uiux/" data-curtain="UI/UX"><img src="/img/designs/rohe/desktop-home-cover.webp" alt="" width="960" height="622"><strong>UI/UX</strong><span>Rohe</span></a>
-      <a href="/video/" data-curtain="Video"><img src="/video/pelindo.webp" alt="" width="1600" height="900"><strong>Video</strong><span>Aftermovie Pelindo</span></a>
+      <div class="hero-film"><video data-intro-film="/video/pelindo.mp4" muted loop playsinline preload="none" poster="/video/pelindo.webp" aria-label="Aftermovie Pelindo"></video><a href="/video/" data-curtain="Video"><strong>Video</strong><span>Aftermovie Pelindo</span></a></div>
     </nav>
     <div class="intro-guide" aria-hidden="true"><span>Programming / UI/UX / Video</span><span>Diandra OSM / Surabaya</span><span class="intro-progress"></span></div>
   </section>
@@ -61,11 +61,11 @@
         <span class="field-num" aria-hidden="true">01</span>
         <div class="field-copy">
           <h3>Programming</h3>
-          <p><span lang="id">Website untuk penerbit, yayasan, dan sekolah. Aplikasi kasir di Google Play. Game Android dari Canvas murni sampai Godot.</span><span lang="en">Websites for publishers, foundations, and schools. POS apps on Google Play. Android games from raw Canvas to Godot.</span></p>
+          <p><span lang="id">Untuk Asosiasi Prodi Bidang Penerbangan, saya membangun situs profil dengan pesawat 3D dan logo yang terurai menjadi enam lapisan.</span><span lang="en">I built a website for the Association of Aviation Study Programs with a 3D aircraft and a logo that separates into six layers.</span></p>
           <p class="field-count"><!--count:web--> web / <!--count:app--> <span lang="id">aplikasi</span><span lang="en">apps</span> / <!--count:game--> game</p>
           <span class="field-go"><span lang="id">Buka Programming</span><span lang="en">Open Programming</span></span>
         </div>
-        <figure class="field-media"><img src="/img/sgn.webp" alt="Smart Global Nusantara" width="1366" height="850" fetchpriority="high"></figure>
+        <figure class="field-media" data-caption="Programming / APBP"><img src="/img/apbp.webp" alt="APBP" width="1366" height="850" fetchpriority="high"></figure>
       </a>
       <a class="field" href="/uiux/" data-curtain="UI/UX" data-cursor="Buka|Open">
         <span class="field-num" aria-hidden="true">02</span>
@@ -75,18 +75,20 @@
           <p class="field-count">Figma / Stitch / Photoshop</p>
           <span class="field-go"><span lang="id">Buka UI/UX</span><span lang="en">Open UI/UX</span></span>
         </div>
-        <figure class="field-media"><img src="/img/designs/rohe/desktop-home-cover.webp" alt="Rohe" width="960" height="622"></figure>
+        <figure class="field-media" data-caption="UI/UX / Rohe"><picture class="field-page"><source media="(min-width: 901px)" srcset="/img/designs/rohe/desktop-home-strip.webp 896w, /img/designs/rohe/desktop-home.webp 1728w" sizes="49vw" width="1728" height="7200"><img src="/img/designs/rohe/desktop-home-cover.webp" alt="Rohe" width="960" height="622"></picture></figure>
       </a>
-      <a class="field" href="/video/" data-curtain="Video" data-cursor="Buka|Open">
+      <div class="field field-film">
         <span class="field-num" aria-hidden="true">03</span>
-        <div class="field-copy">
-          <h3>Video</h3>
-          <p><span lang="id">Editor utama Series Wani Piro dan koordinator tim kreatif Black Broadcast. Aftermovie acara sekolah dan perusahaan.</span><span lang="en">Lead editor at Series Wani Piro and creative coordinator at Black Broadcast. Aftermovies for school and corporate events.</span></p>
-          <p class="field-count"><!--count:video--> aftermovie</p>
-          <span class="field-go"><span lang="id">Buka Video</span><span lang="en">Open Video</span></span>
-        </div>
-        <figure class="field-media"><img src="/video/pelindo.webp" alt="Aftermovie Pelindo" width="1600" height="900"></figure>
-      </a>
+        <a class="field-film-link" href="/video/" data-curtain="Video" aria-labelledby="field-film-title">
+          <div class="field-copy">
+            <h3 id="field-film-title">Video</h3>
+            <p><span lang="id">Editor utama Series Wani Piro dan koordinator tim kreatif Black Broadcast. Aftermovie acara sekolah dan perusahaan.</span><span lang="en">Lead editor at Series Wani Piro and creative coordinator at Black Broadcast. Aftermovies for school and corporate events.</span></p>
+            <p class="field-count"><!--count:video--> aftermovie</p>
+            <span class="field-go"><span lang="id">Buka Video</span><span lang="en">Open Video</span></span>
+          </div>
+        </a>
+        <figure class="field-media" data-caption="Video / Aftermovie Pelindo"><video data-intro-film="/video/pelindo.mp4" muted loop playsinline preload="none" poster="/video/pelindo.webp" width="1280" height="720" aria-label="Aftermovie Pelindo"></video></figure>
+      </div>
     </div>
   </section>
   </div>

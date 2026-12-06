@@ -214,16 +214,15 @@ function parallax() {
 function introSequence(lenis: Lenis) {
   const sequence = document.querySelector<HTMLElement>('.intro-sequence');
   if (!sequence) return;
-  gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px)', () => {
+  gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)', () => {
     sequence.classList.add('is-choreographed');
     const stage = sequence.querySelector<HTMLElement>('.intro-stage')!;
-    const fields = [...sequence.querySelectorAll<HTMLAnchorElement>('.field')];
+    const fields = [...sequence.querySelectorAll<HTMLElement>('.field')];
     const media = fields.map((f) => f.querySelector<HTMLElement>('.field-media')!);
     const copy = fields.map((f) => [...f.querySelectorAll('.field-num, .field-copy')]);
-    media.forEach((m, i) => { m.dataset.caption = `${fields[i].dataset.curtain} / ${m.querySelector('img')!.alt}`; });
     gsap.set(copy.flat(), { autoAlpha: 0, y: 24 });
     gsap.set('.manifesto', { autoAlpha: 0, y: 40 });
-    const readAt = [3.2, 5.1, 7];
+    const readAt = [3.2, 5.55, 7];
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut' },
       scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * 5}`, pin: stage, scrub: true, invalidateOnRefresh: true },
@@ -252,6 +251,11 @@ function introSequence(lenis: Lenis) {
         .fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, opacity: 1 }, { y: 0, duration: .8, immediateRender: false }, at)
         .fromTo(copy[i + 1], { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .6 }, at + .35);
     });
+    const page = stage.querySelector<HTMLElement>('.field-page')!;
+    const sheet = page.querySelector('img')!;
+    tl.fromTo(sheet, { scale: 1 }, {
+      scale: () => Math.min(1, page.clientHeight / sheet.offsetHeight), duration: .7,
+    }, 4.8);
     tl.to('.intro-progress', { scaleX: 1, duration: 7.6, ease: 'none' }, 0);
     const jump = (index: number) => {
       const st = tl.scrollTrigger!;
@@ -259,8 +263,10 @@ function introSequence(lenis: Lenis) {
       ScrollTrigger.update();
     };
     const focus = fields.map((f, i) => {
-      const handler = () => jump(i);
-      f.addEventListener('focus', handler);
+      const handler = (event: FocusEvent) => {
+        if (event.target instanceof Element && event.target.matches(':focus-visible')) jump(i);
+      };
+      f.addEventListener('focusin', handler);
       return handler;
     });
     const anchor = (e: MouseEvent) => {
@@ -273,7 +279,7 @@ function introSequence(lenis: Lenis) {
     document.addEventListener('click', anchor, true);
     return () => {
       sequence.classList.remove('is-choreographed');
-      fields.forEach((f, i) => f.removeEventListener('focus', focus[i]));
+      fields.forEach((f, i) => f.removeEventListener('focusin', focus[i]));
       document.removeEventListener('click', anchor, true);
     };
   });

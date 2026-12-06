@@ -119,7 +119,7 @@ for (const b of $$<HTMLButtonElement>('[data-yt]')) {
 }
 
 // ---------- Video preview: putar saat terlihat ----------
-const videos = $$<HTMLVideoElement>('video');
+const videos = $$<HTMLVideoElement>('video:not([data-intro-film])');
 if (motion) {
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) {
@@ -130,6 +130,36 @@ if (motion) {
   videos.forEach((v) => io.observe(v));
 } else {
   videos.forEach((v) => { v.controls = true; }); // reduced motion: tidak autoplay, pengguna yang memutar
+}
+
+const films = $$<HTMLVideoElement>('[data-intro-film]');
+if (films.length) {
+  const desktop = matchMedia('(min-width: 901px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const playback = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const film = entry.target as HTMLVideoElement;
+      if (entry.intersectionRatio < .35) film.pause();
+      else if (desktop.matches && !reduced.matches) film.play().catch(() => {});
+    }
+  }, { threshold: [.35] });
+  const setup = () => {
+    playback.disconnect();
+    for (const film of films) {
+      film.pause();
+      film.controls = desktop.matches;
+      if (desktop.matches) {
+        if (!film.hasAttribute('src')) film.src = film.dataset.introFilm!;
+        playback.observe(film);
+      } else if (film.hasAttribute('src')) {
+        film.removeAttribute('src');
+        film.load();
+      }
+    }
+  };
+  desktop.addEventListener('change', setup);
+  reduced.addEventListener('change', setup);
+  setup();
 }
 
 // ---------- Teks bergulir di tombol: gandakan isi (berfungsi di kedua bahasa) ----------

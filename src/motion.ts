@@ -56,13 +56,21 @@ function designChapters() {
       y: (_, image: HTMLImageElement) => -Math.max(0, image.offsetHeight - image.parentElement!.clientHeight), ease: 'none',
       scrollTrigger: { trigger: index, start: 'top 25%', end: 'bottom 15%', scrub: true, invalidateOnRefresh: true },
     });
-    const lenses: HTMLElement[] = [];
-    // Zoom around the last visible row: the bottom of each page stays in place.
+    const spreads: HTMLElement[] = [];
     const sizes = new ResizeObserver(entries => {
-      for (const { target } of entries) {
-        const frame = target.closest<HTMLElement>('.screen-window')!;
+      const frames = new Set(entries.map(({ target }) => target.closest<HTMLElement>('.screen-window')!));
+      for (const frame of frames) {
         const strip = frame.querySelector<HTMLElement>('.screen-strip');
-        if (strip?.offsetHeight) frame.style.setProperty('--fit', String(Math.min(1, frame.clientHeight / strip.offsetHeight)));
+        if (!strip?.offsetHeight || !frame.clientWidth) continue;
+        const fit = Math.min(1, frame.clientHeight / strip.offsetHeight);
+        const overviewWidth = frame.clientWidth * fit;
+        const gutter = gsap.utils.clamp(4, 14, frame.clientWidth * .016);
+        const detailWidth = Math.max(1, frame.clientWidth - overviewWidth - gutter);
+        const spread = strip.closest<HTMLElement>('.screen-spread')!;
+        spread.style.setProperty('--fit', String(fit));
+        spread.style.setProperty('--detail-width', `${detailWidth}px`);
+        // The outline marks exactly the fraction of the page visible in the enlargement.
+        spread.style.setProperty('--region-height', `${100 * Math.min(1, overviewWidth / detailWidth)}%`);
       }
     });
     for (const track of $$('.chapter-track')) {
@@ -81,20 +89,26 @@ function designChapters() {
       } });
       for (const poster of track.querySelectorAll<HTMLImageElement>('[data-strip]')) {
         const frame = poster.parentElement!;
+        const spread = document.createElement('span');
+        spread.className = 'screen-spread';
+        spread.setAttribute('aria-hidden', 'true');
         const lens = document.createElement('span');
         lens.className = 'screen-lens';
         const strip = new Image();
         strip.alt = ''; strip.className = 'screen-strip'; strip.loading = 'lazy';
         strip.decoding = 'async';
-        strip.addEventListener('load', () => lens.classList.add('loaded'), { once: true });
+        strip.addEventListener('load', () => spread.classList.add('loaded'), { once: true });
         strip.src = poster.dataset.strip!;
+        const detail = strip.cloneNode() as HTMLImageElement;
+        detail.className = 'screen-enlargement';
         lens.append(strip);
-        frame.append(lens);
-        lenses.push(lens);
+        spread.append(lens, detail);
+        frame.append(spread);
+        spreads.push(spread);
         sizes.observe(strip);
         sizes.observe(frame);
         timeline.fromTo(strip, { yPercent: 0, y: 0 }, { yPercent: -100, y: () => frame.clientHeight, duration: .67 }, 0);
-        timeline.fromTo(lens, { '--pullback': 0 }, { '--pullback': 1, duration: .29, ease: 'power2.inOut' }, .67);
+        timeline.fromTo(spread, { '--pullback': 0 }, { '--pullback': 1, duration: .29, ease: 'power2.inOut' }, .67);
       }
       timeline.to(track.querySelector('.chapter-meter span'), { scaleX: 1, duration: 1 }, 0);
     }
@@ -106,7 +120,7 @@ function designChapters() {
     }
     return () => {
       sizes.disconnect();
-      lenses.forEach(lens => lens.remove());
+      spreads.forEach(spread => spread.remove());
       for (const track of $$('.chapter-animated')) track.classList.remove('chapter-animated');
     };
   });

@@ -25,5 +25,8 @@ foreach ($file in (Get-ChildItem -LiteralPath $source -Recurse -File -Filter '*.
     $crop = if ($screen -eq 'mobile-home') { 'crop=iw:680:0:0' } else { 'crop=iw:1120:0:0,scale=960:-1:flags=lanczos' }
     ffmpeg -nostdin -loglevel error -y -i $file.FullName -vf $crop -frames:v 1 -c:v libwebp -quality 83 "$dest/$screen-cover.webp"
     if ($LASTEXITCODE) { throw "Could not crop $($file.Name)" }
+    $width = if ($screen -eq 'mobile-home') { 256 } else { 896 }
+    ffmpeg -nostdin -loglevel error -y -i $file.FullName -vf "scale=${width}:-1:flags=lanczos" -frames:v 1 -c:v libwebp -quality 74 "$dest/$screen-strip.webp"
+    if ($LASTEXITCODE) { throw "Could not scale $($file.Name)" }
   }
 }

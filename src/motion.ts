@@ -37,6 +37,7 @@ export function init() {
   intro.then(() => { revealTitles(); revealClips(); });
   parallax();
   introSequence(lenis);
+  if (document.body.dataset.page === 'uiux') designChapters();
   pageLinks(lenis);
   magnetic();
   if (home) {
@@ -46,6 +47,48 @@ export function init() {
   }
 
   addEventListener('langchange', () => ScrollTrigger.refresh());
+}
+
+function designChapters() {
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const index = document.querySelector('.archive-index')!;
+    gsap.to('.index-plates a', {
+      yPercent: (i) => i % 2 ? -12 : 9, ease: 'none',
+      scrollTrigger: { trigger: index, start: 'top 25%', end: 'bottom top', scrub: true },
+    });
+    const strips: HTMLImageElement[] = [];
+    for (const track of $$('.chapter-track')) {
+      track.classList.add('chapter-animated');
+      const stage = track.querySelector<HTMLElement>('.chapter-stage')!;
+      const covers = stage.querySelectorAll('.design-cover');
+      gsap.from(covers, {
+        scale: .93, yPercent: (i) => i ? 9 : 3, transformOrigin: '50% 100%', ease: 'none',
+        scrollTrigger: { trigger: track, start: 'top 85%', end: 'top 80px', scrub: true },
+      });
+      const sticky = () => getComputedStyle(stage).position === 'sticky';
+      const timeline = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
+        trigger: track, scrub: true, invalidateOnRefresh: true,
+        start: () => sticky() ? 'top 80px' : 'top 70%',
+        end: () => sticky() ? `+=${track.offsetHeight - stage.offsetHeight}` : 'bottom 20%',
+      } });
+      for (const poster of track.querySelectorAll<HTMLImageElement>('[data-strip]')) {
+        const frame = poster.parentElement!;
+        const strip = new Image();
+        strip.alt = ''; strip.className = 'screen-strip'; strip.loading = 'lazy';
+        strip.decoding = 'async'; strip.src = poster.dataset.strip!;
+        strip.addEventListener('error', () => strip.remove(), { once: true });
+        frame.append(strip);
+        strips.push(strip);
+        // Same fractional progress for both layouts, regardless of their image heights.
+        timeline.fromTo(strip, { yPercent: 0, y: 0 }, { yPercent: -100, y: () => frame.clientHeight, duration: 1 }, 0);
+      }
+      timeline.to(track.querySelector('.chapter-meter span'), { scaleX: 1, duration: 1 }, 0);
+    }
+    return () => {
+      strips.forEach(strip => strip.remove());
+      for (const track of $$('.chapter-animated')) track.classList.remove('chapter-animated');
+    };
+  });
 }
 
 // ---------- Beranda ----------

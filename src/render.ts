@@ -86,7 +86,11 @@ const designs = [
 const designId = (name: string) => name.toLowerCase().replaceAll(' ', '-');
 
 function designArchive() {
-  const tabs = designs.map(({ name }, i) => `<a id="tab-${designId(name)}" href="#${designId(name)}"><small>0${i + 1}</small>${esc(name)}</a>`).join('');
+  const index = designs.map(({ name, pages }, i) => {
+    const id = designId(name);
+    const first = pages[0] === 'primary' ? 'primary' : 'desktop-home';
+    return `<a href="#${id}"><img src="/img/designs/${id}/${first}-cover.webp" alt="" width="960" height="622"><span><small>0${i + 1}</small>${esc(name)}</span></a>`;
+  }).join('');
   const panels = designs.map(({ name, pages, mobile, note }, i) => {
     const id = designId(name);
     const base = `/img/designs/${id}/`;
@@ -95,14 +99,22 @@ function designArchive() {
       const links = pages.map(page => `<a href="${file(device, page)}.webp" data-screen data-device="${device}" target="_blank" rel="noopener">${t(designPages[page])}</a>`).join('');
       return `<div class="screen-list"><dt>${device === 'mobile' ? t({ id: 'Ponsel', en: 'Mobile' }) : 'Desktop'}</dt><dd>${links}</dd></div>`;
     }).join('');
-    const cover = (device: string, page = pages[0]) => `<a class="design-cover" href="${file(device, page)}.webp" data-screen target="_blank" rel="noopener"><img src="${file(device, page)}-cover.webp" alt="" width="${device === 'mobile' ? 393 : 960}" height="${device === 'mobile' ? 680 : 622}" loading="${i ? 'lazy' : 'eager'}" decoding="async"><span class="cover-caption">${device === 'mobile' ? t({id: 'Ponsel', en: 'Mobile'}) : 'Desktop'} / ${t(designPages[page])}</span></a>`;
+    const cover = (device: string, page = pages[0]) => {
+      const path = file(device, page);
+      return `<a class="design-cover" href="${path}.webp" data-screen target="_blank" rel="noopener"><span class="screen-window ${device}"><img src="${path}-cover.webp" ${device === 'mobile' ? 'width="393" height="680"' : 'width="960" height="622"'} alt="" loading="lazy" decoding="async" data-strip="${path}-strip.webp"></span><span class="cover-caption">${device === 'mobile' ? t({id: 'Ponsel', en: 'Mobile'}) : 'Desktop'} / ${t(designPages[page])}</span></a>`;
+    };
     const compare = pages.includes('alternative');
-    return `<article class="design-project" id="${id}" data-project="${esc(name)}">
-      <div class="design-samples${mobile ? ' with-mobile' : compare ? ' compare' : ''}">${cover('desktop')}${mobile ? cover('mobile') : compare ? cover('desktop', 'alternative') : ''}</div>
-      <div class="design-info"><div><h2>${esc(name)}</h2><p>${t(note)}</p></div><dl>${groups}</dl></div>
+    return `<article class="design-project" id="${id}" data-project="${esc(name)}" aria-labelledby="title-${id}" tabindex="-1">
+      <div class="chapter-track"><div class="chapter-stage">
+        <header class="chapter-head"><small aria-hidden="true">0${i + 1} / 0${designs.length}</small><h2 id="title-${id}">${esc(name)}</h2></header>
+        <div class="design-samples${mobile ? ' with-mobile' : compare ? ' compare' : ''}">${cover('desktop')}${mobile ? cover('mobile') : compare ? cover('desktop', 'alternative') : ''}</div>
+        <div class="chapter-meter" aria-hidden="true"><span></span></div>
+        <p class="chapter-note">${t(note)}</p>
+      </div></div>
+      <div class="design-info"><h3>${t({id:'Halaman lengkap', en:'Full pages'})}</h3><dl>${groups}</dl></div>
     </article>`;
   }).join('');
-  return `<div class="archive-index"><p id="project-index-title">${t({id:'Indeks proyek',en:'Project index'})}</p><div class="archive-tabs" aria-labelledby="project-index-title">${tabs}</div></div><div class="archive-panels">${panels}</div>`;
+  return `<nav class="archive-index" aria-labelledby="project-index-title"><p id="project-index-title">${t({id:'Indeks proyek',en:'Project index'})}</p><div class="index-plates">${index}</div></nav>${panels}`;
 }
 
 const fieldName: Record<Field, L> = {

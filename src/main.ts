@@ -121,56 +121,6 @@ if (motion) {
   videos.forEach((v) => { v.controls = true; }); // reduced motion: tidak autoplay, pengguna yang memutar
 }
 
-// Tanpa JS, indeks menaut ke artikel biasa dan semua proyek tetap terbaca.
-const index = document.querySelector('.archive-tabs');
-if (index) {
-  index.setAttribute('role', 'tablist');
-  const tabs = $$<HTMLAnchorElement>('a', index);
-  const vertical = matchMedia('(min-width: 901px)');
-  const orientation = () => index.setAttribute('aria-orientation', vertical.matches ? 'vertical' : 'horizontal');
-  orientation();
-  vertical.addEventListener('change', orientation);
-  function select(active: HTMLAnchorElement) {
-    for (const tab of tabs) {
-      const on = tab === active;
-      tab.setAttribute('aria-selected', String(on));
-      tab.tabIndex = on ? 0 : -1;
-      document.getElementById(tab.hash.slice(1))!.hidden = !on;
-    }
-  }
-  tabs.forEach((tab, i) => {
-    const panel = document.getElementById(tab.hash.slice(1))!;
-    tab.setAttribute('role', 'tab');
-    tab.setAttribute('aria-controls', panel.id);
-    panel.setAttribute('role', 'tabpanel');
-    panel.setAttribute('aria-labelledby', tab.id);
-    tab.addEventListener('click', e => {
-      if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
-      e.preventDefault();
-      e.stopPropagation();
-      select(tab);
-      history.replaceState(history.state, '', tab.hash);
-    });
-    tab.addEventListener('keydown', e => {
-      const next = vertical.matches ? 'ArrowDown' : 'ArrowRight';
-      const previous = vertical.matches ? 'ArrowUp' : 'ArrowLeft';
-      let dest: number;
-      if (e.key === next) dest = (i + 1) % tabs.length;
-      else if (e.key === previous) dest = (i + tabs.length - 1) % tabs.length;
-      else if (e.key === 'Home') dest = 0;
-      else if (e.key === 'End') dest = tabs.length - 1;
-      else if (e.key === ' ') dest = i;
-      else return;
-      e.preventDefault();
-      tabs[dest].focus();
-      tabs[dest].click();
-    });
-  });
-  const selectHash = () => select(tabs.find(tab => tab.hash === location.hash) ?? tabs[0]);
-  selectHash();
-  addEventListener('hashchange', selectHash);
-}
-
 // ---------- Teks bergulir di tombol: gandakan isi (berfungsi di kedua bahasa) ----------
 for (const r of $$('.roll')) {
   const a = document.createElement('span'); a.className = 'roll-a';

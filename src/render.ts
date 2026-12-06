@@ -77,11 +77,11 @@ const designPages: Record<string, L> = {
 
 const catalogue = ['home', 'products', 'detail', 'about'];
 const designs = [
-  { name: 'Rohe', pages: catalogue, mobile: true, note: { id: 'Bandingkan tata letak katalog dan detail busana pada desktop dan ponsel.', en: 'Compare the catalogue and garment detail layouts on desktop and mobile.' } },
-  { name: 'Arvexa', pages: ['home', 'about', 'contact'], note: { id: 'Bidang biru melengkung membingkai foto dan formulir konsultasi layanan keuangan.', en: 'Blue curves frame the photography and the financial consultation form.' } },
-  { name: 'Masnada', pages: ['home', 'products', 'about', 'contact'], note: { id: 'Judul besar bertumpuk dengan potret hitam putih pada halaman koleksi.', en: 'Oversized lettering overlaps black-and-white portraits on the collection page.' } },
-  { name: 'Squat Wolf', pages: catalogue, note: { id: 'Foto latihan, latar gelap, dan aksen hijau menghubungkan beranda dengan katalog pakaian olahraga.', en: 'Training photography, dark backgrounds and lime accents carry through from the home page to the sportswear catalogue.' } },
-  { name: 'First Project', pages: ['primary', 'alternative'], note: { id: 'Dua versi beranda dengan foto pembuka yang sama: satu bernuansa merah, satu dengan warna foto yang lebih natural.', en: 'Two home pages use the same opening photograph: a red treatment in one, more natural tones in the other.' } },
+  { name: 'Rohe', focus: 48, pages: catalogue, mobile: true, note: { id: 'Bandingkan tata letak katalog dan detail busana pada desktop dan ponsel.', en: 'Compare the catalogue and garment detail layouts on desktop and mobile.' } },
+  { name: 'Arvexa', focus: 31, pages: ['home', 'about', 'contact'], note: { id: 'Bidang biru melengkung membingkai foto dan formulir konsultasi layanan keuangan.', en: 'Blue curves frame the photography and the financial consultation form.' } },
+  { name: 'Masnada', focus: 48, pages: ['home', 'products', 'about', 'contact'], note: { id: 'Judul besar bertumpuk dengan potret hitam putih pada halaman koleksi.', en: 'Oversized lettering overlaps black-and-white portraits on the collection page.' } },
+  { name: 'Squat Wolf', focus: 53, pages: catalogue, note: { id: 'Foto latihan, latar gelap, dan aksen hijau menghubungkan beranda dengan katalog pakaian olahraga.', en: 'Training photography, dark backgrounds and lime accents carry through from the home page to the sportswear catalogue.' } },
+  { name: 'First Project', focus: 29, pages: ['primary', 'alternative'], note: { id: 'Dua versi beranda dengan foto pembuka yang sama: satu bernuansa merah, satu dengan warna foto yang lebih natural.', en: 'Two home pages use the same opening photograph: a red treatment in one, more natural tones in the other.' } },
 ];
 const designId = (name: string) => name.toLowerCase().replaceAll(' ', '-');
 
@@ -93,7 +93,7 @@ function designArchive() {
     const first = pages[0] === 'primary' ? 'primary' : 'desktop-home';
     return `<a href="#${id}"><span class="plate-window"><img src="/img/designs/${id}/${first}-proof.webp" alt="" decoding="async"></span><span class="plate-caption"><small>0${i + 1}</small>${esc(name)}</span></a>`;
   }).join('');
-  const panels = designs.map(({ name, pages, mobile, note }, i) => {
+  const panels = designs.map(({ name, pages, mobile, note, focus }, i) => {
     const id = designId(name);
     const base = `/img/designs/${id}/`;
     const file = (device: string, page: string) => `${base}${['primary', 'alternative'].includes(page) ? '' : device + '-'}${page}`;
@@ -105,7 +105,7 @@ function designArchive() {
     sheets.push(`<article class="proof-set" id="pages-${id}" data-project="${esc(name)}" aria-labelledby="proof-${id}"><header><small>0${i + 1} / 0${designs.length}</small><h3 id="proof-${id}">${esc(name)}</h3><a href="#${id}">${t({id:'Lihat presentasi', en:'View presentation'})}</a></header><dl>${groups}</dl></article>`);
     const cover = (device: string, page = pages[0]) => {
       const path = file(device, page);
-      return `<a class="design-cover" href="${path}.webp" data-screen target="_blank" rel="noopener"><span class="screen-window ${device}"><img src="${path}-cover.webp" ${device === 'mobile' ? 'width="393" height="680"' : 'width="960" height="622"'} alt="" loading="lazy" decoding="async" data-strip="${path}-strip.webp"></span><span class="cover-caption">${device === 'mobile' ? t({id: 'Ponsel', en: 'Mobile'}) : 'Desktop'} / ${t(designPages[page])}</span></a>`;
+      return `<a class="design-cover" href="${path}.webp" data-screen target="_blank" rel="noopener"><span class="screen-window ${device}"><img src="${path}-strip.webp" alt="" loading="lazy" decoding="async" data-strip></span><span class="cover-caption">${device === 'mobile' ? t({id: 'Ponsel', en: 'Mobile'}) : 'Desktop'} / ${t(designPages[page])}</span></a>`;
     };
     const compare = pages.includes('alternative');
     return `<article class="design-project" id="${id}" data-project="${esc(name)}" aria-labelledby="title-${id}" tabindex="-1">
@@ -113,8 +113,11 @@ function designArchive() {
         <header class="chapter-head"><small aria-hidden="true">0${i + 1} / 0${designs.length}</small><h2 id="title-${id}">${esc(name)}</h2></header>
         <div class="design-samples${mobile ? ' with-mobile' : compare ? ' compare' : ''}">${cover('desktop')}${mobile ? cover('mobile') : compare ? cover('desktop', 'alternative') : ''}</div>
         <div class="chapter-meter" aria-hidden="true"><span></span></div>
-        <p class="chapter-note">${t(note)}</p>
+        <div class="zoom-controls"><label for="zoom-${id}">${t({id:'Posisi zoom', en:'Zoom position'})}<span class="sr-only">: ${esc(name)}</span></label>
+          <input id="zoom-${id}" type="range" min="0" max="100" value="${focus}" disabled><span class="zoom-value" aria-hidden="true">${focus}%</span>
+          <button type="button" class="zoom-resume">${t({id:'Ikuti scroll', en:'Follow scroll'})}</button></div>
       </div></div>
+      <p class="chapter-note">${t(note)}</p>
       <a class="chapter-pages" href="#pages-${id}">${t({id:`Semua halaman ${name}`, en:`All ${name} pages`})}<small>(${pages.length * devices.length})</small></a>
     </article>`;
   }).join('');

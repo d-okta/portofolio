@@ -68,6 +68,7 @@ function designChapters() {
         const detailWidth = Math.max(1, frame.clientWidth - overviewWidth - gutter);
         const spread = strip.closest<HTMLElement>('.screen-spread')!;
         spread.style.setProperty('--fit', String(fit));
+        spread.style.setProperty('--frame-height', `${frame.clientHeight}px`);
         spread.style.setProperty('--detail-width', `${detailWidth}px`);
         // The outline marks exactly the fraction of the page visible in the enlargement.
         spread.style.setProperty('--region-height', `${100 * Math.min(1, overviewWidth / detailWidth)}%`);
@@ -98,7 +99,7 @@ function designChapters() {
         strip.alt = ''; strip.className = 'screen-strip'; strip.loading = 'lazy';
         strip.decoding = 'async';
         strip.addEventListener('load', () => spread.classList.add('loaded'), { once: true });
-        strip.src = poster.dataset.strip!;
+        strip.src = poster.src;
         const detail = strip.cloneNode() as HTMLImageElement;
         detail.className = 'screen-enlargement';
         lens.append(strip);
@@ -107,7 +108,7 @@ function designChapters() {
         spreads.push(spread);
         sizes.observe(strip);
         sizes.observe(frame);
-        timeline.fromTo(strip, { yPercent: 0, y: 0 }, { yPercent: -100, y: () => frame.clientHeight, duration: .67 }, 0);
+        timeline.fromTo(spread, { '--travel': 0 }, { '--travel': 1, duration: .67 }, 0);
         timeline.fromTo(spread, { '--pullback': 0 }, { '--pullback': 1, duration: .29, ease: 'power2.inOut' }, .67);
       }
       timeline.to(track.querySelector('.chapter-meter span'), { scaleX: 1, duration: 1 }, 0);

@@ -24,7 +24,7 @@
         }
         layer = next;
         if (performance.now() - start > 1800) throw Error(`Card ${index} did not settle`);
-      } while (entering ? Math.abs(bounds()[index].width / home.width - 1.08) > .0001 : card.style.transform);
+      } while (entering ? Math.abs(bounds()[index].width / home.width - 1.32) > .0001 : card.style.transform);
       if (index < cards.length - 1 && (layer === '1') !== entering) throw Error(`Wrong layer for card ${index}`);
     }
   }

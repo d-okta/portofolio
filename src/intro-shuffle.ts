@@ -1,5 +1,7 @@
 import gsap from 'gsap';
 
+const hoverScale = 1.32;
+
 export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HTMLElement[], enabled: () => boolean) {
   let active = -1;
   let motion: gsap.core.Timeline | undefined;
@@ -27,7 +29,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
 
     active = next;
     const card = layers[next];
-    motion = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' }, onComplete: sync,
+    motion = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' }, onComplete: sync,
       onReverseComplete() { reset(); sync(); },
     });
     const covers = layers.slice(next + 1);
@@ -44,14 +46,15 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
       const pull = vertical ? gsap.utils.clamp(lift - footroom, headroom, lift * .7) : Math.max(travel * .5, travel - rightRoom);
       const axis = vertical ? 'y' : 'x';
 
-      // Change paint order in the pause where the two packets are physically apart.
-      motion.to(card, { [axis]: -pull, duration: .27 }, 0)
-        .to(covers, { [axis]: travel - pull, duration: .27 }, 0)
-        .set(card, { zIndex: 1 }, .30)
-        .to(covers, { [axis]: 0, duration: .32 }, .34)
-        .to(card, { [axis]: 0, scale: 1.08, duration: .32 }, .34);
+      // Switch layers at full clearance, exactly where the outward motion turns back.
+      motion.to(card, { [axis]: -pull, duration: .36 }, 0)
+        .to(covers, { [axis]: travel - pull, duration: .36 }, '<')
+        .addLabel('clear')
+        .set(card, { zIndex: 1 }, 'clear')
+        .to(covers, { [axis]: 0, duration: .5 }, 'clear')
+        .to(card, { [axis]: 0, scale: hoverScale, duration: .5 }, 'clear');
     } else {
-      motion.to(card, { scale: 1.08, duration: .22 });
+      motion.to(card, { scale: hoverScale, duration: .42 });
     }
     motion.play();
   }

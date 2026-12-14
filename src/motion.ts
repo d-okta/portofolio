@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import { introShuffle } from './intro-shuffle';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 const ease = 'expo.out';
@@ -214,6 +215,7 @@ function parallax() {
 function introSequence(lenis: Lenis) {
   const sequence = document.querySelector<HTMLElement>('.intro-sequence');
   if (!sequence) return;
+  let shuffle: ReturnType<typeof introShuffle> | undefined;
   gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)', () => {
     sequence.classList.add('is-choreographed', 'is-stacked');
     const stage = sequence.querySelector<HTMLElement>('.intro-stage')!;
@@ -225,7 +227,11 @@ function introSequence(lenis: Lenis) {
     const readAt = [3.2, 5.55, 7];
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut' },
-      onUpdate() { sequence.classList.toggle('is-stacked', this.time() < .25); },
+      onUpdate() {
+        const stacked = this.time() < .25;
+        if (!stacked && sequence.classList.contains('is-stacked')) shuffle?.reset();
+        sequence.classList.toggle('is-stacked', stacked);
+      },
       scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * 5}`, pin: stage, scrub: true, invalidateOnRefresh: true },
     });
     media.forEach((m, i) => {
@@ -283,6 +289,18 @@ function introSequence(lenis: Lenis) {
       fields.forEach((f, i) => f.removeEventListener('focusin', focus[i]));
       document.removeEventListener('click', anchor, true);
     };
+  });
+  gsap.matchMedia().add({
+    desktop: '(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+    tall: '(min-height: 700px)',
+  }, context => {
+    if (!context.conditions!.desktop) return;
+    const tall = context.conditions!.tall;
+    const deck = sequence.querySelector<HTMLElement>(tall ? '.fields-track' : '.hero-preview')!;
+    const layers = [...deck.querySelectorAll<HTMLElement>(tall ? '.field' : ':scope > :is(a, .hero-film)')];
+    const faces = tall ? layers.map(layer => layer.querySelector<HTMLElement>('.field-media')!) : layers;
+    shuffle = introShuffle(deck, layers, faces, () => !tall || sequence.classList.contains('is-stacked'));
+    return () => { shuffle?.destroy(); shuffle = undefined; };
   });
 }
 

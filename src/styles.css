@@ -210,26 +210,17 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .is-choreographed .field:focus-visible .field-media, .is-choreographed .field-film:has(.field-film-link:focus-visible) .field-media { outline: 3px solid var(--accent); outline-offset: 4px; }
 
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .is-choreographed .field { transition: translate .38s var(--ease), scale .38s var(--ease); }
-  .is-stacked .field { transform-origin: 74% 47%; }
+  .is-stacked .field { z-index: 0; transform-origin: 74% 47%; }
   .is-stacked .field:first-child { transform-origin: 71% 31%; }
   .is-stacked .field:last-child { transform-origin: 77% 63%; }
-  .is-stacked .field:has(.field-media:hover) { scale: 1.1; }
-  .is-stacked .field:has(~ .field .field-media:hover) { translate: -1.5vw -5vh; }
-  .is-stacked .field:has(.field-media:hover) + .field { scale: .72; translate: 1.5vw calc(20% + .8vw); }
-  .is-stacked .field:first-child:has(.field-media:hover) ~ .field:last-child { scale: .72; translate: 2.5vw 12%; }
 
-  .hero-preview { grid-template-columns: 1fr; width: min(75%, 24rem, 46vh); justify-self: center; gap: 0; }
-  .hero-preview > :is(a, .hero-film) { position: relative; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); transition: translate .38s var(--ease), scale .38s var(--ease); }
-  .hero-preview > :is(a, .hero-film) + :is(a, .hero-film) { margin-top: -30%; }
-  .hero-preview > a:first-of-type { left: -8%; rotate: -4deg; }
-  .hero-preview > .hero-film { left: 8%; rotate: 2deg; }
-  .hero-preview :is(img, video) { order: 1; aspect-ratio: 16/9; }
-  .hero-preview :is(strong, a > span) { margin: 0; padding-inline: .6rem; }
-  .hero-preview > :is(a, .hero-film):is(:hover, :focus-within) { scale: 1.08; }
-  .hero-preview > :is(a, .hero-film):has(~ :is(a, .hero-film):is(:hover, :focus-within)) { translate: -.6vw -1.4vh; }
-  .hero-preview > :is(a, .hero-film):is(:hover, :focus-within) + :is(a, .hero-film) { scale: .78; translate: .6vw 38%; }
-  .hero-preview > a:first-of-type:is(:hover, :focus-within) ~ .hero-film { scale: .78; translate: 1vw 23%; }
+  .hero-preview.shuffle-deck { grid-template-columns: 1fr; width: min(75%, 24rem, 42vh); justify-self: center; gap: 0; }
+  .hero-preview.shuffle-deck > :is(a, .hero-film) { position: relative; z-index: 0; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); }
+  .hero-preview.shuffle-deck > :is(a, .hero-film) + :is(a, .hero-film) { margin-top: -20%; }
+  .hero-preview.shuffle-deck > a:first-of-type { left: -8%; transform: rotate(-4deg); }
+  .hero-preview.shuffle-deck > .hero-film { left: 8%; transform: rotate(2deg); }
+  .hero-preview.shuffle-deck :is(img, video) { order: 1; aspect-ratio: 16/9; }
+  .hero-preview.shuffle-deck :is(strong, a > span) { margin: 0; padding-inline: .6rem; }
 }
 
 @media (max-width: 900px) {

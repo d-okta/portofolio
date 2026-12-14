@@ -1,0 +1,32 @@
+// Run in the browser console on the desktop home page, with the pointer outside the stack.
+(async () => {
+  const deck = document.querySelector('.shuffle-deck');
+  if (!deck) throw Error('Open Beranda on a desktop with motion enabled.');
+  const cards = [...deck.querySelectorAll(':scope > :is(.field, a, .hero-film)')];
+  const faces = cards.map(card => card.querySelector('.field-media') || card);
+  const bounds = () => faces.map(face => face.getBoundingClientRect());
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const move = (x, y) => document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse' }));
+  for (const [index, card] of cards.entries()) {
+    const home = bounds()[index];
+    const x = home.left + home.width / 2, y = home.top + home.height / 5;
+    if (!faces[index].contains(document.elementFromPoint(x, y))) throw Error(`Card ${index} has no exposed handle`);
+    let layer = getComputedStyle(card).zIndex;
+    for (const entering of [true, false]) {
+      move(entering ? x : 0, entering ? y : 0);
+      const start = performance.now();
+      do {
+        await frame();
+        const rects = bounds(), r = rects[index];
+        const next = getComputedStyle(card).zIndex;
+        if (next !== layer && rects.slice(index + 1).some(b => r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom)) {
+          throw Error(`Card ${index} crossed a layer before clearing it`);
+        }
+        layer = next;
+        if (performance.now() - start > 1800) throw Error(`Card ${index} did not settle`);
+      } while (entering ? Math.abs(bounds()[index].width / home.width - 1.08) > .0001 : card.style.transform);
+      if (index < cards.length - 1 && (layer === '1') !== entering) throw Error(`Wrong layer for card ${index}`);
+    }
+  }
+  console.log('All three previews shuffle and return. Layer changes occur only at clearance.');
+})();

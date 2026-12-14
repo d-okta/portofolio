@@ -11,6 +11,16 @@
     const home = bounds()[index];
     const x = home.left + home.width / 2, y = home.top + home.height / 5;
     if (!faces[index].contains(document.elementFromPoint(x, y))) throw Error(`Card ${index} has no exposed handle`);
+    if (index === 0) {
+      move(x, y);
+      while (!card.style.transform) await frame();
+      move(0, 0);
+      const exit = performance.now();
+      while (card.style.transform) {
+        await frame();
+        if (card.style.zIndex === '1' || performance.now() - exit > 350) throw Error('Quick exit completed the unwanted shuffle');
+      }
+    }
     let layer = getComputedStyle(card).zIndex;
     for (const entering of [true, false]) {
       move(entering ? x : 0, entering ? y : 0);

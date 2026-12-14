@@ -210,13 +210,24 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .is-choreographed .field:focus-visible .field-media, .is-choreographed .field-film:has(.field-film-link:focus-visible) .field-media { outline: 3px solid var(--accent); outline-offset: 4px; }
 
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .is-stacked .field { transform-origin: 74% 48%; transition: scale .3s var(--ease); }
-  .is-stacked .field:first-child { transform-origin: 74% 12%; }
-  .is-stacked .field:last-child { transform-origin: 74% 84%; }
-  .is-stacked .field:has(.field-media:hover) { scale: 1.24; z-index: 1; }
+  .is-choreographed .field { transition: translate .38s var(--ease), scale .38s var(--ease); }
+  .is-stacked .field { transform-origin: 74% 47%; }
+  .is-stacked .field:first-child { transform-origin: 71% 31%; }
+  .is-stacked .field:last-child { transform-origin: 77% 63%; }
+  .is-stacked .field:has(.field-media:hover) { scale: 1.1; }
+  .is-stacked .field:has(~ .field .field-media:hover) { translate: -1.5vw -5vh; }
+  .is-stacked .field:has(.field-media:hover) ~ .field { translate: 1.5vw 5vh; }
 
-  .hero-preview > :is(a, .hero-film) { position: relative; transition: scale .3s var(--ease); }
-  .hero-preview > :is(a, .hero-film):is(:hover, :focus-within) { scale: 1.15; z-index: 1; }
+  .hero-preview { grid-template-columns: 1fr; width: min(75%, 24rem, 52vh); justify-self: center; gap: 0; }
+  .hero-preview > :is(a, .hero-film) { position: relative; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); transition: translate .38s var(--ease), scale .38s var(--ease); }
+  .hero-preview > :is(a, .hero-film) + :is(a, .hero-film) { margin-top: -30%; }
+  .hero-preview > a:first-of-type { left: -8%; rotate: -4deg; }
+  .hero-preview > .hero-film { left: 8%; rotate: 2deg; }
+  .hero-preview :is(img, video) { order: 1; aspect-ratio: 16/9; }
+  .hero-preview :is(strong, a > span) { margin: 0; padding-inline: .6rem; }
+  .hero-preview > :is(a, .hero-film):is(:hover, :focus-within) { scale: 1.08; }
+  .hero-preview > :is(a, .hero-film):has(~ :is(a, .hero-film):is(:hover, :focus-within)) { translate: -.6vw -1.4vh; }
+  .hero-preview > :is(a, .hero-film):is(:hover, :focus-within) ~ :is(a, .hero-film) { translate: .6vw 1.4vh; }
 }
 
 @media (max-width: 900px) {

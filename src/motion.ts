@@ -230,9 +230,9 @@ function introSequence(lenis: Lenis) {
     });
     media.forEach((m, i) => {
       tl.fromTo(m, {
-        x: () => [0, innerWidth * .045, -innerWidth * .025][i],
-        y: () => stage.clientHeight * [-.24, 0, .24][i],
-        scale: .55, rotation: [-3, 2, -2][i], opacity: 1,
+        x: () => (i - 1) * innerWidth * .025,
+        y: () => (i - 1) * stage.clientHeight * .16,
+        scale: .55, rotation: [-4, -1, 2][i], opacity: 1,
       }, {
         x: () => innerWidth * [-.53, -.22, .09][i],
         y: () => stage.clientHeight * .24,

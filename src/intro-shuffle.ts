@@ -39,6 +39,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
       onReverseComplete() { reset(); sync(); },
     });
     const covers = layers.slice(next + 1);
+    let openAt = 0;
     if (covers.length) {
       const rect = home;
       const above = faces.slice(next + 1).map(face => face.getBoundingClientRect());
@@ -55,6 +56,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
       const back = covers.length > 1;
       const draw = back ? .28 : .24;
       const settle = back ? .38 : .34;
+      openAt = draw + .05;
       const sweep = vertical ? rect.width * (back ? -.09 : .045) : Math.min(headroom, rect.height * .06) * -1;
 
       // Keep the packets apart through the layer change while the sideways sweep continues.
@@ -62,13 +64,18 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
         .to(covers, { [axis]: travel - pull, duration: draw }, '<')
         .addLabel('clear')
         .set(card, { zIndex: 1 }, 'clear+=0.025')
-        .to(covers, { [axis]: 0, duration: settle }, 'clear+=0.05')
+        .to(covers, { [axis]: 0, duration: settle }, openAt)
         .to(card, { [axis]: 0, scale: hoverScale, duration: settle }, '<')
         .to(card, { [across]: sweep, duration: draw + .04 }, 0)
         .to(card, { [across]: 0, duration: settle - .04 }, '>');
     } else {
       motion.to(card, { scale: hoverScale, duration: .40 });
     }
+    const others = layers.filter(layer => layer !== card);
+    const opening = motion.duration() - openAt;
+    const stagger = .065;
+    motion.to(others, { rotation: index => index === 0 ? '-=5' : '+=5', duration: opening - stagger, stagger }, openAt)
+      .fromTo(faces[next], { '--shuffle-line': '0%' }, { '--shuffle-line': '100%', duration: opening }, openAt);
     motion.play();
   }
 

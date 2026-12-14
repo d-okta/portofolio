@@ -221,6 +221,10 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
   .hero-preview.shuffle-deck > .hero-film { left: 8%; transform: rotate(2deg); transform-origin: center bottom; }
   .hero-preview.shuffle-deck :is(img, video) { order: 1; aspect-ratio: 16/9; }
   .hero-preview.shuffle-deck :is(strong, a > span) { margin: 0; padding-inline: .6rem; }
+  .is-stacked .field-media::before, .hero-preview.shuffle-deck a > span {
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-position: left bottom; background-repeat: no-repeat; background-size: var(--shuffle-line, 0%) 2px;
+  }
 }
 
 @media (max-width: 900px) {

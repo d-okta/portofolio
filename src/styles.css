@@ -209,6 +209,16 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .is-choreographed .field:focus-visible { outline: none; }
 .is-choreographed .field:focus-visible .field-media, .is-choreographed .field-film:has(.field-film-link:focus-visible) .field-media { outline: 3px solid var(--accent); outline-offset: 4px; }
 
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .is-stacked .field { transform-origin: 74% 48%; transition: scale .3s var(--ease); }
+  .is-stacked .field:first-child { transform-origin: 74% 12%; }
+  .is-stacked .field:last-child { transform-origin: 74% 84%; }
+  .is-stacked .field:has(.field-media:hover) { scale: 1.24; z-index: 1; }
+
+  .hero-preview > :is(a, .hero-film) { position: relative; transition: scale .3s var(--ease); }
+  .hero-preview > :is(a, .hero-film):is(:hover, :focus-within) { scale: 1.15; z-index: 1; }
+}
+
 @media (max-width: 900px) {
   .field { grid-template-columns: 1fr; }
   .field-num { font-size: 3.5rem; }

@@ -215,7 +215,7 @@ function introSequence(lenis: Lenis) {
   const sequence = document.querySelector<HTMLElement>('.intro-sequence');
   if (!sequence) return;
   gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)', () => {
-    sequence.classList.add('is-choreographed');
+    sequence.classList.add('is-choreographed', 'is-stacked');
     const stage = sequence.querySelector<HTMLElement>('.intro-stage')!;
     const fields = [...sequence.querySelectorAll<HTMLElement>('.field')];
     const media = fields.map((f) => f.querySelector<HTMLElement>('.field-media')!);
@@ -225,6 +225,7 @@ function introSequence(lenis: Lenis) {
     const readAt = [3.2, 5.55, 7];
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut' },
+      onUpdate() { sequence.classList.toggle('is-stacked', this.time() < .25); },
       scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * 5}`, pin: stage, scrub: true, invalidateOnRefresh: true },
     });
     media.forEach((m, i) => {
@@ -278,7 +279,7 @@ function introSequence(lenis: Lenis) {
     };
     document.addEventListener('click', anchor, true);
     return () => {
-      sequence.classList.remove('is-choreographed');
+      sequence.classList.remove('is-choreographed', 'is-stacked');
       fields.forEach((f, i) => f.removeEventListener('focusin', focus[i]));
       document.removeEventListener('click', anchor, true);
     };

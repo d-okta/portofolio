@@ -27,7 +27,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
       // The card briefly leaves the pointer as it clears the stack. Keep its resting hit area during the draw.
       if (motion.isActive() && pointer && home && pointer.x >= home.left && pointer.x <= home.right && pointer.y >= home.top && pointer.y <= home.bottom) return;
       if (motion.time() === 0) { reset(); sync(); return; }
-      motion.timeScale(1.3).reverse();
+      motion.reverse();
       return;
     }
     if (next < 0) return;
@@ -35,7 +35,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
     active = next;
     const card = layers[next];
     home = faces[next].getBoundingClientRect();
-    motion = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' }, onComplete: sync,
+    motion = gsap.timeline({ paused: true, defaults: { ease: 'sine.out', easeReverse: true }, onComplete: sync,
       onReverseComplete() { reset(); sync(); },
     });
     const covers = layers.slice(next + 1);
@@ -53,21 +53,21 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
       const axis = vertical ? 'y' : 'x';
       const across = vertical ? 'x' : 'y';
       const back = covers.length > 1;
-      const draw = back ? .19 : .16;
-      const settle = back ? .23 : .20;
+      const draw = back ? .28 : .24;
+      const settle = back ? .38 : .34;
       const sweep = vertical ? rect.width * (back ? -.09 : .045) : Math.min(headroom, rect.height * .06) * -1;
 
-      // Switch layers at full clearance, exactly where the outward motion turns back.
-      motion.to(card, { [axis]: -pull, duration: draw, ease: 'power1.out' }, 0)
-        .to(covers, { [axis]: travel - pull, duration: draw, ease: 'power1.out' }, '<')
+      // Keep the packets apart through the layer change while the sideways sweep continues.
+      motion.to(card, { [axis]: -pull, duration: draw }, 0)
+        .to(covers, { [axis]: travel - pull, duration: draw }, '<')
         .addLabel('clear')
-        .set(card, { zIndex: 1 }, 'clear')
-        .to(covers, { [axis]: 0, duration: settle }, 'clear')
-        .to(card, { [axis]: 0, scale: hoverScale, duration: settle }, 'clear')
-        .to(card, { [across]: sweep, duration: draw + .04, ease: 'sine.out' }, 0)
+        .set(card, { zIndex: 1 }, 'clear+=0.025')
+        .to(covers, { [axis]: 0, duration: settle }, 'clear+=0.05')
+        .to(card, { [axis]: 0, scale: hoverScale, duration: settle }, '<')
+        .to(card, { [across]: sweep, duration: draw + .04 }, 0)
         .to(card, { [across]: 0, duration: settle - .04 }, '>');
     } else {
-      motion.to(card, { scale: hoverScale, duration: .20, ease: 'power2.out' });
+      motion.to(card, { scale: hoverScale, duration: .40 });
     }
     motion.play();
   }

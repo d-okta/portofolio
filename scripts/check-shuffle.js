@@ -37,10 +37,10 @@
       } while (entering ? Math.abs(bounds()[index].width / home.width - 1.32) > .0001 : card.style.transform);
       if (index < cards.length - 1 && (layer === '1') !== entering) throw Error(`Wrong layer for card ${index}`);
       const face = faces[index];
-      const caption = face.matches('.field-media') ? getComputedStyle(face, '::before') : getComputedStyle(face.querySelector('a > span, :scope > span'));
+      const caption = face.matches('.field-media') ? getComputedStyle(face, '::before') : getComputedStyle(face.querySelector('a > span:last-child'));
       if (Math.abs(parseFloat(caption.backgroundSize) - (entering ? 100 : 0)) > 1) throw Error(`Missing caption feedback for card ${index}`);
-      if (entering && cards.some(other => other !== card && !other.style.transform.includes('rotate('))) throw Error('The two resting cards did not fan out');
+      if (entering && cards.some(other => other !== card && !other.style.transform.includes('rotate('))) throw Error('The resting cards did not fan out');
     }
   }
-  console.log('All three previews shuffle and return. Layer changes occur only at clearance.');
+  console.log(`All ${cards.length} previews shuffle and return. Layer changes occur only at clearance.`);
 })();

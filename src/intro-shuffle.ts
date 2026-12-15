@@ -56,14 +56,14 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
       const back = covers.length > 1;
       const draw = back ? .28 : .24;
       const settle = back ? .38 : .34;
-      openAt = draw + .05;
+      const layerPause = .16;
+      openAt = draw + layerPause;
       const sweep = vertical ? rect.width * (back ? -.09 : .045) : Math.min(headroom, rect.height * .06) * -1;
 
       // Keep the packets apart through the layer change while the sideways sweep continues.
       motion.to(card, { [axis]: -pull, duration: draw }, 0)
         .to(covers, { [axis]: travel - pull, duration: draw }, '<')
-        .addLabel('clear')
-        .set(card, { zIndex: 1 }, 'clear+=0.025')
+        .set(card, { zIndex: 1 }, draw + layerPause / 2)
         .to(covers, { [axis]: 0, duration: settle }, openAt)
         .to(card, { [axis]: 0, scale: hoverScale, duration: settle }, '<')
         .to(card, { [across]: sweep, duration: draw + .04 }, 0)

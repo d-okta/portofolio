@@ -224,7 +224,7 @@ function introSequence(lenis: Lenis) {
     const copy = fields.map((f) => [...f.querySelectorAll('.field-num, .field-copy')]);
     gsap.set(copy.flat(), { autoAlpha: 0, y: 24 });
     gsap.set('.manifesto', { autoAlpha: 0, y: 40 });
-    const readAt = [3.2, 5.55, 7];
+    const readAt = fields.map((_, i) => i === 0 ? 3.2 : 5.55 + (i - 1) * 1.9);
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut' },
       onUpdate() {
@@ -232,30 +232,31 @@ function introSequence(lenis: Lenis) {
         if (!stacked && sequence.classList.contains('is-stacked')) shuffle?.reset();
         sequence.classList.toggle('is-stacked', stacked);
       },
-      scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * 5}`, pin: stage, scrub: true, invalidateOnRefresh: true },
+      scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * (fields.length + 2)}`, pin: stage, scrub: true, invalidateOnRefresh: true },
     });
     media.forEach((m, i) => {
+      const offset = i - (media.length - 1) / 2;
       tl.fromTo(m, {
-        x: () => (i - 1) * innerWidth * .025,
-        y: () => (i - 1) * stage.clientHeight * .16,
-        scale: .55, rotation: [-4, -1, 2][i], opacity: 1,
+        x: () => offset * innerWidth * .04,
+        y: () => offset * stage.clientHeight * .12,
+        scale: () => Math.min(.53, .5 * stage.clientWidth / stage.clientHeight), rotation: offset * 2, autoAlpha: 1,
       }, {
-        x: () => innerWidth * [-.53, -.22, .09][i],
+        x: () => stage.clientWidth * (i + .5) / media.length - m.offsetLeft - m.offsetWidth / 2,
         y: () => stage.clientHeight * .24,
-        scale: .55, rotation: 0, duration: 1.2,
+        scale: .44, rotation: 0, duration: 1.2,
       }, .25);
     });
     tl.to('.hero-text', { y: -60, autoAlpha: 0, duration: .6 }, .25)
       .to('.manifesto', { autoAlpha: 1, y: 0, duration: .65 }, .8)
       .to('.manifesto', { autoAlpha: 0, y: -40, duration: .55 }, 2)
-      .to(media.slice(1), { x: () => innerWidth * .6, opacity: 0, duration: .7, stagger: .1 }, 2.1)
+       .to(media.slice(1), { x: () => innerWidth * .6, autoAlpha: 0, duration: .7, stagger: .1 }, 2.1)
       .to(media[0], { x: 0, y: 0, scale: 1, rotation: 0, duration: .9 }, 2.2)
       .to(copy[0], { autoAlpha: 1, y: 0, duration: .6 }, 2.65);
     fields.slice(1).forEach((_, i) => {
       const at = 4 + i * 1.9;
       tl.to(copy[i], { autoAlpha: 0, y: -24, duration: .4 }, at)
-        .to(media[i], { y: () => -stage.clientHeight, opacity: 0, duration: .8 }, at)
-        .fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, opacity: 1 }, { y: 0, duration: .8, immediateRender: false }, at)
+        .to(media[i], { y: () => -stage.clientHeight, autoAlpha: 0, duration: .8 }, at)
+        .fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, autoAlpha: 1 }, { y: 0, duration: .8, immediateRender: false }, at)
         .fromTo(copy[i + 1], { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .6 }, at + .35);
     });
     const page = stage.querySelector<HTMLElement>('.field-page')!;
@@ -263,7 +264,7 @@ function introSequence(lenis: Lenis) {
     tl.fromTo(sheet, { scale: 1 }, {
       scale: () => Math.min(1, page.clientHeight / sheet.offsetHeight), duration: .7,
     }, 4.8);
-    tl.to('.intro-progress', { scaleX: 1, duration: 7.6, ease: 'none' }, 0);
+    tl.to('.intro-progress', { scaleX: 1, duration: readAt[readAt.length - 1] + .6, ease: 'none' }, 0);
     const jump = (index: number) => {
       const st = tl.scrollTrigger!;
       lenis.scrollTo(st.start + (st.end - st.start) * readAt[index] / tl.duration(), { immediate: true });

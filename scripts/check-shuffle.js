@@ -5,6 +5,9 @@
   const cards = [...deck.querySelectorAll(':scope > :is(.field, a, .hero-film)')];
   const faces = cards.map(card => card.querySelector('.field-media') || card);
   const bounds = () => faces.map(face => face.getBoundingClientRect());
+  const stack = bounds();
+  if (Math.max(...stack.map(r => r.left)) >= Math.min(...stack.map(r => r.right)) ||
+      Math.max(...stack.map(r => r.top)) >= Math.min(...stack.map(r => r.bottom))) throw Error('The opening cards no longer overlap at a common point');
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
   const move = (x, y) => document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse' }));
   for (const [index, card] of cards.entries()) {

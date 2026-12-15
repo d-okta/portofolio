@@ -236,14 +236,16 @@ function introSequence(lenis: Lenis) {
     });
     media.forEach((m, i) => {
       const offset = i - (media.length - 1) / 2;
+      const tilt = [8, -4, 3, -6][i];
+      const shift = [.012, -.035, .03, -.008][i];
       tl.fromTo(m, {
-        x: () => offset * innerWidth * .04,
-        y: () => offset * stage.clientHeight * .12,
-        scale: () => Math.min(.53, .5 * stage.clientWidth / stage.clientHeight), rotation: offset * 2, autoAlpha: 1,
+        x: () => shift * stage.clientWidth,
+        y: () => offset * stage.clientHeight * .085,
+        scale: () => Math.min(.53, .5 * stage.clientWidth / stage.clientHeight), rotation: tilt, autoAlpha: 1,
       }, {
-        x: () => stage.clientWidth * (i + .5) / media.length - m.offsetLeft - m.offsetWidth / 2,
-        y: () => stage.clientHeight * .24,
-        scale: .44, rotation: 0, duration: 1.2,
+        x: () => stage.clientWidth * (.5 + shift * .45) - m.offsetLeft - m.offsetWidth / 2,
+        y: () => stage.clientHeight * (.21 + offset * .025),
+        scale: .44, rotation: tilt * .85, duration: 1.2,
       }, .25);
     });
     tl.to('.hero-text', { y: -60, autoAlpha: 0, duration: .6 }, .25)

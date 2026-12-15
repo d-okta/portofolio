@@ -14,6 +14,7 @@ export default defineConfig({
         programming: page('programming/index.html'),
         uiux: page('uiux/index.html'),
         video: page('video/index.html'),
+        graphics: page('desain-grafis/index.html'),
       },
     },
   },

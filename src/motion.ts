@@ -324,7 +324,8 @@ function pageLinks(lenis: Lenis) {
     if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash)) return;
     if (url.pathname === location.pathname) return;
     e.preventDefault();
-    const label = a.dataset.curtain ?? (url.pathname === '/' ? 'Diandra' : a.textContent?.trim() ?? '');
+    const translated = document.documentElement.lang === 'en' ? a.dataset.curtainEn : undefined;
+    const label = translated ?? a.dataset.curtain ?? (url.pathname === '/' ? 'Diandra' : a.textContent?.trim() ?? '');
     try { sessionStorage.setItem('curtain', label); } catch {}
     lenis.stop();
     const c = curtain();

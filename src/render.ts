@@ -188,15 +188,49 @@ function stackExplorer() {
 }
 
 const EMAIL = 'diandra.oktansyah.s.m@gmail.com';
+
+type Print = [file: string, id: string, en: string];
+const posters: Print[] = [
+  ['character-building', 'Character Building', 'Character Building'],
+  ['black-broadcast', 'Rekrutmen Black Broadcast', 'Black Broadcast recruitment'],
+  ['media-crew', 'Kartu kru Smekten Bersholawat', 'Smekten Bersholawat crew pass'],
+  ['jurnalistik', 'Smekten Bersholawat 4.0: Jurnalistik', 'Smekten Bersholawat 4.0: Journalism'],
+  ['donor-darah', 'Donor darah', 'Blood donation'],
+  ['tahun-baru', 'Tahun Baru 2026', 'New Year 2026'],
+  ['es-lumut', 'Khasani Es Lumut', 'Khasani Es Lumut'],
+  ['warung-print', 'Warung Print', 'Warung Print'],
+];
+const smekten: Print[] = [
+  ['smekten-1', 'Hari Guru Nasional', 'National Teachers’ Day'],
+  ['smekten-2', 'Natal', 'Christmas'],
+  ['smekten-5', 'Ramadan Kareem', 'Ramadan Kareem'],
+  ['smekten-6', 'Nyepi', 'Nyepi'],
+  ['smekten-7', 'Ka’bah', 'The Kaaba'],
+  ['smekten-16', 'Hari Kartini', 'Kartini Day'],
+  ['smekten-18', 'Hari Pendidikan Nasional', 'National Education Day'],
+  ['smekten-19', 'Kenaikan Isa Almasih', 'Ascension Day'],
+  ['smekten-20', 'Idul Adha', 'Eid al-Adha'],
+  ['smekten-21', 'Waisak', 'Vesak'],
+  ['smekten-22', 'Hari Lahir Pancasila', 'Pancasila Day'],
+  ['smekten-23', 'Lomba menghias tumpeng', 'Tumpeng decorating contest'],
+];
+function graphicPrint([file, id, en]: Print, featured = false) {
+  const path = `/img/graphics/${file}`;
+  return `<a class="graphic-print" href="${path}.webp" target="_blank" rel="noopener" data-graphic>
+    <span class="graphic-mount"><img src="${path}-small.webp" alt="" ${featured ? `srcset="${path}-small.webp 720w, ${path}.webp 2400w" sizes="(min-width: 48rem) 54vw, 100vw" fetchpriority="high" width="720" height="320"` : 'loading="lazy"'} decoding="async"></span>
+    <span class="graphic-caption"><span class="graphic-name">${t({ id, en })}</span></span></a>`;
+}
+
 const pages = [
   { key: 'programming', href: '/programming/', label: 'Programming' },
   { key: 'uiux', href: '/uiux/', label: 'UI/UX' },
   { key: 'video', href: '/video/', label: 'Video' },
+  { key: 'graphics', href: '/desain-grafis/', label: 'Desain Grafis', en: 'Graphic Design' },
 ];
 
 function header(current: string) {
   const links = pages
-    .map((p, i) => `<li><a href="${p.href}" data-curtain="${p.label}"${p.key === current ? ' aria-current="page"' : ''}><span class="nav-index" aria-hidden="true">0${i + 1}</span><span>${p.label}</span></a></li>`)
+    .map((p, i) => `<li><a href="${p.href}" data-curtain="${p.label}"${p.en ? ` data-curtain-en="${p.en}"` : ''}${p.key === current ? ' aria-current="page"' : ''}><span class="nav-index" aria-hidden="true">0${i + 1}</span><span>${p.en ? t({ id: p.label, en: p.en }) : p.label}</span></a></li>`)
     .join('');
   return `<a class="skip" href="#main">${t({ id: 'Lewati ke konten', en: 'Skip to content' })}</a>
 <header class="site-header">
@@ -207,7 +241,7 @@ function header(current: string) {
    </div>
    <nav id="site-nav" class="site-nav" aria-label="${current === 'home' ? 'Utama' : 'Pages'}">
     <div class="nav-heading"><span>${t({ id: 'Bidang & kontak', en: 'Disciplines & contact' })}</span><span>Diandra Oktansyah</span></div>
-    <ul>${links}<li><a class="nav-contact" href="#kontak"><span class="nav-index" aria-hidden="true">04</span>${t({ id: 'Kontak', en: 'Contact' })}</a></li></ul>
+    <ul>${links}<li><a class="nav-contact" href="#kontak"><span class="nav-index" aria-hidden="true">0${pages.length + 1}</span>${t({ id: 'Kontak', en: 'Contact' })}</a></li></ul>
     <div class="nav-footer"><span>${t({ id: 'Terbuka untuk freelance', en: 'Available for freelance' })}</span><span>Surabaya, Indonesia</span></div>
    </nav>
 </header>`;
@@ -234,6 +268,10 @@ export const blocks: Record<string, () => string> = {
   'header:programming': () => header('programming'),
   'header:uiux': () => header('uiux'),
   'header:video': () => header('video'),
+  'header:graphics': () => header('graphics'),
+  'graphics:cover': () => graphicPrint(['smekten-panorama', 'Kolase Smekten Bersholawat 4.0', 'Smekten Bersholawat 4.0 collage'], true),
+  'graphics:posters': () => posters.map(print => graphicPrint(print)).join('\n'),
+  'graphics:smekten': () => smekten.map(print => graphicPrint(print)).join('\n'),
   footer,
   designs: designArchive,
   'cards:web': () => of('web').map((p, i) => card(p, i < 4 ? 'card-lg' : '')).join('\n'),

@@ -86,6 +86,25 @@ if (viewer) {
   }
 }
 
+const graphicViewer = document.querySelector<HTMLDialogElement>('.graphic-viewer');
+if (graphicViewer) {
+  const title = graphicViewer.querySelector('#graphic-title')!;
+  const large = graphicViewer.querySelector<HTMLAnchorElement>('.graphic-large')!;
+  const image = large.querySelector('img')!;
+  for (const link of $$<HTMLAnchorElement>('[data-graphic]')) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      title.replaceChildren(link.querySelector('.graphic-name')!.cloneNode(true));
+      image.alt = title.querySelector(`[lang="${root.lang}"]`)?.textContent ?? '';
+      image.src = large.href = link.href;
+      graphicViewer.showModal();
+      window.dispatchEvent(new Event('dialogopen'));
+    });
+  }
+}
+
 for (const a of $$<HTMLAnchorElement>('[data-open]')) {
   a.addEventListener('click', (e) => {
     const d = document.getElementById(a.dataset.open!) as HTMLDialogElement | null;

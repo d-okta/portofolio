@@ -136,7 +136,7 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; }
 .hero-gallery-link { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .5rem; color: var(--accent); font-weight: 500; text-underline-offset: .2em; }
 .hero-preview { --step: 3rem; display: grid; justify-items: center; align-items: start; isolation: isolate; padding-block: calc(var(--step) * 1.5 + 1rem); }
-.hero-preview > :is(a, .hero-film) { grid-area: 1 / 1; position: relative; width: min(76%, 21rem); top: calc(var(--level) * var(--step)); left: var(--offset); transform: rotate(var(--tilt)); display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); }
+.hero-preview > :is(a, .hero-film) { grid-area: 1 / 1; position: relative; width: min(82%, 23rem); top: calc(var(--level) * var(--step)); left: var(--offset); transform: rotate(var(--tilt)); display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); }
 .hero-preview > a:first-of-type { --level: -1.5; --offset: 1%; --tilt: 8deg; }
 .hero-preview > a:nth-of-type(2) { --level: -.5; --offset: -5%; --tilt: -4deg; }
 .hero-preview > .hero-film { --level: .5; --offset: 4%; --tilt: 3deg; }
@@ -226,7 +226,7 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .is-stacked .field { z-index: 0; transform-origin: 72% 47%; }
 
-  .hero-preview.shuffle-deck > :is(a, .hero-film) { z-index: 0; width: min(70%, 23rem, 36vh); }
+  .hero-preview.shuffle-deck > :is(a, .hero-film) { z-index: 0; width: min(77%, 25rem, 40vh); }
   .hero-preview.shuffle-deck :is(a > img, video, .home-graphics-prints) { aspect-ratio: 16/9; }
   .is-stacked .field-media::before, .hero-preview.shuffle-deck a > span:last-child {
     background-image: linear-gradient(var(--accent), var(--accent));

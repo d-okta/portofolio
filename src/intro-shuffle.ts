@@ -41,7 +41,13 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
     active = next;
     const card = layers[next];
     home = faces[next].getBoundingClientRect();
-    motion = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' }, onComplete: sync });
+    motion = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
+    const nested = card !== faces[next];
+    const area = (nested ? card : deck).getBoundingClientRect();
+    const cx = home.left + home.width / 2, cy = home.top + home.height / 2;
+    const focusX = area.left + area.width * (nested ? .75 : .5);
+    const focusY = area.top + area.height / 2;
+    if (nested) motion.set(card, { transformOrigin: `${cx - area.left}px ${cy - area.top}px` }, 0);
     const covers = layers.slice(next + 1);
     const draw = covers.length ? .42 : .30;
     const settle = .46;
@@ -65,8 +71,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
         const travel = rect.right - Math.min(...above.map(r => r.left)) + gap;
         const rightRoom = Math.max(0, document.documentElement.clientWidth - Math.max(...above.map(r => r.right)) - gap);
         slide = -Math.max(travel * .5, travel - rightRoom);
-        motion.to(covers, { x: travel + slide, duration: draw }, 0)
-          .to(covers, { x: 0, duration: settle }, draw);
+        motion.to(covers, { x: travel + slide, duration: draw }, 0);
       }
       const timeline = motion;
       // Paint the separated cards before settling, even when a slow frame skips over the apex.
@@ -77,10 +82,12 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
     // Tall decks tilt the nested face; short decks tilt the card itself.
     const rotation = card === faces[next] ? 0 : -Number(gsap.getProperty(faces[next], 'rotation'));
     motion.to(card, { x: slide, y: -lift, duration: draw }, 0)
-      .to(card, { x: 0, y: 0, scale: hoverScale, rotation, duration: settle }, draw);
+      .to(card, { x: focusX - cx, y: focusY - cy, scale: hoverScale, rotation, duration: settle }, draw);
     const others = layers.filter(layer => layer !== card);
     const stagger = .055;
-    motion.to(others, { rotation: index => index === 0 ? '-=5' : '+=5', duration: settle - (others.length - 1) * stagger, stagger }, draw)
+    // The inner cards need side handles once the straight preview covers the shared center.
+    motion.to(others, { x: (_, layer) => [0, -.19, .13, 0][layers.indexOf(layer)] * home!.width, duration: settle }, draw)
+      .to(others, { rotation: index => index === 0 ? '-=5' : '+=5', duration: settle - (others.length - 1) * stagger, stagger }, draw)
       .fromTo(faces[next], { '--shuffle-line': '0%' }, { '--shuffle-line': '100%', duration: settle, ease: 'sine.out' }, draw);
     motion.play();
   }

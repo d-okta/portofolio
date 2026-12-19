@@ -12,6 +12,9 @@
   const move = (x, y) => document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse' }));
   for (const [index, card] of cards.entries()) {
     const face = faces[index];
+    const area = (card === face ? deck : card).getBoundingClientRect();
+    const focusX = area.left + area.width * (card === face ? .5 : .75);
+    const focusY = area.top + area.height / 2;
     const matrix = el => new DOMMatrixReadOnly(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform);
     const pose = () => face === card ? matrix(card) : matrix(card).multiply(matrix(face));
     const initial = pose();
@@ -46,6 +49,8 @@
         if (performance.now() - start > 1800) throw Error(`Card ${index} did not settle`);
       } while (entering ? Math.abs(scale(pose()) / scale(initial) - 1.32) > .0001 : card.style.transform);
       const angle = m => Math.atan2(m.b, m.a);
+      const rect = face.getBoundingClientRect();
+      if (entering && Math.hypot(rect.left + rect.width / 2 - focusX, rect.top + rect.height / 2 - focusY) > 1) throw Error(`Card ${index} missed the shared zoom center`);
       if (Math.abs(angle(pose()) - (entering ? 0 : angle(initial))) > .001) throw Error(`Wrong tilt for card ${index}`);
       if (entering && !lifted) throw Error(`Card ${index} did not lift before enlarging`);
       if (index < cards.length - 1 && (layer === '1') !== entering) throw Error(`Wrong layer for card ${index}`);

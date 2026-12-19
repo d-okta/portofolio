@@ -239,9 +239,9 @@ function introSequence(lenis: Lenis) {
       const tilt = [8, -4, 3, -6][i];
       const shift = [.012, -.035, .03, -.008][i];
       tl.fromTo(m, {
-        x: () => shift * stage.clientWidth,
-        y: () => offset * stage.clientHeight * .085,
-        scale: () => Math.min(.53, .5 * stage.clientWidth / stage.clientHeight), rotation: tilt, autoAlpha: 1,
+        x: () => stage.clientWidth * (.75 + shift) - m.offsetLeft - m.offsetWidth / 2,
+        y: () => stage.clientHeight * (.5 + offset * .085) - m.offsetTop - m.offsetHeight / 2,
+        scale: () => Math.min(.58, .55 * stage.clientWidth / stage.clientHeight), rotation: tilt, autoAlpha: 1,
       }, {
         x: () => stage.clientWidth * (.5 + shift * .45) - m.offsetLeft - m.offsetWidth / 2,
         y: () => stage.clientHeight * (.21 + offset * .025),

@@ -35,47 +35,47 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
     active = next;
     const card = layers[next];
     home = faces[next].getBoundingClientRect();
-    motion = gsap.timeline({ paused: true, defaults: { ease: 'sine.out', easeReverse: true }, onComplete: sync,
+    motion = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' }, onComplete: sync,
       onReverseComplete() { reset(); sync(); },
     });
     const covers = layers.slice(next + 1);
-    let openAt = 0;
+    const draw = covers.length ? .42 : .30;
+    const settle = .46;
+    const gap = 16;
+    const headroom = Math.max(0, home.top - 64 - gap);
+    let lift = Math.min(headroom, home.height * .27);
+    let slide = -home.width * .055;
     if (covers.length) {
       const rect = home;
       const above = faces.slice(next + 1).map(face => face.getBoundingClientRect());
-      const gap = 12;
-      const lift = rect.bottom - Math.min(...above.map(r => r.top)) + gap;
-      const headroom = Math.max(0, rect.top - 64 - gap);
-      const footroom = Math.max(0, innerHeight - Math.max(...above.map(r => r.bottom)) - gap);
-      const vertical = lift <= headroom + footroom;
-      const travel = vertical ? lift : rect.right - Math.min(...above.map(r => r.left)) + gap;
-      const rightRoom = Math.max(0, document.documentElement.clientWidth - Math.max(...above.map(r => r.right)) - gap);
-      const pull = vertical ? gsap.utils.clamp(lift - footroom, headroom, lift * .7) : Math.max(travel * .5, travel - rightRoom);
-      const axis = vertical ? 'y' : 'x';
-      const across = vertical ? 'x' : 'y';
-      const back = covers.length > 1;
-      const draw = back ? .28 : .24;
-      const settle = back ? .38 : .34;
-      const layerPause = .16;
-      openAt = draw + layerPause;
-      const sweep = vertical ? rect.width * (back ? -.09 : .045) : Math.min(headroom, rect.height * .06) * -1;
-
-      // Keep the packets apart through the layer change while the sideways sweep continues.
-      motion.to(card, { [axis]: -pull, duration: draw }, 0)
-        .to(covers, { [axis]: travel - pull, duration: draw }, '<')
-        .set(card, { zIndex: 1 }, draw + layerPause / 2)
-        .to(covers, { [axis]: 0, duration: settle }, openAt)
-        .to(card, { [axis]: 0, scale: hoverScale, duration: settle }, '<')
-        .to(card, { [across]: sweep, duration: draw + .04 }, 0)
-        .to(card, { [across]: 0, duration: settle - .04 }, '>');
-    } else {
-      motion.to(card, { scale: hoverScale, duration: .40 });
+      const clearance = above.map(r => rect.bottom + gap - r.top);
+      const travelY = Math.max(...clearance);
+      const roomBelow = above.map(r => Math.max(0, innerHeight - gap - r.bottom));
+      const minLift = Math.max(0, ...clearance.map((distance, i) => distance - roomBelow[i]));
+      if (minLift <= headroom) {
+        lift = gsap.utils.clamp(minLift, headroom, travelY * .7);
+        // Let each cover use its own space below the deck to keep the draw vertical.
+        motion.to(covers, { y: i => Math.min(roomBelow[i], travelY - lift), duration: draw }, 0)
+          .to(covers, { y: 0, duration: settle }, draw);
+      } else {
+        const travel = rect.right - Math.min(...above.map(r => r.left)) + gap;
+        const rightRoom = Math.max(0, document.documentElement.clientWidth - Math.max(...above.map(r => r.right)) - gap);
+        slide = -Math.max(travel * .5, travel - rightRoom);
+        motion.to(covers, { x: travel + slide, duration: draw }, 0)
+          .to(covers, { x: 0, duration: settle }, draw);
+      }
+      const timeline = motion;
+      // Paint the separated cards before settling, even when a slow frame skips over the apex.
+      timeline.set(card, { zIndex: 1 }, draw).addPause(draw, () => {
+        requestAnimationFrame(() => { if (motion === timeline) timeline.resume(); });
+      });
     }
+    motion.to(card, { x: slide, y: -lift, duration: draw }, 0)
+      .to(card, { x: 0, y: 0, scale: hoverScale, duration: settle }, draw);
     const others = layers.filter(layer => layer !== card);
-    const opening = motion.duration() - openAt;
-    const stagger = .065;
-    motion.to(others, { rotation: index => index === 0 ? '-=5' : '+=5', duration: opening - stagger, stagger }, openAt)
-      .fromTo(faces[next], { '--shuffle-line': '0%' }, { '--shuffle-line': '100%', duration: opening }, openAt);
+    const stagger = .055;
+    motion.to(others, { rotation: index => index === 0 ? '-=5' : '+=5', duration: settle - (others.length - 1) * stagger, stagger }, draw)
+      .fromTo(faces[next], { '--shuffle-line': '0%' }, { '--shuffle-line': '100%', duration: settle, ease: 'sine.out' }, draw);
     motion.play();
   }
 

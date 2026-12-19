@@ -28,9 +28,11 @@
     for (const entering of [true, false]) {
       move(entering ? x : 0, entering ? y : 0);
       const start = performance.now();
+      let lifted = false;
       do {
         await frame();
         const rects = bounds(), r = rects[index];
+        if (r.top < home.top - 8 && Math.abs(r.width - home.width) < 1) lifted = true;
         const next = getComputedStyle(card).zIndex;
         if (next !== layer && rects.slice(index + 1).some(b => r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom)) {
           throw Error(`Card ${index} crossed a layer before clearing it`);
@@ -38,6 +40,7 @@
         layer = next;
         if (performance.now() - start > 1800) throw Error(`Card ${index} did not settle`);
       } while (entering ? Math.abs(bounds()[index].width / home.width - 1.32) > .0001 : card.style.transform);
+      if (entering && !lifted) throw Error(`Card ${index} did not lift before enlarging`);
       if (index < cards.length - 1 && (layer === '1') !== entering) throw Error(`Wrong layer for card ${index}`);
       const face = faces[index];
       const caption = face.matches('.field-media') ? getComputedStyle(face, '::before') : getComputedStyle(face.querySelector('a > span:last-child'));

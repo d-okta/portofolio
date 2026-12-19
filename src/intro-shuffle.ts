@@ -18,15 +18,21 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
     active = -1;
   }
 
-  function sync() {
+  function sync(requested?: number) {
     if (!enabled() || motion?.reversed()) return;
     const hit = pointer ? document.elementFromPoint(pointer.x, pointer.y) : deck.querySelector(':focus-visible');
-    const next = faces.findIndex(face => face.contains(hit));
+    const next = requested ?? faces.findIndex(face => face.contains(hit));
     if (next === active) return;
     if (motion) {
       // The card briefly leaves the pointer as it clears the stack. Keep its resting hit area during the draw.
       if (motion.isActive() && pointer && home && pointer.x >= home.left && pointer.x <= home.right && pointer.y >= home.top && pointer.y <= home.bottom) return;
       if (motion.time() === 0) { reset(); sync(); return; }
+      // A fanned edge can move out from under a still pointer as the deck closes.
+      const atSwitch = pointer;
+      motion.eventCallback('onReverseComplete', () => {
+        reset();
+        sync(atSwitch && pointer === atSwitch ? next : undefined);
+      });
       motion.reverse();
       return;
     }
@@ -35,9 +41,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
     active = next;
     const card = layers[next];
     home = faces[next].getBoundingClientRect();
-    motion = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' }, onComplete: sync,
-      onReverseComplete() { reset(); sync(); },
-    });
+    motion = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' }, onComplete: sync });
     const covers = layers.slice(next + 1);
     const draw = covers.length ? .42 : .30;
     const settle = .46;
@@ -70,8 +74,10 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
         requestAnimationFrame(() => { if (motion === timeline) timeline.resume(); });
       });
     }
+    // Tall decks tilt the nested face; short decks tilt the card itself.
+    const rotation = card === faces[next] ? 0 : -Number(gsap.getProperty(faces[next], 'rotation'));
     motion.to(card, { x: slide, y: -lift, duration: draw }, 0)
-      .to(card, { x: 0, y: 0, scale: hoverScale, duration: settle }, draw);
+      .to(card, { x: 0, y: 0, scale: hoverScale, rotation, duration: settle }, draw);
     const others = layers.filter(layer => layer !== card);
     const stagger = .055;
     motion.to(others, { rotation: index => index === 0 ? '-=5' : '+=5', duration: settle - (others.length - 1) * stagger, stagger }, draw)

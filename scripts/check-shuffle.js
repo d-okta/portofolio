@@ -11,6 +11,11 @@
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
   const move = (x, y) => document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse' }));
   for (const [index, card] of cards.entries()) {
+    const face = faces[index];
+    const matrix = el => new DOMMatrixReadOnly(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform);
+    const pose = () => face === card ? matrix(card) : matrix(card).multiply(matrix(face));
+    const initial = pose();
+    const scale = m => Math.hypot(m.a, m.b);
     const home = bounds()[index];
     const x = home.left + home.width / 2, y = home.top + home.height / 5;
     if (!faces[index].contains(document.elementFromPoint(x, y))) throw Error(`Card ${index} has no exposed handle`);
@@ -39,10 +44,11 @@
         }
         layer = next;
         if (performance.now() - start > 1800) throw Error(`Card ${index} did not settle`);
-      } while (entering ? Math.abs(bounds()[index].width / home.width - 1.32) > .0001 : card.style.transform);
+      } while (entering ? Math.abs(scale(pose()) / scale(initial) - 1.32) > .0001 : card.style.transform);
+      const angle = m => Math.atan2(m.b, m.a);
+      if (Math.abs(angle(pose()) - (entering ? 0 : angle(initial))) > .001) throw Error(`Wrong tilt for card ${index}`);
       if (entering && !lifted) throw Error(`Card ${index} did not lift before enlarging`);
       if (index < cards.length - 1 && (layer === '1') !== entering) throw Error(`Wrong layer for card ${index}`);
-      const face = faces[index];
       const caption = face.matches('.field-media') ? getComputedStyle(face, '::before') : getComputedStyle(face.querySelector('a > span:last-child'));
       if (Math.abs(parseFloat(caption.backgroundSize) - (entering ? 100 : 0)) > 1) throw Error(`Missing caption feedback for card ${index}`);
       if (entering && cards.some(other => other !== card && !other.style.transform.includes('rotate('))) throw Error('The resting cards did not fan out');

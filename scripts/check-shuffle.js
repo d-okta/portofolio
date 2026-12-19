@@ -74,7 +74,12 @@
       }
       scrollTo(0, innerHeight * 1.97);
       await frame(); await frame();
-      const links = [...stage.querySelectorAll('.program-row')];
+      const previews = [...stage.querySelectorAll('.program-preview img')];
+      if (previews.length !== 3 || !previews.every(img => {
+        const r = img.getBoundingClientRect();
+        return r.height >= 160 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === img;
+      })) throw Error('Programming needs three visible gallery-size previews without hover');
+      const links = [...stage.querySelectorAll('.program-archive')];
       if (links.map(link => link.hash).join() !== '#web,#app,#game' || !links.every(link => {
         const r = link.getBoundingClientRect();
         return link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));

@@ -77,12 +77,14 @@ function programmingIndex() {
   return entries.map(([category, id, label, english]) => {
     const project = byId(id);
     const count = of(category).length;
-    return `<a class="program-row" href="/programming/#${category}" data-curtain="${label}" data-curtain-en="${english}">
-      <span class="program-category">${t({ id: label, en: english })}</span>
-      ${media(project)}
-      <span class="program-project"><strong>${esc(project.title)}</strong><span>${t(project.summary)}</span></span>
-      <span class="program-archive">${t({ id: `Lihat ${count} proyek`, en: `View ${count} projects` })}</span>
-    </a>`;
+    return `<article class="program-entry">
+      <a class="program-preview" href="/img/${project.img}.webp" target="_blank" rel="noopener">
+        <span class="program-label">${t({ id: label, en: english })}<small>${t({ id: 'Perbesar', en: 'Enlarge' })}<span class="sr-only">: ${esc(project.title)}</span></small></span>
+        <img src="/img/${project.img}.webp" alt="" width="${project.tall ? 739 : 1366}" height="${project.tall ? 1600 : 850}" decoding="async">
+      </a>
+      <h4>${esc(project.title)}</h4>
+      <a class="program-archive" href="/programming/#${category}" data-curtain="${label}" data-curtain-en="${english}">${t({ id: `Lihat ${count} proyek ${label.toLowerCase()}`, en: `View ${count} ${category} projects` })}</a>
+    </article>`;
   }).join('\n');
 }
 

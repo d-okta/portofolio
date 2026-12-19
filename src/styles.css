@@ -252,20 +252,30 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .programming-index .field-media { text-decoration: none; }
 .field.programming-index h3 { display: flex; align-items: baseline; gap: .2em; margin-bottom: clamp(1.25rem, 3vh, 2.5rem); font-size: clamp(2.7rem, 6.5vw, 7.5rem); color: var(--ink); }
 .programming-index h3 > span { font-size: .32em; color: var(--accent); font-variant-numeric: tabular-nums; }
-.program-row { display: grid; grid-template-columns: 1fr minmax(6rem, .7fr) 2.1fr auto; align-items: center; gap: clamp(1rem, 2.5vw, 3rem); padding-block: clamp(.65rem, 1.6vh, 1.25rem); border-top: 1px solid var(--line); text-decoration: none; }
-.program-row:first-child { border-color: var(--ink); }
-.program-row img { width: 100%; height: clamp(4rem, 10vh, 7.5rem); object-fit: contain; background: var(--bg); }
-.program-category { font-size: clamp(1.3rem, 2.4vw, 2.75rem); font-weight: 500; letter-spacing: -.035em; }
-.program-project strong { display: block; font-size: clamp(1.2rem, 2vw, 2rem); line-height: 1.15; font-weight: 500; }
-.program-project > span { display: block; margin-top: .35rem; color: var(--muted); line-height: 1.35; }
-.program-archive { text-decoration: underline; text-underline-offset: .22em; }
-.program-row:is(:hover, :focus-visible) :is(.program-category, .program-archive) { color: var(--accent); }
-@media (max-width: 700px) {
-  .program-row { grid-template-columns: minmax(4.5rem, 22%) 1fr; gap: .3rem 1rem; padding-block: 1rem; }
-  .program-row img { grid-column: 1; grid-row: 1 / span 3; height: 5rem; }
-  .program-category, .program-project, .program-archive { grid-column: 2; }
-  .program-category, .program-archive { font-size: .875rem; }
-  .program-category { color: var(--muted); }
+.program-gallery { display: grid; gap: 2.5rem; }
+.program-entry { display: grid; min-width: 0; align-content: start; gap: .35rem; }
+.program-preview { display: block; align-self: end; margin-bottom: .5rem; text-decoration: none; }
+.program-label { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding-block: .4rem; border-top: 1px solid var(--ink); font-weight: 500; }
+.program-label small { font-size: .8125rem; text-decoration: underline; text-underline-offset: .15em; }
+.program-preview img { width: 100%; height: auto; }
+.program-entry h4 { margin: 0; font-size: clamp(1.4rem, 2.3vw, 2.4rem); letter-spacing: -.035em; font-weight: 500; line-height: 1.1; }
+.program-archive { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; color: var(--accent); text-underline-offset: .22em; }
+.program-preview:is(:hover, :focus-visible) .program-label { color: var(--accent); }
+@media (min-width: 901px) {
+  .program-gallery { grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr) minmax(0, .41fr); column-gap: clamp(1rem, 2.5vw, 3rem); row-gap: .35rem; }
+  .program-entry { grid-row: span 3; grid-template-rows: subgrid; }
+  .is-choreographed .programming-index .field-copy { max-width: min(96rem, 158dvh); }
+  .is-choreographed .programming-index h3 { font-size: min(6.5vw, 9dvh, 6rem); }
+  .is-choreographed .program-preview { width: fit-content; max-width: 100%; }
+  .is-choreographed .program-preview img { width: auto; max-height: 43dvh; }
+  .is-choreographed .program-entry h4 { font-size: clamp(1.4rem, min(2.3vw, 3.5dvh), 2.4rem); }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+  .program-gallery { grid-template-columns: minmax(0, 1fr) minmax(0, .46fr); gap: 2rem; }
+  .program-entry:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 599px) {
+  .program-entry:last-child .program-preview { max-width: min(68%, 15rem); }
 }
 
 .card { position: relative; }

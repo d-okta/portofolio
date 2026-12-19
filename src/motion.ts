@@ -277,7 +277,7 @@ function introSequence(lenis: Lenis) {
       const handler = (event: FocusEvent) => {
         if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return;
         jump(i);
-        if (event.target === media[0]) f.querySelector<HTMLElement>('.program-row')!.focus({ preventScroll: true });
+        if (event.target === media[0]) f.querySelector<HTMLElement>('.program-preview')!.focus({ preventScroll: true });
       };
       f.addEventListener('focusin', handler);
       return handler;
@@ -287,7 +287,7 @@ function introSequence(lenis: Lenis) {
       e.preventDefault();
       e.stopPropagation();
       jump(0);
-      fields[0].querySelector<HTMLElement>('.program-row')!.focus({ preventScroll: true });
+      fields[0].querySelector<HTMLElement>('.program-preview')!.focus({ preventScroll: true });
     };
     document.addEventListener('click', anchor, true);
     return () => {

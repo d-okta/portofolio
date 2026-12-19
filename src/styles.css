@@ -214,7 +214,7 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .is-choreographed .field-media { position: absolute; width: 49%; height: 66%; top: 14%; right: var(--pad); transform-origin: center; transition: none; }
 .hero-preview > :is(a, .hero-film), .is-choreographed .field-media {
   background: white; padding: 0 clamp(4px, .55vw, 9px) clamp(5px, .65vw, 10px);
-  border: 1px solid var(--ink);
+  border: .5px solid var(--ink);
 }
 .is-choreographed .field-media { display: flex; flex-direction: column; }
 .is-choreographed .field-media::before { content: attr(data-caption); padding: .45rem 0; font-size: 1.5rem; font-weight: 500; line-height: 1.25; }

@@ -238,18 +238,19 @@ function introSequence(lenis: Lenis) {
       const offset = i - (media.length - 1) / 2;
       const tilt = [8, -4, 3, -6][i];
       const shift = [.012, -.035, .03, -.008][i];
+      const [spreadX, spreadY] = [[.20, .20], [.78, .18], [.24, .77], [.81, .75]][i];
       tl.fromTo(m, {
         x: () => stage.clientWidth * (.75 + shift) - m.offsetLeft - m.offsetWidth / 2,
         y: () => stage.clientHeight * (.5 + offset * .085) - m.offsetTop - m.offsetHeight / 2,
         scale: () => Math.min(.58, .55 * stage.clientWidth / stage.clientHeight), rotation: tilt, autoAlpha: 1,
       }, {
-        x: () => stage.clientWidth * (.5 + shift * .45) - m.offsetLeft - m.offsetWidth / 2,
-        y: () => stage.clientHeight * (.21 + offset * .025),
-        scale: .44, rotation: tilt * .85, duration: 1.2,
+        x: () => stage.clientWidth * spreadX - m.offsetLeft - m.offsetWidth / 2,
+        y: () => stage.clientHeight * spreadY - m.offsetTop - m.offsetHeight / 2,
+        scale: () => Math.min(.38, 1.1 * stage.clientHeight / stage.clientWidth), rotation: tilt * .6, duration: 1.2,
       }, .25);
     });
     tl.to('.hero-text', { y: -60, autoAlpha: 0, duration: .6 }, .25)
-      .to('.manifesto', { autoAlpha: 1, y: 0, duration: .65 }, .8)
+      .to('.manifesto', { autoAlpha: 1, y: 0, duration: .48 }, .99)
       .to('.manifesto', { autoAlpha: 0, y: -40, duration: .55 }, 2)
        .to(media.slice(1), { x: () => innerWidth * .6, autoAlpha: 0, duration: .7, stagger: .1 }, 2.1)
       .to(media[0], { x: 0, y: 0, scale: 1, rotation: 0, duration: .9 }, 2.2)

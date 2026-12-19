@@ -60,4 +60,18 @@
     }
   }
   console.log(`All ${cards.length} previews shuffle and return. Layer changes occur only at clearance.`);
+  const stage = document.querySelector('.is-choreographed .intro-stage');
+  if (stage) {
+    const startY = scrollY;
+    try {
+      scrollTo(0, innerHeight * .98);
+      await frame(); await frame();
+      const title = document.querySelector('.manifesto-text').getBoundingClientRect(), area = stage.getBoundingClientRect();
+      const [a, b, c, d] = bounds();
+      if (Math.abs(title.left + title.right - area.left - area.right) > 2 || Math.abs(title.top + title.bottom - area.top - area.bottom) > 2 ||
+          Math.max(a.bottom, b.bottom) >= title.top || Math.min(c.top, d.top) <= title.bottom || a.right >= b.left || c.right >= d.left) {
+        throw Error('Manifesto needs a centered heading between two separated pairs of cards');
+      }
+    } finally { scrollTo(0, startY); }
+  }
 })();

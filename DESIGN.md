@@ -42,7 +42,7 @@ Nomor bagian besar (`01`, `02`, `03`) untuk tiap bidang dan tirai cobalt yang me
 - Radius 0: kesan lembar karya, mengikuti bentuk screenshot dan frame video.
 - Tanpa kartu berbayang: karya ditampilkan sebagai gambar + teks, bukan kotak melayang.
 - Pemilik mengizinkan bentuk selain roda setelah meninjau LAIN Agency dan BOSS MGMT. Ketelitian label LAIN dan kesinambungan media BOSS menjadi referensi, menggunakan stack yang sudah ada.
-- Hero, manifesto, dan empat bidang berada dalam satu rangkaian: empat lembar karya bertumpu di satu titik dengan sudut berbeda agar labelnya terbaca. Tumpukan merapat di bawah manifesto, lalu tiap karya membesar saat bidangnya diperkenalkan.
+- Empat lembar karya bertumpuk di kanan hero. Saat manifesto muncul, dua kartu menyebar ke atas dan dua ke bawah, menyisakan bagian tengah untuk judul. Tiap karya kemudian membesar saat bidangnya diperkenalkan.
 - Jeda baca setiap bidang memberi ruang untuk deskripsi dan tautan. Nomor, caption proyek nyata, dan garis progres memperjelas posisi baca.
 - Media memakai contain agar screenshot utuh. Panel solid menghindari bayangan teks bidang sebelumnya.
 - Mobile, layar pendek, reduced motion, dan tanpa JavaScript memakai alur vertikal biasa. Fokus keyboard pada bidang membawa panelnya ke posisi baca.

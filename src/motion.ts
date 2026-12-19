@@ -253,8 +253,8 @@ function introSequence(lenis: Lenis) {
       .to('.manifesto', { autoAlpha: 1, y: 0, duration: .48 }, .99)
       .to('.manifesto', { autoAlpha: 0, y: -40, duration: .55 }, 2)
        .to(media.slice(1), { x: () => innerWidth * .6, autoAlpha: 0, duration: .7, stagger: .1 }, 2.1)
-      .to(media[0], { x: 0, y: 0, scale: 1, rotation: 0, duration: .9 }, 2.2)
-      .to(copy[0], { autoAlpha: 1, y: 0, duration: .6 }, 2.65);
+      .to(media[0], { autoAlpha: 0, duration: .42 }, 2.1)
+      .to(copy[0], { autoAlpha: 1, y: 0, duration: .6 }, 2.55);
     fields.slice(1).forEach((_, i) => {
       const at = 4 + i * 1.9;
       tl.to(copy[i], { autoAlpha: 0, y: -24, duration: .4 }, at)
@@ -275,7 +275,9 @@ function introSequence(lenis: Lenis) {
     };
     const focus = fields.map((f, i) => {
       const handler = (event: FocusEvent) => {
-        if (event.target instanceof Element && event.target.matches(':focus-visible')) jump(i);
+        if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return;
+        jump(i);
+        if (event.target === media[0]) f.querySelector<HTMLElement>('.program-row')!.focus({ preventScroll: true });
       };
       f.addEventListener('focusin', handler);
       return handler;
@@ -285,7 +287,7 @@ function introSequence(lenis: Lenis) {
       e.preventDefault();
       e.stopPropagation();
       jump(0);
-      fields[0].focus({ preventScroll: true });
+      fields[0].querySelector<HTMLElement>('.program-row')!.focus({ preventScroll: true });
     };
     document.addEventListener('click', anchor, true);
     return () => {

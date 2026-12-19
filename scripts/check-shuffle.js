@@ -72,6 +72,13 @@
           Math.max(a.bottom, b.bottom) >= title.top || Math.min(c.top, d.top) <= title.bottom || a.right >= b.left || c.right >= d.left) {
         throw Error('Manifesto needs a centered heading between two separated pairs of cards');
       }
+      scrollTo(0, innerHeight * 1.97);
+      await frame(); await frame();
+      const links = [...stage.querySelectorAll('.program-row')];
+      if (links.map(link => link.hash).join() !== '#web,#app,#game' || !links.every(link => {
+        const r = link.getBoundingClientRect();
+        return link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      })) throw Error('Programming needs three reachable category links after the manifesto');
     } finally { scrollTo(0, startY); }
   }
 })();

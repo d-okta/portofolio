@@ -245,6 +245,29 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 }
 
 /* ---------- Kartu ---------- */
+.programming-index { display: block; }
+.intro-sequence:not(.is-choreographed) .programming-index > .field-media { display: none; }
+.programming-index .field-copy { max-width: 96rem; margin-inline: auto; }
+.is-choreographed .programming-index .field-copy { inset: 0 var(--pad) 4rem; width: auto; height: fit-content; margin-block: auto; }
+.programming-index .field-media { text-decoration: none; }
+.field.programming-index h3 { display: flex; align-items: baseline; gap: .2em; margin-bottom: clamp(1.25rem, 3vh, 2.5rem); font-size: clamp(2.7rem, 6.5vw, 7.5rem); color: var(--ink); }
+.programming-index h3 > span { font-size: .32em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.program-row { display: grid; grid-template-columns: 1fr minmax(6rem, .7fr) 2.1fr auto; align-items: center; gap: clamp(1rem, 2.5vw, 3rem); padding-block: clamp(.65rem, 1.6vh, 1.25rem); border-top: 1px solid var(--line); text-decoration: none; }
+.program-row:first-child { border-color: var(--ink); }
+.program-row img { width: 100%; height: clamp(4rem, 10vh, 7.5rem); object-fit: contain; background: var(--bg); }
+.program-category { font-size: clamp(1.3rem, 2.4vw, 2.75rem); font-weight: 500; letter-spacing: -.035em; }
+.program-project strong { display: block; font-size: clamp(1.2rem, 2vw, 2rem); line-height: 1.15; font-weight: 500; }
+.program-project > span { display: block; margin-top: .35rem; color: var(--muted); line-height: 1.35; }
+.program-archive { text-decoration: underline; text-underline-offset: .22em; }
+.program-row:is(:hover, :focus-visible) :is(.program-category, .program-archive) { color: var(--accent); }
+@media (max-width: 700px) {
+  .program-row { grid-template-columns: minmax(4.5rem, 22%) 1fr; gap: .3rem 1rem; padding-block: 1rem; }
+  .program-row img { grid-column: 1; grid-row: 1 / span 3; height: 5rem; }
+  .program-category, .program-project, .program-archive { grid-column: 2; }
+  .program-category, .program-archive { font-size: .875rem; }
+  .program-category { color: var(--muted); }
+}
+
 .card { position: relative; }
 .card-hit { display: block; text-decoration: none; height: 100%; }
 .card-media { overflow: hidden; aspect-ratio: 16 / 10; background: #E5E5E1; }

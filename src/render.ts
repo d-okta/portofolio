@@ -68,6 +68,24 @@ export function videoCard(p: Project, cls = '') {
 
 const of = (f: Field) => projects.filter((p) => p.fields.includes(f));
 
+function programmingIndex() {
+  const entries = [
+    ['web', 'iamta-3d', 'Web', 'Web'],
+    ['app', 'nusacut', 'Aplikasi', 'Apps'],
+    ['game', 'blockdown', 'Game', 'Games'],
+  ] as const;
+  return entries.map(([category, id, label, english]) => {
+    const project = byId(id);
+    const count = of(category).length;
+    return `<a class="program-row" href="/programming/#${category}" data-curtain="${label}" data-curtain-en="${english}">
+      <span class="program-category">${t({ id: label, en: english })}</span>
+      ${media(project)}
+      <span class="program-project"><strong>${esc(project.title)}</strong><span>${t(project.summary)}</span></span>
+      <span class="program-archive">${t({ id: `Lihat ${count} proyek`, en: `View ${count} projects` })}</span>
+    </a>`;
+  }).join('\n');
+}
+
 const designPages: Record<string, L> = {
   home: { id: 'Beranda', en: 'Home' }, about: { id: 'Tentang', en: 'About' },
   products: { id: 'Katalog', en: 'Catalogue' }, detail: { id: 'Detail produk', en: 'Product details' },
@@ -281,9 +299,7 @@ export const blocks: Record<string, () => string> = {
   // ponytail: 2 video sementara (versi final); ganti ID di sini setelah pemilik memilih.
   featured: () => [...featured, 'v-xploration', 'v-good-day'].map((id, i) => slide(byId(id), i)).join('\n'),
   stack: stackExplorer,
-  'count:web': () => String(of('web').length),
-  'count:app': () => String(of('app').length),
-  'count:game': () => String(of('game').length),
+  'programming:index': programmingIndex,
   'count:video': () => String(of('video').length),
 };
 

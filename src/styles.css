@@ -136,7 +136,7 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; }
 .hero-gallery-link { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .5rem; color: var(--accent); font-weight: 500; text-underline-offset: .2em; }
 .hero-preview { --step: 3rem; display: grid; justify-items: center; align-items: start; isolation: isolate; padding-block: calc(var(--step) * 1.5 + 1rem); }
-.hero-preview > :is(a, .hero-film) { grid-area: 1 / 1; position: relative; width: min(82%, 23rem); top: calc(var(--level) * var(--step)); left: var(--offset); transform: rotate(var(--tilt)); display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); }
+.hero-preview > :is(a, .hero-film) { grid-area: 1 / 1; position: relative; width: min(82%, 23rem); top: calc(var(--level) * var(--step)); left: var(--offset); transform: rotate(var(--tilt)); display: flex; flex-direction: column; }
 .hero-preview > a:first-of-type { --level: -1.5; --offset: 1%; --tilt: 8deg; }
 .hero-preview > a:nth-of-type(2) { --level: -.5; --offset: -5%; --tilt: -4deg; }
 .hero-preview > .hero-film { --level: .5; --offset: 4%; --tilt: 3deg; }
@@ -211,9 +211,13 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .is-choreographed .field-num { position: absolute; top: 5vh; left: var(--pad); font-size: clamp(3rem, 7vw, 7rem); }
 .is-choreographed .field-copy { position: absolute; top: 33%; left: var(--pad); width: 35%; }
 .is-choreographed .field h3 { font-size: clamp(2.5rem, 4.2vw, 4.5rem); }
-.is-choreographed .field-media { position: absolute; width: 49%; height: 66%; top: 14%; right: var(--pad); transform-origin: center; transition: none; border: 1px solid var(--line); }
+.is-choreographed .field-media { position: absolute; width: 49%; height: 66%; top: 14%; right: var(--pad); transform-origin: center; transition: none; }
+.hero-preview > :is(a, .hero-film), .is-choreographed .field-media {
+  background: white; padding: 0 clamp(4px, .55vw, 9px) clamp(5px, .65vw, 10px);
+  border-bottom: 3px solid var(--ink);
+}
 .is-choreographed .field-media { display: flex; flex-direction: column; }
-.is-choreographed .field-media::before { content: attr(data-caption); padding: .45rem .9rem; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 1.5rem; font-weight: 500; line-height: 1.25; }
+.is-choreographed .field-media::before { content: attr(data-caption); padding: .45rem 0; font-size: 1.5rem; font-weight: 500; line-height: 1.25; }
 html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data-caption-en); }
 .is-choreographed .home-graphics-prints { flex: 1; }
 .is-choreographed .field-media > :is(img, video, picture) { flex: 1; min-height: 0; }

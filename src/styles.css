@@ -754,6 +754,49 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 }
 
 /* Desain grafis: format cetak dan feed ditampilkan utuh. */
+.home-graphics { display: block; }
+.home-graphics .field-media { text-decoration: none; }
+.intro-sequence:not(.is-choreographed) .home-graphics > .field-media { display: none; }
+.poster-stage { max-width: 106rem; margin-inline: auto; }
+.poster-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: clamp(1rem, 3svh, 2.5rem); }
+.field .poster-header h3 { display: flex; align-items: baseline; gap: .25em; color: var(--ink); font-size: clamp(2.5rem, min(5.5vw, 8svh), 6rem); margin: 0; }
+.poster-header small { font-size: .34em; color: var(--accent); }
+.poster-wall { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(.5rem, 1vw, 1rem); }
+.poster-wall .graphic-print { display: block; position: relative; min-width: 0; cursor: zoom-in; }
+.poster-wall .graphic-print[href$="smekten-panorama.webp"] { grid-column: span 4; }
+.poster-wall .graphic-mount { height: 100%; }
+.poster-wall .graphic-caption { position: absolute; inset: 0; padding: 0; clip-path: inset(50%); overflow: hidden; }
+.poster-wall .graphic-print:is(:hover,:focus-visible) { z-index: 1; outline: 2px solid var(--accent); outline-offset: 2px; }
+.poster-wall .graphic-print:active .graphic-mount { transform: scale(.98); }
+.is-choreographed .home-graphics .poster-stage { inset: 1.5rem var(--pad) 5.5rem; width: auto; }
+.poster-stage.is-revealing { display: grid; grid-template-rows: auto minmax(0,1fr); }
+.is-revealing .poster-space { position: relative; display: grid; place-items: center; container-type: size; overflow: clip; overflow-clip-margin: 10px; }
+.is-revealing .poster-wall { position: relative; width: min(100cqw, 196cqh); height: min(100cqh, 51cqw); grid-template-rows: repeat(3, minmax(0,1fr)); gap: min(1.1cqw, 2cqh); }
+.is-revealing .graphic-print { min-height: 0; }
+.is-revealing .graphic-print:is([href$="black-broadcast.webp"], [href$="smekten-16.webp"]) { z-index: 1; }
+.poster-stage:not(.is-revealing) .graphic-print { aspect-ratio: 3/4; }
+.poster-stage:not(.is-revealing) .graphic-print[href$="smekten-panorama.webp"] { aspect-ratio: auto; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .poster-wall .graphic-mount { transition: transform .32s var(--ease); }
+  .poster-wall .graphic-print:hover .graphic-mount { transform: scale(1.055); }
+}
+@media (max-width: 900px), (max-height: 699px) {
+  .home-graphics:has(.is-revealing) { padding-block: 0; height: 305svh; }
+  .poster-stage.is-revealing { position: sticky; top: 64px; height: calc(100svh - 64px); padding-block: 1.25rem; }
+}
+@media (max-aspect-ratio: 6/5), (max-width: 700px) {
+  .poster-wall, .is-revealing .poster-wall { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .poster-wall .graphic-print[href$="smekten-panorama.webp"] { order: 1; }
+  .poster-wall .graphic-print[href$="black-broadcast.webp"] { grid-area: 3 / 2; }
+  .poster-wall .graphic-print[href$="smekten-16.webp"] { grid-area: 4 / 3; }
+  .poster-stage:not(.is-revealing) .graphic-print[href$="smekten-panorama.webp"] { aspect-ratio: 9/4; }
+  .is-revealing .poster-wall { width: min(100cqw, max(12rem, 51cqh)); height: min(100cqh, 196cqw); grid-template-rows: repeat(5,minmax(0,1fr)) minmax(0,1.25fr); gap: min(2cqw, 1.1cqh); }
+}
+@media (max-width: 600px) {
+  .field .poster-header h3 { font-size: clamp(2rem, 9vw, 3rem); }
+  .poster-header { gap: 0; margin-bottom: .5rem; }
+  .poster-header .program-archive { font-size: .9375rem; }
+}
 .graphic-hero { display: grid; align-items: end; gap: clamp(1.75rem, 4vw, 4rem); }
 .graphic-hero .display { font-size: clamp(3.5rem, 7.8vw, 8.5rem); }
 .graphic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: clamp(1.75rem, 3.5vw, 4rem) var(--pad); }

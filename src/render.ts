@@ -372,6 +372,7 @@ function stackExplorer() {
 const EMAIL = 'diandra.oktansyah.s.m@gmail.com';
 
 type Print = [file: string, id: string, en: string];
+const panorama: Print = ['smekten-panorama', 'Kolase Smekten Bersholawat 4.0', 'Smekten Bersholawat 4.0 collage'];
 const posters: Print[] = [
   ['character-building', 'Character Building', 'Character Building'],
   ['black-broadcast', 'Rekrutmen Black Broadcast', 'Black Broadcast recruitment'],
@@ -401,6 +402,16 @@ function graphicPrint([file, id, en]: Print, featured = false) {
   return `<a class="graphic-print" href="${path}.webp" target="_blank" rel="noopener" data-graphic>
     <span class="graphic-mount"><img src="${path}-small.webp" alt="" ${featured ? `srcset="${path}-small.webp 720w, ${path}.webp 2400w" sizes="(min-width: 48rem) 54vw, 100vw" fetchpriority="high" width="720" height="320"` : 'loading="lazy"'} decoding="async"></span>
     <span class="graphic-caption"><span class="graphic-name">${t({ id, en })}</span></span></a>`;
+}
+
+function posterWall() {
+  const prints = new Map([...posters, ...smekten, panorama].map(print => [print[0], print]));
+  const order = [
+    'character-building', 'smekten-2', 'smekten-18', 'tahun-baru', 'smekten-6', 'smekten-23', 'smekten-7', 'es-lumut',
+    'smekten-20', 'smekten-21', 'donor-darah', 'black-broadcast', 'smekten-16', 'jurnalistik', 'smekten-19', 'smekten-1',
+    'warung-print', 'smekten-5', 'smekten-panorama', 'media-crew', 'smekten-22',
+  ];
+  return order.map(file => graphicPrint(prints.get(file)!)).join('\n');
 }
 
 const pages = [
@@ -451,7 +462,12 @@ export const blocks: Record<string, () => string> = {
   'header:uiux': () => header('uiux'),
   'header:video': () => header('video'),
   'header:graphics': () => header('graphics'),
-  'graphics:cover': () => graphicPrint(['smekten-panorama', 'Kolase Smekten Bersholawat 4.0', 'Smekten Bersholawat 4.0 collage'], true),
+  'graphics:cover': () => graphicPrint(panorama, true),
+  'graphics:wall': posterWall,
+  'graphics:viewer': () => `<dialog class="graphic-viewer" aria-labelledby="graphic-title" data-lenis-prevent>
+    <div class="viewer-bar"><h2 id="graphic-title"></h2><button type="button" class="btn btn-ghost" data-close autofocus>${t({ id: 'Tutup', en: 'Close' })}</button></div>
+    <a class="graphic-large" target="_blank" rel="noopener"><img alt="">${t({ id: 'Buka ukuran penuh', en: 'Open full size' })}</a>
+  </dialog>`,
   'graphics:posters': () => posters.map(print => graphicPrint(print)).join('\n'),
   'graphics:smekten': () => smekten.map(print => graphicPrint(print)).join('\n'),
   footer,

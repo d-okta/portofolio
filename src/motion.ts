@@ -301,12 +301,58 @@ function filmSequence(stage: HTMLElement, lenis: Lenis, desktop?: { timeline: gs
   };
 }
 
+function posterSequence(stage: HTMLElement) {
+  stage.classList.add('is-revealing');
+  const wall = stage.querySelector<HTMLElement>('.poster-wall')!;
+  const space = wall.parentElement!;
+  const prints = [...wall.querySelectorAll<HTMLElement>('.graphic-print')];
+  const front = prints.filter(el => el.matches('[href$="black-broadcast.webp"], [href$="smekten-16.webp"]'));
+  const stacked = () => space.clientHeight > space.clientWidth * 1.45;
+  const zoom = () => Math.min(space.clientWidth / (front[0].offsetWidth * (stacked() ? 1.1 : 2.28)),
+    space.clientHeight / (front[0].offsetHeight * (stacked() ? 2.2 : 1.1)));
+  const tl = gsap.timeline();
+  front.forEach((print, i) => {
+    const side = i ? 1 : -1;
+    tl.set(print, {
+      x: () => (wall.clientWidth - print.offsetWidth) / 2 - print.offsetLeft + side * print.offsetWidth * zoom() * (stacked() ? .09 : .56),
+      y: () => (wall.clientHeight - print.offsetHeight) / 2 - print.offsetTop + (stacked() ? side * print.offsetHeight * zoom() * .54 : 0),
+      scale: zoom, rotation: side * 2.5,
+    }, 0).to(print, { x: 0, y: 0, scale: 1, rotation: 0, ease: 'power2.inOut', duration: 2.25 }, 1.1);
+  });
+  const others = prints.filter(el => !front.includes(el));
+  tl.set(others, {
+    x: (_, el) => (el.offsetLeft + el.offsetWidth / 2 - wall.clientWidth / 2) * 1.5,
+    y: (_, el) => (el.offsetTop + el.offsetHeight / 2 - wall.clientHeight / 2) * 1.5,
+    scale: 1.65, rotation: i => (i % 2 ? 1 : -1) * 6, autoAlpha: 0,
+  }, 0).to(others, {
+    x: 0, y: 0, scale: 1, rotation: 0, autoAlpha: 1, ease: 'power2.out', duration: 1.12,
+    stagger: { from: 'center', amount: .55 },
+  }, 1.92);
+  return tl;
+}
+
 function introSequence(lenis: Lenis) {
   const sequence = document.querySelector<HTMLElement>('.intro-sequence');
   if (!sequence) return;
   let shuffle: ReturnType<typeof introShuffle> | undefined;
   const filmStage = sequence.querySelector<HTMLElement>('.film-stage')!;
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 520px) and (max-width: 900px), (prefers-reduced-motion: no-preference) and (min-height: 520px) and (max-height: 699px)', () => filmSequence(filmStage, lenis));
+  const posters = sequence.querySelector<HTMLElement>('.poster-stage')!;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 520px) and (max-width: 900px), (prefers-reduced-motion: no-preference) and (min-height: 520px) and (max-height: 699px)', () => {
+    const resetFilms = filmSequence(filmStage, lenis);
+    const reveal = posterSequence(posters);
+    const st = ScrollTrigger.create({ trigger: posters.parentElement!, animation: reveal, start: 'top bottom', end: 'bottom 125%', scrub: true, invalidateOnRefresh: true });
+    const focus = (event: FocusEvent) => {
+      if (event.target instanceof Element && event.target.matches('.graphic-print:focus-visible') && st.progress < 1) {
+        lenis.scrollTo(st.end, { immediate: true });
+      }
+    };
+    posters.addEventListener('focusin', focus);
+    return () => {
+      resetFilms();
+      posters.classList.remove('is-revealing');
+      posters.removeEventListener('focusin', focus);
+    };
+  });
   gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)', () => {
     sequence.classList.add('is-choreographed', 'is-stacked');
     const stage = sequence.querySelector<HTMLElement>('.intro-stage')!;
@@ -319,8 +365,10 @@ function introSequence(lenis: Lenis) {
     const filmStart = 9.55;
     const filmEnd = filmStart + filmStage.querySelectorAll('.film-set').length * filmBeat;
     const fieldAt = [4, 9.1, filmEnd];
-    const readAt = [3.2, sectionAt[0], filmStart + filmFocus, filmEnd + 1.55];
-    const introDuration = readAt[3] + .6;
+    const reveal = posterSequence(posters);
+    const posterStart = filmEnd + .3;
+    const readAt = [3.2, sectionAt[0], filmStart + filmFocus, posterStart + reveal.duration()];
+    const introDuration = readAt[3] + 1.05;
     const gallery = fields[1].querySelector<HTMLElement>('.study-gallery')!;
     const projects = [...gallery.querySelectorAll<HTMLInputElement>('[name="study-project"]')];
     const sections = [...gallery.querySelectorAll<HTMLElement>('.study-steps')].map(group => [...group.querySelectorAll('input')]);
@@ -371,8 +419,8 @@ function introSequence(lenis: Lenis) {
       const at = fieldAt[i];
       tl.to(copy[i], { autoAlpha: 0, y: -24, duration: .4 }, at)
         .to(copy[i + 1], { y: 0, autoAlpha: 1, duration: .6 }, at + .35);
-      if (i === 2) tl.fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, autoAlpha: 1 }, { y: 0, duration: .8, immediateRender: false }, at);
     });
+    tl.add(reveal, posterStart);
     sectionAt.slice(1).forEach((at, i) => {
       const duration = i === 2 ? .75 : .45;
       const part = `--part${i + 1}`;
@@ -401,6 +449,14 @@ function introSequence(lenis: Lenis) {
       const current = projects[active];
       const lastStudyLink = fields[1].querySelector<HTMLElement>('.study-project:has(:checked) + .study-panel .study-links a:last-child')!;
       const filmLink = filmStage.querySelector<HTMLAnchorElement>('.program-archive')!;
+      const lastFilm = filmStage.querySelector<HTMLElement>('.film-set:last-child .film-side:last-child .film-shot:last-child')!;
+      const posterLink = posters.querySelector<HTMLAnchorElement>('.program-archive')!;
+      if ((!event.shiftKey && event.target === lastFilm) || (event.shiftKey && event.target === posterLink)) {
+        event.preventDefault();
+        seek(event.shiftKey ? filmEnd - filmBeat + filmFocus : readAt[3]);
+        (event.shiftKey ? lastFilm : posterLink).focus({ preventScroll: true });
+        return;
+      }
       if ((!event.shiftKey && event.target === lastStudyLink) || (event.shiftKey && event.target === filmLink)) {
         event.preventDefault();
         seek(readAt[event.shiftKey ? 1 : 2]);
@@ -419,9 +475,11 @@ function introSequence(lenis: Lenis) {
         if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return;
         if (i === 1 && tl.time() >= sectionAt[0] - .2 && tl.time() <= fieldAt[1]) return;
         if (i === 2 && tl.time() >= filmStart && tl.time() <= filmEnd) return;
+        if (i === 3 && tl.time() >= readAt[3]) return;
         seek(readAt[i]);
         if (event.target === media[0]) f.querySelector<HTMLElement>('.program-choice:checked')!.focus({ preventScroll: true });
         if (event.target === media[1]) projects[active].focus({ preventScroll: true });
+        if (event.target === media[3]) posters.querySelector<HTMLElement>('.program-archive')!.focus({ preventScroll: true });
       };
       f.addEventListener('focusin', handler);
       return handler;
@@ -437,6 +495,7 @@ function introSequence(lenis: Lenis) {
     return () => {
       sequence.classList.remove('is-choreographed', 'is-stacked');
       resetFilms();
+      posters.classList.remove('is-revealing');
       fields.forEach(field => field.classList.remove('is-presenting'));
       fields.forEach((f, i) => f.removeEventListener('focusin', focus[i]));
       gallery.removeEventListener('change', selectSection);

@@ -164,6 +164,19 @@
           if (r.left < title.right && r.right > title.left && r.top < title.bottom && r.bottom > title.top) throw Error('Clip overlaps Video heading');
         }
       }
+      const prints = [...stage.querySelectorAll('.poster-wall a')];
+      for (const [time, count] of [[20.5, 2], [23.6, 21], [20.5, 2]]) {
+        scrollTo(0, innerHeight * .608 * time);
+        await frame(); await frame();
+        const visible = prints.filter(print => getComputedStyle(print).visibility === 'visible');
+        if (visible.length !== count) throw Error(`Expected ${count} prints, found ${visible.length}`);
+        for (const print of visible) {
+          const r = print.getBoundingClientRect();
+          if (r.width < 44 || r.height < 44 || !print.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) {
+            throw Error(`Unreachable poster: ${print.href}`);
+          }
+        }
+      }
     } finally { scrollTo(0, startY); }
   }
 })();

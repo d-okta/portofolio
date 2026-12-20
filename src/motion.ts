@@ -254,7 +254,10 @@ function introSequence(lenis: Lenis) {
       .to('.manifesto', { autoAlpha: 0, y: -40, duration: .55 }, 2)
        .to(media.slice(1), { x: () => innerWidth * .6, autoAlpha: 0, duration: .7, stagger: .1 }, 2.1)
       .to(media[0], { autoAlpha: 0, duration: .42 }, 2.1)
-      .to(copy[0], { autoAlpha: 1, y: 0, duration: .6 }, 2.55);
+      .to(copy[0], { autoAlpha: 1, y: 0, duration: .6 }, 2.55)
+      .fromTo(fields[0].querySelectorAll('.program-preview'), {
+        clipPath: 'polygon(0 0, 0 0, -18% 100%, 0 100%)',
+      }, { clipPath: 'polygon(0 0, 118% 0, 100% 100%, 0 100%)', duration: .6 }, 2.55);
     fields.slice(1).forEach((_, i) => {
       const at = 4 + i * 1.9;
       tl.to(copy[i], { autoAlpha: 0, y: -24, duration: .4 }, at)
@@ -277,7 +280,7 @@ function introSequence(lenis: Lenis) {
       const handler = (event: FocusEvent) => {
         if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return;
         jump(i);
-        if (event.target === media[0]) f.querySelector<HTMLElement>('.program-preview')!.focus({ preventScroll: true });
+        if (event.target === media[0]) f.querySelector<HTMLElement>('.program-choice:checked')!.focus({ preventScroll: true });
       };
       f.addEventListener('focusin', handler);
       return handler;
@@ -287,7 +290,7 @@ function introSequence(lenis: Lenis) {
       e.preventDefault();
       e.stopPropagation();
       jump(0);
-      fields[0].querySelector<HTMLElement>('.program-preview')!.focus({ preventScroll: true });
+      fields[0].querySelector<HTMLElement>('.program-choice:checked')!.focus({ preventScroll: true });
     };
     document.addEventListener('click', anchor, true);
     return () => {

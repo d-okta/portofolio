@@ -74,16 +74,26 @@ function programmingIndex() {
     ['app', 'nusacut', 'Aplikasi', 'Apps'],
     ['game', 'blockdown', 'Game', 'Games'],
   ] as const;
-  return entries.map(([category, id, label, english]) => {
+  return entries.map(([category, id, label, english], index) => {
     const project = byId(id);
     const count = of(category).length;
-    return `<article class="program-entry">
+    const number = String(index + 1).padStart(2, '0');
+    return `<input class="program-choice sr-only" type="radio" name="program-project" id="choose-${category}" aria-controls="sheet-${category}" ${index === 0 ? 'checked' : ''}>
+    <label for="choose-${category}" class="program-tab"><small aria-hidden="true">${number}</small>${t({ id: label, en: english })}<span class="sr-only">: ${esc(project.title)}</span></label>
+    <article class="program-entry" id="sheet-${category}" aria-labelledby="sheet-title-${category}">
       <a class="program-preview" href="/img/${project.img}.webp" target="_blank" rel="noopener">
-        <span class="program-label">${t({ id: label, en: english })}<small>${t({ id: 'Perbesar', en: 'Enlarge' })}<span class="sr-only">: ${esc(project.title)}</span></small></span>
-        <img src="/img/${project.img}.webp" alt="" width="${project.tall ? 739 : 1366}" height="${project.tall ? 1600 : 850}" decoding="async">
+        <span class="program-frame${project.tall ? ' program-pair' : ''}">
+          ${project.tall ? '<img src="/img/blockdown-menu.webp" alt="" width="739" height="1600" decoding="async">' : ''}
+          <img src="/img/${project.img}.webp" alt="" width="${project.tall ? 739 : 1366}" height="${project.tall ? 1600 : 850}" decoding="async">
+        </span>
+        <span class="program-enlarge">${t({ id: 'Perbesar gambar', en: 'Enlarge image' })}<span class="sr-only">: ${esc(project.title)}</span></span>
       </a>
-      <h4>${esc(project.title)}</h4>
-      <a class="program-archive" href="/programming/#${category}" data-curtain="${label}" data-curtain-en="${english}">${t({ id: `Lihat ${count} proyek ${label.toLowerCase()}`, en: `View ${count} ${category} projects` })}</a>
+      <div class="program-caption">
+        <span class="program-position" aria-hidden="true">${number} <small>/ 03</small></span>
+        <h4 id="sheet-title-${category}">${esc(project.title)}</h4>
+        <p>${t(project.summary)}</p>
+        <a class="program-archive" href="/programming/#${category}" data-curtain="${label}" data-curtain-en="${english}">${t({ id: `Lihat ${count} proyek ${label.toLowerCase()}`, en: `View ${count} ${category} projects` })}</a>
+      </div>
     </article>`;
   }).join('\n');
 }

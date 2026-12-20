@@ -74,16 +74,24 @@
       }
       scrollTo(0, innerHeight * 1.97);
       await frame(); await frame();
-      const previews = [...stage.querySelectorAll('.program-preview img')];
-      if (previews.length !== 3 || !previews.every(img => {
-        const r = img.getBoundingClientRect();
-        return r.height >= 160 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === img;
-      })) throw Error('Programming needs three visible gallery-size previews without hover');
-      const links = [...stage.querySelectorAll('.program-archive')];
-      if (links.map(link => link.hash).join() !== '#web,#app,#game' || !links.every(link => {
-        const r = link.getBoundingClientRect();
-        return link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-      })) throw Error('Programming needs three reachable category links after the manifesto');
+      const choices = [...stage.querySelectorAll('.program-choice')];
+      const initialChoice = choices.find(choice => choice.checked);
+      if (choices.length !== 3 || !initialChoice) throw Error('Programming needs three selectable projects');
+      try {
+        for (const [index, choice] of choices.entries()) {
+          choice.labels[0].click();
+          const visible = [...stage.querySelectorAll('.program-entry')].filter(entry => entry.getClientRects().length);
+          if (visible.length !== 1 || visible[0].id !== choice.getAttribute('aria-controls')) throw Error('Only the selected project should be on stage');
+          const sheet = visible[0];
+          await Promise.all(sheet.getAnimations({ subtree: true }).map(animation => animation.finished));
+          const link = sheet.querySelector('.program-archive');
+          if (link.hash !== ['#web', '#app', '#game'][index]) throw Error('Wrong project archive');
+          for (const target of [sheet.querySelector('.program-preview'), link]) {
+            const r = target.getBoundingClientRect();
+            if (!target.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) throw Error('Selected project links must be reachable');
+          }
+        }
+      } finally { initialChoice.labels[0].click(); }
     } finally { scrollTo(0, startY); }
   }
 })();

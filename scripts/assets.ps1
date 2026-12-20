@@ -78,22 +78,6 @@ ffmpeg -v error -y -i $portrait -vf 'scale=640:-2' -c:v libwebp -quality 82 "$im
 ffmpeg -v error -y -i $portrait -c:v libwebp -quality 82 "$img\portrait-1120.webp"
 ffmpeg -v error -y -i $portrait -vf 'scale=-2:630,pad=1200:630:(ow-iw)/2:0:0xF2F2EE' -q:v 3 "$root\public\og.jpg"
 
-# Video: preview 8 dtk tanpa suara dari 40% durasi + poster
-$videos = 'xploration', 'good-day', 'pelindo', 'sariayu', 'smekten-bersholawat'
-foreach ($v in $videos) {
-  $src = "$root\media-src\$v.mp4"
-  $dur = [double](ffprobe -v error -show_entries format=duration -of csv=p=0 $src)
-  $ss = [math]::Floor($dur * 0.4)
-  ffmpeg -v error -y -ss $ss -t 8 -i $src -an -vf 'scale=1280:-2,fps=24' -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -movflags +faststart "$vid\$v.mp4"
-  ffmpeg -v error -y -ss ($ss + 2) -i $src -frames:v 1 -vf 'scale=1280:-2' -c:v libwebp -quality 75 "$vid\$v.webp"
-}
-
-# Showreel: 2 dtk dari tiap preview
-$in = @(); $f = ''
-for ($i = 0; $i -lt $videos.Count; $i++) { $in += '-i', "$vid\$($videos[$i]).mp4"; $f += "[$($i):v]trim=1:3,setpts=PTS-STARTPTS[v$i];" }
-$f += (0..($videos.Count - 1) | ForEach-Object { "[v$_]" }) -join ''
-$f += "concat=n=$($videos.Count):v=1:a=0[out]"
-ffmpeg -v error -y @in -filter_complex $f -map '[out]' -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -movflags +faststart "$vid\showreel.mp4"
-ffmpeg -v error -y -ss 1 -i "$vid\showreel.mp4" -frames:v 1 -c:v libwebp -quality 75 "$vid\showreel.webp"
+& "$PSScriptRoot\videos.ps1"
 
 Get-ChildItem $img, $vid | Select-Object Name, @{n = 'KB'; e = { [math]::Round($_.Length / 1KB) } } | Format-Table -AutoSize

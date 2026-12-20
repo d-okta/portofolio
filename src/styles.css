@@ -147,8 +147,8 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .hero-preview a { text-decoration: none; }
 .hero-preview img, .hero-preview video { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; object-position: top; }
 .hero-film, .field-film { position: relative; }
-.field-film-link { text-decoration: none; }
-.hero-film a::before, .field-film-link::before { content: ''; position: absolute; inset: 0; }
+.hero-film a::before, .field-film-link { position: absolute; inset: 0; }
+.hero-film a::before { content: ''; }
 [data-intro-film][controls] { position: relative; z-index: 1; }
 .hero-preview strong { display: block; margin-top: .5rem; font-size: clamp(.8125rem, 1.1vw, 1rem); font-weight: 600; }
 .hero-preview a > span:last-child { display: block; color: var(--muted); font-size: .8125rem; line-height: 1.35; }
@@ -220,7 +220,6 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data-caption-en); }
 .is-choreographed .home-graphics-prints { flex: 1; }
 .is-choreographed .field-media > :is(img, video, picture) { flex: 1; min-height: 0; }
-.is-choreographed .field-film-link::before { content: none; }
 .is-choreographed .field-copy, .is-choreographed .field-media { pointer-events: auto; }
 .is-choreographed .field:focus-visible { outline: none; }
 .is-choreographed .field:focus-visible .field-media, .is-choreographed .field-film:has(.field-film-link:focus-visible) .field-media { outline: 3px solid var(--accent); outline-offset: 4px; }
@@ -600,20 +599,13 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .card-fit .card-media { aspect-ratio: 4 / 5; }
 .card-fit .card-media img:not([data-tall]) { object-fit: cover; object-position: center; }
 
-.grid-video { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3rem clamp(1rem, 2vw, 1.75rem); }
-.grid-video > * { grid-column: span 2; }
-.grid-video > .card-lg { grid-column: span 3; }
-.grid-video .card-media { aspect-ratio: 16 / 9; }
-
 @media (max-width: 1000px) {
   .grid-web { grid-template-columns: repeat(2, 1fr); }
   .grid-web .card-lg:nth-child(1) { grid-column: 1 / -1; grid-row: auto; }
   .grid-game { grid-template-columns: repeat(2, 1fr); }
-  .grid-video { grid-template-columns: 1fr 1fr; }
-  .grid-video > *, .grid-video > .card-lg { grid-column: span 1; }
 }
 @media (max-width: 640px) {
-  .grid-web, .grid-video { grid-template-columns: 1fr; }
+  .grid-web { grid-template-columns: 1fr; }
   .card-row .card-hit { grid-template-columns: 1fr; }
   .card-row .card-media { order: 0; max-width: none; justify-self: stretch; }
 }
@@ -789,9 +781,49 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 }
 
 /* Video */
+.field-film { display: block; }
+.intro-sequence:not(.is-choreographed) .field-film > .field-media { display: none; }
+.field-film .field-copy { max-width: 106rem; margin-inline: auto; }
+.is-choreographed .field-film .field-copy { inset: 0 var(--pad) 4rem; width: auto; height: fit-content; margin-block: auto; }
+.field.field-film h3 { display: flex; align-items: baseline; gap: .25em; color: var(--ink); font-size: clamp(2.5rem, min(6.5vw, 9dvh), 6rem); margin-bottom: clamp(1rem, 3dvh, 2rem); }
+.field-film h3 small { font-size: .32em; color: var(--accent); }
+.film-gallery { display: grid; align-items: center; gap: clamp(1rem, 3.2vw, 4rem); grid-template-columns: minmax(0, 1.5fr) minmax(22rem, 1fr); }
+.film-screen { display: grid; grid-template-rows: min(53dvh, 40rem) auto; place-items: center; min-width: 0; }
+#film-preview { width: auto; max-height: 100%; aspect-ratio: 16/9; object-fit: contain; }
+#film-preview.portrait { aspect-ratio: 9/16; }
+#film-preview[data-film="ruang-talks-2"] { aspect-ratio: 3/4; }
+.film-caption { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; margin-top: .65rem; width: 100%; font-size: .875rem; color: var(--muted); }
+.film-caption strong { font-size: clamp(1.4rem, 2.6vw, 3rem); line-height: 1.05; letter-spacing: -.035em; color: var(--ink); font-weight: 500; }
+.film-choices { display: grid; grid-auto-flow: column; grid-template: repeat(7, minmax(44px, auto)) / repeat(2, minmax(0,1fr)); column-gap: 1rem; border: 0; min-width: 0; margin: 0; padding: 0; }
+.film-choice { position: relative; display: flex; align-items: center; gap: .6rem; min-height: clamp(44px, 6dvh, 4.5rem); cursor: pointer; border-bottom: 1px solid var(--line); font-size: clamp(.875rem, 1.18vw, 1.3rem); font-weight: 500; line-height: 1.2; }
+.film-choice small { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .75rem; }
+.film-choice:has(:checked) { color: var(--accent); border-bottom: 2px solid; }
+.film-choice:hover, .film-choice:active { color: var(--accent); }
+.film-choice:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.film-index a { margin-top: .65rem; }
+html:not(.js) .film-choices { display: none; }
+.slide-media:has(video) { background: transparent; aspect-ratio: 16/9; }
 .showreel { padding: clamp(2rem, 5vw, 4rem) var(--pad) 0; }
-.showreel-frame { aspect-ratio: 16 / 9; overflow: hidden; background: var(--ink); }
-.showreel-frame video { width: 100%; height: 100%; object-fit: cover; }
+.showreel-frame { width: min(100%, 122dvh); margin-inline: auto; }
+.showreel-frame video { width: 100%; aspect-ratio: 16/9; }
+.showreel-frame figcaption { margin-top: .6rem; font-variant-numeric: tabular-nums; }
+.grid-video { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(1.6rem, 3vw, 3.5rem) clamp(1rem, 2vw, 2rem); }
+.video-card { scroll-margin-top: 84px; }
+.video-card video { width: 100%; aspect-ratio: 16/9; object-fit: contain; }
+.portrait-films { grid-template-columns: repeat(5, minmax(0,1fr)); margin-top: clamp(2rem, 5vw, 5rem); }
+.portrait-films video { aspect-ratio: 9/16; }
+#v-ruang-talks-2 video { aspect-ratio: 3/4; }
+@media (max-width: 900px) {
+  .film-gallery { grid-template-columns: minmax(0,1fr); }
+  .film-screen { grid-template-rows: min(44svh, 65vw) auto; }
+  .film-choices { grid-auto-flow: row; grid-template: auto / repeat(3, minmax(0,1fr)); }
+  .portrait-films { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 640px) {
+  .grid-video { grid-template-columns: minmax(0,1fr); }
+  .film-choices { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .portrait-films video { width: auto; max-height: 72svh; margin-inline: auto; }
+}
 .role-list li { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--line); align-items: baseline; }
 .role-list h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 600; letter-spacing: -.02em; }
 @media (max-width: 900px) { .role-list li { grid-template-columns: 1fr; gap: .25rem; } }

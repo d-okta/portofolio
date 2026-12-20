@@ -166,17 +166,61 @@ for (const b of $$<HTMLButtonElement>('[data-yt]')) {
 }
 
 // ---------- Video preview: putar saat terlihat ----------
-const videos = $$<HTMLVideoElement>('video:not([data-intro-film])');
+const videos = $$<HTMLVideoElement>('.slide-media video, .showreel video');
 if (motion) {
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) {
       const v = en.target as HTMLVideoElement;
-      if (en.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+      if (en.intersectionRatio < .35) v.pause();
+      else if (!v.closest('.showreel') || !$$<HTMLVideoElement>('.video-card video').some(clip => !clip.paused)) {
+        v.play().catch(() => {});
+      }
     }
   }, { threshold: 0.35 });
   videos.forEach((v) => io.observe(v));
 } else {
   videos.forEach((v) => { v.controls = true; }); // reduced motion: tidak autoplay, pengguna yang memutar
+}
+
+const player = document.querySelector<HTMLVideoElement>('#film-preview');
+if (player) {
+  const field = player.closest<HTMLElement>('.field-film')!;
+  const caption = field.querySelector('.film-caption strong')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const play = () => player.play().catch(() => {});
+  const playback = () => {
+    if (player.closest('.is-choreographed') && field.classList.contains('is-presenting') && !reduced.matches) play();
+    else player.pause();
+  };
+  new MutationObserver(playback).observe(field, { attributes: true, attributeFilter: ['class'] });
+  reduced.addEventListener('change', playback);
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) player.pause();
+  }).observe(player);
+  for (const choice of $$<HTMLInputElement>('[name="film"]', field)) {
+    choice.addEventListener('change', () => {
+      const title = choice.labels![0].querySelector('span')!.textContent!;
+      caption.textContent = title;
+      player.setAttribute('aria-label', title);
+      player.dataset.film = choice.value;
+      player.classList.toggle('portrait', choice.hasAttribute('data-tall'));
+      player.poster = `/video/${choice.value}.webp`;
+      player.src = `/video/${choice.value}.mp4`;
+      if (!player.closest('.is-choreographed') && player.getBoundingClientRect().top < 64) {
+        player.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'instant' : 'smooth' });
+      }
+      if (!reduced.matches) {
+        player.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0)' }], { duration: 370, easing: 'ease-out' });
+        play();
+      }
+    });
+  }
+}
+
+for (const clip of $$<HTMLVideoElement>('.video-card video, .showreel video')) {
+  clip.addEventListener('play', () => {
+    for (const other of $$<HTMLVideoElement>('video')) if (other !== clip) other.pause();
+  });
 }
 
 const films = $$<HTMLVideoElement>('[data-intro-film]');

@@ -24,6 +24,10 @@ const play = (pkg: string): Link => ({
   href: `https://play.google.com/store/apps/details?id=${pkg}`,
 });
 
+function film(video: string, title: string, id: string, en: string, tall = false): Project {
+  return { id: `v-${video}`, title, fields: ['video'], video, tall, summary: { id, en }, desc: { id, en }, stack: [] };
+}
+
 export const projects: Project[] = [
   // ---------- WEB ----------
   {
@@ -362,11 +366,19 @@ export const projects: Project[] = [
   },
 
   // ---------- VIDEO ----------
-  { id: 'v-xploration', title: 'Aftermovie Xploration', fields: ['video'], video: 'xploration', summary: { id: 'Aftermovie acara', en: 'Event aftermovie' }, desc: { id: '', en: '' }, stack: [] },
-  { id: 'v-good-day', title: 'Aftermovie Good Day', fields: ['video'], video: 'good-day', summary: { id: 'Aftermovie acara', en: 'Event aftermovie' }, desc: { id: '', en: '' }, stack: [] },
-  { id: 'v-pelindo', title: 'Aftermovie Pelindo', fields: ['video'], video: 'pelindo', summary: { id: 'Aftermovie acara', en: 'Event aftermovie' }, desc: { id: '', en: '' }, stack: [] },
-  { id: 'v-sariayu', title: 'Aftermovie Sariayu', fields: ['video'], video: 'sariayu', summary: { id: 'Aftermovie acara', en: 'Event aftermovie' }, desc: { id: '', en: '' }, stack: [] },
-  { id: 'v-smekten', title: 'Smekten Bersholawat', fields: ['video'], video: 'smekten-bersholawat', summary: { id: 'Aftermovie acara sekolah', en: 'School event aftermovie' }, desc: { id: '', en: '' }, stack: [] },
+  film('campaign', 'Campaign', 'Kampanye permainan dart', 'Darts campaign'),
+  film('soc', 'SOC', 'Pertandingan futsal Smekten of Competition', 'Futsal at Smekten of Competition'),
+  film('cinematic-landscape', 'Cinematic Landscape', 'Dart dalam bidikan sinematik', 'A cinematic take on darts'),
+  film('speech-contest', 'Speech Contest', 'Lomba pidato bahasa Inggris', 'English speech competition'),
+  film('ade', 'ADE', 'Pidato di taman pada malam hari', 'An evening speech in the park'),
+  film('ade-2', 'ADE (2)', 'Presentasi tentang pengendalian diri', 'A talk on self-control'),
+  film('hold-video', 'Hold Video', 'Koreografi di lapangan', 'Choreography on the pitch'),
+  film('ultah-nabil', 'Ultah Nabil', 'Montase ulang tahun', 'Birthday montage'),
+  film('konten-bc', 'Black Broadcast', 'Rekrutmen anggota baru', 'New member recruitment', true),
+  film('islc', 'ISLC', 'Presentasi program dan kepemimpinan', 'A talk on leadership and planning', true),
+  film('ruang-talks-2', 'Ruang Talks #2', 'Wawancara singkat', 'Short interview', true),
+  film('nia', 'Nia', 'Promosi Tabungan Batara', 'Batara savings campaign', true),
+  film('ai-perspective', 'AI Perspective', 'Obrolan tentang AI dan public speaking', 'A conversation about AI and public speaking', true),
 ];
 
 export const featured = ['iamta-3d', 'blockdown', 'nusacut', 'pintar-calistung'];

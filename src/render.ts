@@ -50,14 +50,12 @@ export function card(p: Project, cls = '') {
 </article>`;
 }
 
-export function videoCard(p: Project, cls = '') {
+function videoCard(p: Project) {
   const yt = p.youtube
     ? `<button class="btn btn-ghost" type="button" data-yt="${esc(p.youtube)}" data-yt-title="${esc(p.title)}">${t({ id: 'Tonton versi penuh', en: 'Watch full film' })}</button>`
     : '';
-  return `<article class="card video-card ${cls}">
-  <figure class="card-media">
-    <video src="/video/${p.video}.mp4" poster="/video/${p.video}.webp" muted loop playsinline preload="none" aria-label="Cuplikan ${esc(p.title)}"></video>
-  </figure>
+  return `<article class="video-card" id="${p.id}">
+  <video src="/video/${p.video}.mp4" poster="/video/${p.video}.webp" muted controls playsinline preload="none" aria-label="${esc(p.title)}"></video>
   <div class="card-body">
     <h3>${esc(p.title)}</h3>
     <p>${t(p.summary)}</p>
@@ -67,6 +65,31 @@ export function videoCard(p: Project, cls = '') {
 }
 
 const of = (f: Field) => projects.filter((p) => p.fields.includes(f));
+
+function videoArchive() {
+  const films = of('video');
+  return [false, true].map(tall => `<div class="grid-video${tall ? ' portrait-films' : ''}">
+    ${films.filter(p => !!p.tall === tall).map(videoCard).join('')}
+  </div>`).join('');
+}
+
+function videoSelection() {
+  const films = of('video');
+  const choices = films.map(({ title, video, tall }, i) => `<label class="film-choice">
+    <input type="radio" class="sr-only" name="film" value="${video}" aria-controls="film-preview" ${tall ? 'data-tall' : ''} ${i ? '' : 'checked'}>
+    <small aria-hidden="true">${String(i + 1).padStart(2, '0')}</small><span>${esc(title)}</span>
+  </label>`).join('');
+  return `<div class="film-gallery">
+    <div class="film-screen">
+      <video id="film-preview" src="/video/campaign.mp4" poster="/video/campaign.webp" aria-label="Campaign" muted controls playsinline loop preload="none"></video>
+      <div class="film-caption" aria-live="polite"><strong>Campaign</strong>${t({ id: 'Cuplikan', en: 'Preview' })}</div>
+    </div>
+    <div class="film-index">
+      <fieldset class="film-choices"><legend class="sr-only">${t({ id: 'Pilih video', en: 'Choose a video' })}</legend>${choices}</fieldset>
+      <a href="/video/" class="program-archive" data-curtain="Video">${t({ id: `Lihat ${films.length} video`, en: `View all ${films.length} videos` })}</a>
+    </div>
+  </div>`;
+}
 
 function blockdownPreview() {
   const screens = [
@@ -305,7 +328,7 @@ function slide(p: Project, i: number) {
     : p.img
       ? `<img src="/img/${p.img}.webp" alt="" loading="lazy" decoding="async" width="1600" height="1000"${p.tall ? ' data-tall' : ''}>`
       : `<div class="card-type" aria-hidden="true">${esc(p.title)}</div>`;
-  const open = p.video ? `href="/video/"` : `href="#d-${p.id}" data-open="d-${p.id}" aria-haspopup="dialog"`;
+  const open = p.video ? `href="/video/#${p.id}" data-curtain="Video"` : `href="#d-${p.id}" data-open="d-${p.id}" aria-haspopup="dialog"`;
   return `<article class="slide">
   <a class="slide-hit" ${open} data-cursor="${p.video ? 'Tonton|Watch' : 'Buka|Open'}">
     <span class="slide-num" aria-hidden="true">${n}</span>
@@ -429,9 +452,9 @@ export const blocks: Record<string, () => string> = {
   'cards:web': () => of('web').map((p, i) => card(p, i < 4 ? 'card-lg' : '')).join('\n'),
   'cards:app': () => of('app').map((p) => card(p, 'card-row')).join('\n'),
   'cards:game': () => of('game').map((p) => card(p, 'card-fit')).join('\n'),
-  'cards:video': () => of('video').map((p, i) => videoCard(p, i < 2 ? 'card-lg' : '')).join('\n'),
-  // ponytail: 2 video sementara (versi final); ganti ID di sini setelah pemilik memilih.
-  featured: () => [...featured, 'v-xploration', 'v-good-day'].map((id, i) => slide(byId(id), i)).join('\n'),
+  'cards:video': videoArchive,
+  'video:selection': videoSelection,
+  featured: () => [...featured, 'v-campaign', 'v-soc'].map((id, i) => slide(byId(id), i)).join('\n'),
   stack: stackExplorer,
   'programming:index': programmingIndex,
   'design:study': designStudy,

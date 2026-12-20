@@ -234,6 +234,7 @@ function introSequence(lenis: Lenis) {
     const syncSection = (time: number) => {
       fields[0].classList.toggle('is-presenting', time >= 2.9);
       fields[1].classList.toggle('is-presenting', time >= 4.62);
+      fields[2].classList.toggle('is-presenting', time >= 9.6 && time < fieldAt[2] + .4);
       const current = sectionAt.reduce((index, at, i) => time >= at - .25 ? i : index, 0);
       if (!sections[active][current].checked) sections[active][current].checked = true;
     };
@@ -277,8 +278,7 @@ function introSequence(lenis: Lenis) {
       const at = fieldAt[i];
       tl.to(copy[i], { autoAlpha: 0, y: -24, duration: .4 }, at)
         .to(copy[i + 1], { y: 0, autoAlpha: 1, duration: .6 }, at + .35);
-      if (i > 0) tl.fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, autoAlpha: 1 }, { y: 0, duration: .8, immediateRender: false }, at);
-      if (i > 1) tl.to(media[i], { y: () => -stage.clientHeight, autoAlpha: 0, duration: .8 }, at);
+      if (i === 2) tl.fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, autoAlpha: 1 }, { y: 0, duration: .8, immediateRender: false }, at);
     });
     sectionAt.slice(1).forEach((at, i) => {
       const duration = i === 2 ? .75 : .45;
@@ -305,7 +305,15 @@ function introSequence(lenis: Lenis) {
       if (event.key !== 'Tab' || !(event.target instanceof Element)) return;
       const archive = fields[0].querySelector<HTMLElement>('.program-choice:checked + label + article .program-archive')!;
       const current = projects[active];
-      const toStudy = event.shiftKey ? event.target.matches('.field-film-link') : event.target === archive;
+      const lastStudyLink = fields[1].querySelector<HTMLElement>('.study-project:has(:checked) + .study-panel .study-links a:last-child')!;
+      const player = fields[2].querySelector<HTMLVideoElement>('#film-preview')!;
+      if ((!event.shiftKey && event.target === lastStudyLink) || (event.shiftKey && event.target === player)) {
+        event.preventDefault();
+        seek(readAt[event.shiftKey ? 1 : 2]);
+        (event.shiftKey ? lastStudyLink : player).focus({ preventScroll: true });
+        return;
+      }
+      const toStudy = !event.shiftKey && event.target === archive;
       if (!toStudy && !(event.shiftKey && event.target === current)) return;
       event.preventDefault();
       seek(readAt[toStudy ? 1 : 0]);
@@ -333,8 +341,7 @@ function introSequence(lenis: Lenis) {
     document.addEventListener('click', anchor, true);
     return () => {
       sequence.classList.remove('is-choreographed', 'is-stacked');
-      fields[0].classList.remove('is-presenting');
-      fields[1].classList.remove('is-presenting');
+      fields.forEach(field => field.classList.remove('is-presenting'));
       fields.forEach((f, i) => f.removeEventListener('focusin', focus[i]));
       gallery.removeEventListener('change', selectSection);
       stage.removeEventListener('keydown', tabBetweenFields);

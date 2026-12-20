@@ -25,7 +25,7 @@ Portofolio multidisiplin yang menampilkan tiga bidang dengan bobot setara (Progr
 | `/` Beranda | Hero (nama, peran, status, foto, objek 3D), 3 pintu bidang, karya pilihan (4 + 2 slot video), tentang singkat, kontak |
 | `/programming/` | Hero bidang, sub-bagian Web, App, Game, stack |
 | `/uiux/` | Magang PT. Lain Group Digital, proyek berbasis desain (web-print 3 varian, BlockDown, Nike), tools |
-| `/video/` | Showreel, 5 aftermovie, peran komunitas, tools |
+| `/video/` | Showreel, 13 cuplikan video, peran komunitas, tools |
 
 ## 5. Fitur
 
@@ -38,7 +38,7 @@ Portofolio multidisiplin yang menampilkan tiga bidang dengan bobot setara (Progr
 ## 6. Konten
 
 ### Karya pilihan Beranda
-IAMTA 3D, BlockDown, DCut / NusaCut Studio, Pintar Calistung, + 2 video (dipilih pemilik nanti, sementara slot berlabel).
+IAMTA 3D, BlockDown, DCut / NusaCut Studio, Pintar Calistung, Campaign, dan SOC. Dua pilihan video ini masih sementara.
 
 ### Dikecualikan
 - Semua proyek IoT/Arduino (fire alarm, traffic light, smart switch, latihan Arduino).

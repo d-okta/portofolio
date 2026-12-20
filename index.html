@@ -75,8 +75,7 @@
       </article>
       <article class="field field-film" aria-labelledby="field-film-title">
         <figure class="field-media" data-caption="Video / Campaign"><a class="field-film-link" href="/video/" data-curtain="Video" aria-label="Video / Campaign"></a><video data-intro-film="/video/campaign.mp4" muted loop playsinline preload="none" poster="/video/campaign.webp" width="1280" height="720" aria-label="Campaign"></video></figure>
-        <div class="field-copy">
-          <h3 id="field-film-title"><small aria-hidden="true">03</small>Video</h3>
+        <div class="field-copy film-stage">
           <!--video:selection-->
         </div>
       </article>
@@ -155,6 +154,14 @@
   </section>
 </main>
 <!--design:viewer-->
+<dialog class="film-viewer" aria-labelledby="clip-title" data-lenis-prevent>
+  <div class="viewer-bar">
+    <h2 id="clip-title"><span lang="id">Cuplikan</span><span lang="en">Preview</span></h2>
+    <select aria-labelledby="clip-title"></select>
+    <button class="btn btn-ghost" type="button" data-close autofocus><span lang="id">Tutup</span><span lang="en">Close</span></button>
+  </div>
+  <video id="film-preview" muted controls playsinline preload="none"></video>
+</dialog>
 <!--footer-->
 <script type="module" src="/src/main.ts"></script>
 </body>

@@ -146,6 +146,21 @@
           }
         }
       } finally { original.labels[0].click(); }
+      const film = stage.querySelector('.film-stage');
+      const groups = [...film.querySelectorAll('.film-set')];
+      if (groups.length !== 4 || film.querySelectorAll('.film-shot').length !== 13) throw Error('Missing film previews');
+      for (const i of [0, 1, 2, 3, 2, 1, 0]) {
+        scrollTo(0, innerHeight * .608 * (10.63 + i * 1.95));
+        await frame(); await frame();
+        const title = film.querySelector('h3').getBoundingClientRect();
+        const area = film.getBoundingClientRect();
+        if (Math.abs(title.left + title.right - area.left - area.right) > 2 || Math.abs(title.top + title.bottom - area.top - area.bottom) > 2) throw Error('Video heading is off-center');
+        for (const shot of groups[i].querySelectorAll('.film-shot')) {
+          const r = shot.getBoundingClientRect();
+          if (getComputedStyle(shot).opacity !== '1' || !shot.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) throw Error(`Unreachable film: ${shot.dataset.film}`);
+          if (r.left < title.right && r.right > title.left && r.top < title.bottom && r.bottom > title.top) throw Error('Clip overlaps Video heading');
+        }
+      }
     } finally { scrollTo(0, startY); }
   }
 })();

@@ -783,25 +783,66 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 /* Video */
 .field-film { display: block; }
 .intro-sequence:not(.is-choreographed) .field-film > .field-media { display: none; }
-.field-film .field-copy { max-width: 106rem; margin-inline: auto; }
-.is-choreographed .field-film .field-copy { inset: 0 var(--pad) 4rem; width: auto; height: fit-content; margin-block: auto; }
-.field.field-film h3 { display: flex; align-items: baseline; gap: .25em; color: var(--ink); font-size: clamp(2.5rem, min(6.5vw, 9dvh), 6rem); margin-bottom: clamp(1rem, 3dvh, 2rem); }
-.field-film h3 small { font-size: .32em; color: var(--accent); }
-.film-gallery { display: grid; align-items: center; gap: clamp(1rem, 3.2vw, 4rem); grid-template-columns: minmax(0, 1.5fr) minmax(22rem, 1fr); }
-.film-screen { display: grid; grid-template-rows: min(53dvh, 40rem) auto; place-items: center; min-width: 0; }
-#film-preview { width: auto; max-height: 100%; aspect-ratio: 16/9; object-fit: contain; }
-#film-preview.portrait { aspect-ratio: 9/16; }
-#film-preview[data-film="ruang-talks-2"] { aspect-ratio: 3/4; }
-.film-caption { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; margin-top: .65rem; width: 100%; font-size: .875rem; color: var(--muted); }
-.film-caption strong { font-size: clamp(1.4rem, 2.6vw, 3rem); line-height: 1.05; letter-spacing: -.035em; color: var(--ink); font-weight: 500; }
-.film-choices { display: grid; grid-auto-flow: column; grid-template: repeat(7, minmax(44px, auto)) / repeat(2, minmax(0,1fr)); column-gap: 1rem; border: 0; min-width: 0; margin: 0; padding: 0; }
-.film-choice { position: relative; display: flex; align-items: center; gap: .6rem; min-height: clamp(44px, 6dvh, 4.5rem); cursor: pointer; border-bottom: 1px solid var(--line); font-size: clamp(.875rem, 1.18vw, 1.3rem); font-weight: 500; line-height: 1.2; }
-.film-choice small { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .75rem; }
-.film-choice:has(:checked) { color: var(--accent); border-bottom: 2px solid; }
-.film-choice:hover, .film-choice:active { color: var(--accent); }
-.film-choice:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
-.film-index a { margin-top: .65rem; }
-html:not(.js) .film-choices { display: none; }
+.film-stage { position: relative; max-width: 106rem; margin-inline: auto; }
+.film-head { text-align: center; }
+.field.field-film h3 { position: relative; width: fit-content; margin: 0 auto; color: var(--ink); font-size: clamp(4rem, 11vw, 14rem); letter-spacing: -.065em; line-height: 1.1; }
+.field-film h3 small { position: absolute; top: -.7em; left: 50%; transform: translateX(-50%); font-size: clamp(1rem, .18em, 2rem); letter-spacing: 0; color: var(--accent); }
+.film-pause { border: 0; min-height: 44px; min-width: 44px; margin-left: 1rem; background: none; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: .22em; }
+.film-pause:not([aria-pressed="true"]) > span:last-child, .film-pause[aria-pressed="true"] > span:first-child { display: none; }
+.film-set { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 2rem; }
+.film-side { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 48%; }
+.film-shot { display: block; width: 100%; min-width: 0; text-decoration: none; }
+.film-shot video { width: 100%; aspect-ratio: 16/9; object-fit: contain; }
+.film-shot[data-tall] { width: 45%; }
+.film-shot[data-tall] video { aspect-ratio: 9/16; }
+.film-shot[data-film="ruang-talks-2"] video { aspect-ratio: 3/4; }
+.film-shot > span { display: flex; align-items: baseline; gap: .5rem; padding-top: .35rem; line-height: 1.2; }
+.film-shot small { font-size: .75rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.film-shot strong { font-size: clamp(.875rem, 1.22vw, 1.375rem); font-weight: 500; }
+.film-shot:is(:hover,:focus-visible,:active) strong { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
+.is-choreographed .field-film .film-stage { inset: 0 0 4rem; width: auto; max-width: none; }
+.film-stage.in-motion { display: grid; place-items: center; overflow: clip; isolation: isolate; }
+.in-motion .film-head { position: relative; z-index: 1; padding-top: 44px; }
+.in-motion .film-set { position: absolute; inset: 0 3vw; pointer-events: none; margin: 0; perspective: 130vw; }
+.in-motion .film-side { width: 33%; gap: clamp(1rem, 4vh, 3rem); }
+.in-motion .film-shot { pointer-events: auto; width: min(100%, 53vh); }
+.in-motion .film-shot:nth-child(2) { width: min(82%, 42vh); }
+.in-motion .film-set:nth-child(even) .film-side:last-child { flex-direction: column-reverse; }
+.in-motion .film-shot[data-tall] { width: min(89%, 36vh); }
+.in-motion .film-shot[data-tall]:not(:only-child) { width: min(64%, 17vh); }
+.in-motion .film-shot[data-film="ruang-talks-2"] { width: min(100%, 48vh); }
+@media (aspect-ratio > 6/5) {
+  .in-motion .film-shot:nth-child(2) { align-self: end; }
+  .in-motion .film-side:last-child .film-shot:nth-child(2) { align-self: start; }
+  .in-motion .film-shot[data-tall]:first-child:not(:only-child) { align-self: start; margin-left: 8%; }
+}
+.film-viewer { padding: 0; border: 0; width: fit-content; max-width: 96vw; max-height: 96dvh; background: var(--bg); color: var(--ink); }
+.film-viewer::backdrop { background: rgb(14 14 14 / .8); }
+.film-viewer select { font: inherit; font-size: 1rem; min-height: 44px; max-width: 100%; padding: .25rem; background: var(--bg); color: var(--ink); border: 1px solid var(--muted); }
+#film-preview { width: min(90vw, 80rem); max-height: 76dvh; margin-inline: auto; }
+.film-viewer:has([data-tall]) #film-preview { width: auto; }
+@media (max-width: 900px), (max-height: 699px) {
+  .field-film:has(.in-motion) { padding: 0; }
+  .film-stage.in-motion { position: sticky; top: 64px; height: calc(100svh - 64px); }
+  .in-motion .film-set { inset: 0 var(--pad); }
+  .in-motion .film-side { width: 31%; gap: 1rem; }
+  .film-viewer .viewer-bar { gap: .25rem; padding: .5rem; }
+  .film-viewer .viewer-bar h2 { font-size: 1rem; }
+  .film-viewer .viewer-bar select { order: 1; width: 100%; }
+  #film-preview { max-height: calc(94dvh - 8rem); }
+}
+@media (max-aspect-ratio: 6/5) {
+  .film-stage.in-motion h3 { font-size: min(20vw, 12svh); }
+  .in-motion .film-set { flex-direction: column; inset: 2% var(--pad); }
+  .in-motion .film-side, .in-motion .film-set:nth-child(even) .film-side:last-child { flex-direction: row; justify-content: center; width: 100%; height: 35%; }
+  .in-motion .film-shot, .in-motion .film-shot:nth-child(2) { width: min(48%, 39svh); }
+  .in-motion .film-shot[data-tall], .in-motion .film-shot[data-tall]:not(:only-child) { width: min(42%, 16svh - 1.5rem); }
+  .in-motion .film-shot[data-film="ruang-talks-2"] { width: min(52%, 20svh - 1.5rem); }
+  .in-motion .film-shot[data-tall] small { display: none; }
+  .in-motion .film-side:first-child { padding-top: 1.5rem; }
+  .in-motion .film-shot[data-tall] strong { font-size: .8125rem; }
+  .film-shot > span { gap: .3rem; }
+}
 .slide-media:has(video) { background: transparent; aspect-ratio: 16/9; }
 .showreel { padding: clamp(2rem, 5vw, 4rem) var(--pad) 0; }
 .showreel-frame { width: min(100%, 122dvh); margin-inline: auto; }
@@ -814,14 +855,13 @@ html:not(.js) .film-choices { display: none; }
 .portrait-films video { aspect-ratio: 9/16; }
 #v-ruang-talks-2 video { aspect-ratio: 3/4; }
 @media (max-width: 900px) {
-  .film-gallery { grid-template-columns: minmax(0,1fr); }
-  .film-screen { grid-template-rows: min(44svh, 65vw) auto; }
-  .film-choices { grid-auto-flow: row; grid-template: auto / repeat(3, minmax(0,1fr)); }
   .portrait-films { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
 @media (max-width: 640px) {
   .grid-video { grid-template-columns: minmax(0,1fr); }
-  .film-choices { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .film-stage:not(.in-motion) .film-set { flex-direction: column; }
+  .film-stage:not(.in-motion) .film-side { width: 100%; }
+  .film-stage:not(.in-motion) .film-shot[data-tall] { width: 65%; }
   .portrait-films video { width: auto; max-height: 72svh; margin-inline: auto; }
 }
 .role-list li { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--line); align-items: baseline; }

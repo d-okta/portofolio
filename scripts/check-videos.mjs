@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const dist = new URL('../dist/', import.meta.url);
 const home = await readFile(new URL('index.html', dist), 'utf8');
 const archive = await readFile(new URL('video/index.html', dist), 'utf8');
-const films = [...home.matchAll(/name="film" value="([\w-]+)"/g)].map(match => match[1]);
+const films = [...home.matchAll(/data-film="([\w-]+)"/g)].map(match => match[1]);
 assert.equal(films.length, 13);
 assert.equal(new Set(films).size, films.length);
 const files = await readdir(new URL('video/', dist));
@@ -23,7 +23,7 @@ for (const id of [...films, 'showreel']) {
   assert.equal(stream.codec_name, 'h264');
   assert(Math.abs(Number(stream.duration) - (id === 'showreel' ? 20 : id === 'hold-video' ? 5.94 : 8)) < .1, id);
   if (id !== 'showreel') {
-    const choice = home.match(new RegExp(`name="film" value="${id}"[^>]*>`))[0];
+    const choice = home.match(new RegExp(`data-film="${id}"[^>]*>`))[0];
     assert.equal(choice.includes('data-tall'), stream.height > stream.width, id);
     assert(archive.includes(`id="v-${id}"`), id);
   }

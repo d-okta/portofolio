@@ -182,39 +182,33 @@ if (motion) {
   videos.forEach((v) => { v.controls = true; }); // reduced motion: tidak autoplay, pengguna yang memutar
 }
 
-const player = document.querySelector<HTMLVideoElement>('#film-preview');
-if (player) {
-  const field = player.closest<HTMLElement>('.field-film')!;
-  const caption = field.querySelector('.film-caption strong')!;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const play = () => player.play().catch(() => {});
-  const playback = () => {
-    if (player.closest('.is-choreographed') && field.classList.contains('is-presenting') && !reduced.matches) play();
-    else player.pause();
+const filmViewer = document.querySelector<HTMLDialogElement>('.film-viewer');
+if (filmViewer) {
+  const player = filmViewer.querySelector('video')!;
+  const picker = filmViewer.querySelector('select')!;
+  const shots = $$<HTMLAnchorElement>('.film-shot');
+  const show = () => {
+    const shot = shots[picker.selectedIndex];
+    player.poster = shot.querySelector('video')!.poster;
+    player.src = `/video/${shot.dataset.film}.mp4`;
+    player.toggleAttribute('data-tall', shot.hasAttribute('data-tall'));
+    player.setAttribute('aria-label', picker.selectedOptions[0].text);
+    player.play().catch(() => {});
   };
-  new MutationObserver(playback).observe(field, { attributes: true, attributeFilter: ['class'] });
-  reduced.addEventListener('change', playback);
-  new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) player.pause();
-  }).observe(player);
-  for (const choice of $$<HTMLInputElement>('[name="film"]', field)) {
-    choice.addEventListener('change', () => {
-      const title = choice.labels![0].querySelector('span')!.textContent!;
-      caption.textContent = title;
-      player.setAttribute('aria-label', title);
-      player.dataset.film = choice.value;
-      player.classList.toggle('portrait', choice.hasAttribute('data-tall'));
-      player.poster = `/video/${choice.value}.webp`;
-      player.src = `/video/${choice.value}.mp4`;
-      if (!player.closest('.is-choreographed') && player.getBoundingClientRect().top < 64) {
-        player.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'instant' : 'smooth' });
-      }
-      if (!reduced.matches) {
-        player.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0)' }], { duration: 370, easing: 'ease-out' });
-        play();
-      }
+  for (const [index, shot] of shots.entries()) {
+    picker.add(new Option(shot.querySelector('strong')!.textContent!, shot.dataset.film));
+    shot.setAttribute('aria-haspopup', 'dialog');
+    shot.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      picker.selectedIndex = index;
+      filmViewer.showModal();
+      window.dispatchEvent(new Event('dialogopen'));
+      show();
     });
   }
+  picker.addEventListener('change', show);
+  filmViewer.addEventListener('close', () => player.pause());
 }
 
 for (const clip of $$<HTMLVideoElement>('.video-card video, .showreel video')) {

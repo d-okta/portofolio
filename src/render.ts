@@ -74,21 +74,27 @@ function videoArchive() {
 }
 
 function videoSelection() {
-  const films = of('video');
-  const choices = films.map(({ title, video, tall }, i) => `<label class="film-choice">
-    <input type="radio" class="sr-only" name="film" value="${video}" aria-controls="film-preview" ${tall ? 'data-tall' : ''} ${i ? '' : 'checked'}>
-    <small aria-hidden="true">${String(i + 1).padStart(2, '0')}</small><span>${esc(title)}</span>
-  </label>`).join('');
-  return `<div class="film-gallery">
-    <div class="film-screen">
-      <video id="film-preview" src="/video/campaign.mp4" poster="/video/campaign.webp" aria-label="Campaign" muted controls playsinline loop preload="none"></video>
-      <div class="film-caption" aria-live="polite"><strong>Campaign</strong>${t({ id: 'Cuplikan', en: 'Preview' })}</div>
-    </div>
-    <div class="film-index">
-      <fieldset class="film-choices"><legend class="sr-only">${t({ id: 'Pilih video', en: 'Choose a video' })}</legend>${choices}</fieldset>
-      <a href="/video/" class="program-archive" data-curtain="Video">${t({ id: `Lihat ${films.length} video`, en: `View all ${films.length} videos` })}</a>
-    </div>
-  </div>`;
+  const sets = [
+    [['campaign', 'cinematic-landscape'], ['hold-video', 'soc']],
+    [['konten-bc'], ['speech-contest', 'ade']],
+    [['ultah-nabil', 'ade-2'], ['ai-perspective']],
+    [['nia', 'islc'], ['ruang-talks-2']],
+  ];
+  let number = 0;
+  const shot = (slug: string) => {
+    const { id, title, tall } = byId(`v-${slug}`);
+    return `<a class="film-shot" href="/video/#${id}" data-film="${slug}" ${tall ? 'data-tall' : ''}>
+      <video poster="/video/${slug}.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
+      <span><small aria-hidden="true">${String(++number).padStart(2, '0')}</small><strong>${esc(title)}</strong></span>
+    </a>`;
+  };
+  const frames = sets.map(sides => `<div class="film-set">${sides.map(side =>
+    `<div class="film-side">${side.map(shot).join('')}</div>`).join('')}</div>`).join('');
+  return `<div class="film-head">
+      <h3 id="field-film-title"><small aria-hidden="true">03</small>Video</h3>
+      <a href="/video/" class="program-archive" data-curtain="Video">${t({ id: `Lihat ${number} video`, en: `View all ${number} videos` })}</a>
+      <button class="film-pause" type="button" hidden><span>${t({ id: 'Jeda', en: 'Pause' })}</span><span>${t({ id: 'Putar', en: 'Play' })}</span></button>
+    </div>${frames}`;
 }
 
 function blockdownPreview() {

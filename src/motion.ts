@@ -230,6 +230,7 @@ function introSequence(lenis: Lenis) {
     const page = stage.querySelector<HTMLElement>('.field-page')!;
     const choices = [...stage.querySelectorAll<HTMLInputElement>('[name="rohe-section"]')];
     const syncSection = (time: number) => {
+      fields[0].classList.toggle('is-presenting', time >= 2.9);
       const current = sectionAt.reduce((index, at, i) => time >= at - .25 ? i : index, 0);
       if (!choices[current].checked) choices[current].checked = true;
     };
@@ -238,7 +239,7 @@ function introSequence(lenis: Lenis) {
       onUpdate() {
         const stacked = this.time() < .25;
         if (!stacked && sequence.classList.contains('is-stacked')) shuffle?.reset();
-         sequence.classList.toggle('is-stacked', stacked);
+        sequence.classList.toggle('is-stacked', stacked);
         syncSection(this.time());
       },
       scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * 8}`, pin: stage, scrub: true, invalidateOnRefresh: true,
@@ -266,7 +267,7 @@ function introSequence(lenis: Lenis) {
        .to(media.slice(1), { x: () => innerWidth * .6, autoAlpha: 0, duration: .7, stagger: .1 }, 2.1)
       .to(media[0], { autoAlpha: 0, duration: .42 }, 2.1)
       .to(copy[0], { autoAlpha: 1, y: 0, duration: .6 }, 2.55)
-      .fromTo(fields[0].querySelectorAll('.program-preview'), {
+      .fromTo(fields[0].querySelectorAll('#sheet-game .program-preview'), {
         clipPath: 'polygon(0 0, 0 0, -18% 100%, 0 100%)',
       }, { clipPath: 'polygon(0 0, 118% 0, 100% 100%, 0 100%)', duration: .6 }, 2.55);
     fields.slice(1).forEach((_, i) => {
@@ -315,6 +316,7 @@ function introSequence(lenis: Lenis) {
     document.addEventListener('click', anchor, true);
     return () => {
       sequence.classList.remove('is-choreographed', 'is-stacked');
+      fields[0].classList.remove('is-presenting');
       fields.forEach((f, i) => f.removeEventListener('focusin', focus[i]));
       choices.forEach(choice => choice.removeEventListener('change', selectSection));
       document.removeEventListener('click', anchor, true);

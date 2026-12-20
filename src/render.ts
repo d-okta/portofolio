@@ -85,6 +85,20 @@ function blockdownPreview() {
   </div>`;
 }
 
+const programViews = {
+  web: [
+    { file: 'iamta-front', id: 'Beranda', en: 'Home' },
+    { file: 'iamta-anatomy', id: 'Anatomi', en: 'Anatomy' },
+    { file: 'iamta-fan', id: 'Kipas', en: 'Fan' },
+  ],
+  app: [
+    { file: 'dcut-edit', id: 'Timeline', en: 'Timeline' },
+    { file: 'dcut-color', id: 'Warna', en: 'Color' },
+    { file: 'dcut-export', id: 'Ekspor', en: 'Export' },
+  ],
+  game: [],
+};
+
 function programmingIndex() {
   const entries = [
     ['web', 'iamta-3d', 'Web', 'Web'],
@@ -93,21 +107,30 @@ function programmingIndex() {
   ] as const;
   return entries.map(([category, id, label, english], index) => {
     const project = byId(id);
+    const views = programViews[category];
     const count = of(category).length;
     const number = String(index + 1).padStart(2, '0');
     return `<input class="program-choice sr-only" type="radio" name="program-project" id="choose-${category}" aria-controls="sheet-${category}" ${index === 0 ? 'checked' : ''}>
     <label for="choose-${category}" class="program-tab"><small aria-hidden="true">${number}</small>${t({ id: label, en: english })}<span class="sr-only">: ${esc(project.title)}</span></label>
     <article class="program-entry" id="sheet-${category}" aria-labelledby="sheet-title-${category}">
-      ${id === 'blockdown' ? blockdownPreview() : `<a class="program-preview" href="/img/${project.img}.webp" target="_blank" rel="noopener">
-        <span class="program-frame">
-          <img src="/img/${project.img}.webp" alt="" width="1366" height="850" decoding="async">
-        </span>
-        <span class="program-enlarge">${t({ id: 'Perbesar gambar', en: 'Enlarge image' })}<span class="sr-only">: ${esc(project.title)}</span></span>
-      </a>`}
+      ${category === 'game' ? blockdownPreview() : `<div class="program-preview">${views.map(({ file, id, en }) => `
+        <a class="program-shot" id="${file}" href="/img/${file}.webp" target="_blank" rel="noopener">
+          <span class="program-frame"><span class="shot-image">
+            <img src="/img/${file}.webp" alt="" width="1440" height="900" decoding="async">
+            ${file === 'iamta-front' || file === 'dcut-edit' ? `<img class="shot-layer" src="/img/${file}.webp" alt="" width="1440" height="900" decoding="async">` : ''}
+          </span></span>
+          <span class="program-enlarge">${t({ id: 'Perbesar gambar', en: 'Enlarge image' })}<span class="sr-only">: ${esc(project.title)}, ${t({id, en})}</span></span>
+        </a>`).join('')}</div>`}
       <div class="program-caption">
         <span class="program-position" aria-hidden="true">${number} <small>/ 03</small></span>
         <h4 id="sheet-title-${category}">${esc(project.title)}</h4>
         <p>${t(project.summary)}</p>
+        ${views.length ? `<fieldset class="program-views"><legend class="sr-only">${t({ id: 'Pilih tampilan', en: 'Choose a view' })}: ${esc(project.title)}</legend>
+          ${views.map(({ file, id, en }, i) => `<label class="program-view">
+            <input type="radio" class="sr-only" name="view-${category}" value="${i}" aria-controls="${file}" ${i === 0 ? 'checked' : ''}>
+            <img src="/img/${file}.webp" alt="" width="1440" height="900" decoding="async">${t({id, en})}
+          </label>`).join('')}
+        </fieldset>` : ''}
         <a class="program-archive" href="/programming/#${category}" data-curtain="${label}" data-curtain-en="${english}">${t({ id: `Lihat ${count} proyek ${label.toLowerCase()}`, en: `View ${count} ${category} projects` })}</a>
       </div>
     </article>`;

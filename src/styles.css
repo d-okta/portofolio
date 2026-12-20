@@ -302,6 +302,22 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .program-preview { display: block; min-width: 0; text-decoration: none; }
 .program-frame { display: flex; align-items: stretch; justify-content: center; gap: 3%; height: min(48dvh, 38rem); overflow: hidden; background: #E5E5E1; }
 .program-frame img { min-width: 0; width: 100%; height: 100%; object-fit: contain; }
+.program-preview:has(.program-shot) { align-self: center; }
+.program-shot { display: none; width: min(100%, 76.8dvh, 60.8rem); text-decoration: none; cursor: zoom-in; }
+.program-entry:has(.program-view [value="0"]:checked) .program-shot:first-child,
+.program-entry:has(.program-view [value="1"]:checked) .program-shot:nth-child(2),
+.program-entry:has(.program-view [value="2"]:checked) .program-shot:nth-child(3) { display: block; }
+.program-shot .program-frame { height: auto; aspect-ratio: 8/5; background: transparent; }
+.shot-image { position: relative; width: 100%; overflow: hidden; }
+.shot-layer { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+.program-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.6rem, 1vw, 1rem); margin: clamp(.8rem, 2dvh, 1.5rem) 0 .35rem; padding: 0; min-width: 0; max-width: 25rem; border: 0; }
+.program-view { position: relative; display: grid; gap: .35rem; min-height: 44px; padding-bottom: .3rem; cursor: pointer; font-size: .875rem; font-weight: 500; border-bottom: 2px solid transparent; }
+.program-view img { width: 100%; height: auto; }
+.program-view:has(:checked) { border-color: currentColor; color: var(--accent); }
+.program-view:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.program-view:is(:hover, :active) { color: var(--accent); }
+.program-view:active img { transform: scale(.97); }
+.program-shot:focus-visible { outline-offset: -2px; }
 .game-spread { container-type: size; align-items: center; gap: 0; isolation: isolate; }
 .game-shot { display: block; position: relative; flex: none; width: min(28cqw, 34cqh); aspect-ratio: 739 / 1600; cursor: zoom-in; transform: translateY(-5cqh) rotate(-8deg); }
 .game-shot:nth-child(2) { z-index: 1; width: min(33cqw, 40cqh); transform: rotate(-1deg); }
@@ -315,14 +331,26 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .program-entry h4 { margin: .4em 0 .25em; font-weight: 500; font-size: clamp(2.2rem, 4.7vw, 5rem); line-height: 1; letter-spacing: -.045em; }
 .program-caption p { max-width: 31ch; line-height: 1.4; }
 .program-archive { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; color: var(--accent); text-underline-offset: .22em; }
-.program-preview:is(:hover, :focus-visible) .program-enlarge { color: var(--accent); }
+.program-shot:is(:hover, :focus-visible) .program-enlarge { color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .program-sheets::after { transition: transform .45s var(--ease); }
   .program-caption { animation: sheet-caption .55s .1s var(--ease) backwards; }
-  #sheet-web .program-frame img { transform-origin: 72% 48%; animation: turbine-reveal .82s var(--ease) backwards; }
-  #sheet-app .program-frame, .game-spread { position: relative; }
-  #sheet-app .program-frame img { animation: editor-cut .66s cubic-bezier(.52,.03,.19,1) backwards; }
-  #sheet-app .program-frame::after { content: ''; position: absolute; inset: 0; border-left: 3px solid var(--accent); pointer-events: none; animation: editor-playhead .66s cubic-bezier(.52,.03,.19,1) forwards; }
+  .game-spread { position: relative; }
+  .program-view img { transition: transform .3s var(--ease); }
+  .program-view:hover img { transform: translateY(-3px); }
+  #iamta-front .shot-image { transform-origin: 69.7% 48%; animation: turbine-reveal .85s var(--ease) backwards; }
+  #iamta-front .shot-layer { clip-path: circle(19.8% at 69.7% 48%); transform-origin: 69.7% 48%; animation: fan-turn 1.15s cubic-bezier(.19,.67,.23,1); }
+  #iamta-anatomy .shot-image { animation: open-engine .72s var(--ease) backwards; }
+  #iamta-fan .shot-image img { transform-origin: 62% 52%; animation: inspect-fan .78s var(--ease) backwards; }
+  #dcut-edit .shot-image { animation: editor-cut .58s var(--ease) backwards; }
+  #dcut-edit .shot-image::before { content: ''; position: absolute; inset: 61% 3.7% 27% 45.5%; background: #252525; animation: cover-tracks .77s step-end both; }
+  #dcut-edit .shot-layer { animation: insert-clips .62s .15s var(--ease) backwards; }
+  #dcut-edit .shot-image::after { content: ''; position: absolute; inset: 58% 0 16%; border-left: 2px solid var(--accent); animation: editor-playhead .84s .15s var(--ease) both; }
+  #dcut-color .shot-image { animation: grade-color .85s ease-out backwards; }
+  #dcut-export .shot-image { animation: export-dialog .8s var(--ease) backwards; }
+  .is-choreographed #bidang .programming-index:not(.is-presenting) :is(.shot-image, .shot-image img),
+  .is-choreographed #bidang .programming-index:not(.is-presenting) .shot-image::before,
+  .is-choreographed #bidang .programming-index:not(.is-presenting) .shot-image::after { animation-play-state: paused; }
 
   .game-shot:nth-child(2) { transform-origin: center 90%; animation: board-drop .78s both; }
   .game-shot:first-child, .game-shot:last-child { animation: deal-screen .74s .24s cubic-bezier(.22,.72,.18,1) backwards; }
@@ -332,11 +360,29 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
   #sheet-game .program-caption { animation-delay: .3s; }
 
   @keyframes turbine-reveal {
-    from { clip-path: circle(0 at 72% 48%); transform: scale(1.13); }
-    to { clip-path: circle(110% at 72% 48%); transform: none; }
+    from { clip-path: circle(16% at 69.7% 48%); transform: scale(1.4); }
+    to { clip-path: circle(100% at 69.7% 48%); transform: none; }
   }
-  @keyframes editor-cut { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-  @keyframes editor-playhead { from { transform: translateX(0); } to { transform: translateX(100%); } }
+  @keyframes fan-turn {
+    from { visibility: visible; transform: rotate(-200deg); }
+    to { visibility: visible; transform: rotate(0); }
+  }
+  @keyframes open-engine { from { clip-path: inset(51% 0 48%); } to { clip-path: inset(0); } }
+  @keyframes inspect-fan { from { transform: scale(1.45); } to { transform: none; } }
+  @keyframes editor-cut { from { clip-path: inset(0 0 42% 100%); } to { clip-path: inset(0); } }
+  @keyframes cover-tracks { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes insert-clips {
+    from { visibility: visible; clip-path: inset(61% 45.7% 27% 45.5%); transform: translateX(42%); }
+    to { visibility: visible; clip-path: inset(61% 3.7% 27% 45.5%); transform: translateX(0); }
+  }
+  @keyframes editor-playhead {
+    from { transform: translateX(45.5%); } 80% { opacity: 1; } to { transform: translateX(65.3%); opacity: 0; }
+  }
+  @keyframes grade-color { from { filter: grayscale(1); } to { filter: grayscale(0); } }
+  @keyframes export-dialog {
+    from { clip-path: inset(28% 34%); transform: scale(1.55); }
+    to { clip-path: inset(0); transform: none; }
+  }
   @keyframes board-drop {
     0% { transform: translateY(-125%) rotate(7deg); animation-timing-function: cubic-bezier(.45,0,.87,.62); }
     53% { transform: translateY(2cqh) rotate(-2deg) scale(1.035,.96); animation-timing-function: ease-out; }
@@ -363,10 +409,17 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
   .is-choreographed .programming-index .field-copy { max-width: min(96rem, 190dvh); }
   .is-choreographed .programming-index h3 { font-size: min(6.5vw, 9dvh, 6rem); }
   .is-choreographed .program-entry h4 { font-size: clamp(2.2rem, min(4.7vw, 6.4dvh), 5rem); }
+  .is-choreographed .program-entry { grid-template-rows: minmax(calc(min(48dvh, 38rem) + 1.7rem), auto); }
+  .is-choreographed #sheet-app h4 { font-size: min(4vw, 5.6dvh, 5rem); margin-top: .25em; }
+  .is-choreographed .program-views { max-width: min(25rem, 45dvh); }
+  .is-choreographed .program-enlarge { display: block; }
 }
 @media (max-width: 700px) {
   .program-tab { gap: .35em; }
   .program-entry { gap: 1rem; }
+  .program-shot { width: 100%; }
+  .program-caption:has(.program-views) { display: flex; flex-direction: column; align-items: flex-start; }
+  .program-views { order: -1; width: 100%; margin: 0 0 1rem; }
   .program-frame { height: auto; aspect-ratio: 1.45; }
   .game-spread { aspect-ratio: 1.18; }
   .program-entry h4 { margin-top: .15em; }

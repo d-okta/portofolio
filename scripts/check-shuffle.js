@@ -87,7 +87,24 @@
           const link = sheet.querySelector('.program-archive');
           if (link.hash !== ['#web', '#app', '#game'][index]) throw Error('Wrong project archive');
           if (link.hash === '#game' && sheet.querySelectorAll('a.game-shot').length !== 3) throw Error('BlockDown needs three selectable screens');
+          if (link.hash !== '#game') {
+            const views = [...sheet.querySelectorAll('.program-view input')];
+            if (views.length !== 3) throw Error(`Missing views for ${sheet.id}`);
+            const original = views.find(view => view.checked);
+            try {
+              for (const view of views) {
+                view.labels[0].click();
+                const shots = [...sheet.querySelectorAll('.program-shot')].filter(el => el.getClientRects().length);
+                const shot = shots[0];
+                if (shots.length !== 1 || shot.id !== view.getAttribute('aria-controls') || shot.href !== view.labels[0].querySelector('img').src) {
+                  throw Error(`Wrong preview for ${view.getAttribute('aria-controls')}`);
+                }
+                await shot.querySelector('img').decode();
+              }
+            } finally { original.labels[0].click(); }
+          }
           for (const target of sheet.querySelectorAll('a')) {
+            if (!target.getClientRects().length) continue;
             const r = target.getBoundingClientRect();
             if (!target.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) throw Error('Selected project links must be reachable');
           }

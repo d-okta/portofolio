@@ -276,7 +276,7 @@ function introSequence(lenis: Lenis) {
     fields.slice(1).forEach((_, i) => {
       const at = fieldAt[i];
       tl.to(copy[i], { autoAlpha: 0, y: -24, duration: .4 }, at)
-        .fromTo(copy[i + 1], { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .6 }, at + .35);
+        .to(copy[i + 1], { y: 0, autoAlpha: 1, duration: .6 }, at + .35);
       if (i > 0) tl.fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, autoAlpha: 1 }, { y: 0, duration: .8, immediateRender: false }, at);
       if (i > 1) tl.to(media[i], { y: () => -stage.clientHeight, autoAlpha: 0, duration: .8 }, at);
     });

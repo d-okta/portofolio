@@ -131,6 +131,12 @@
               await img.decode();
               const crop = view.querySelector('.study-crop').getBoundingClientRect();
               const source = img.getBoundingClientRect();
+              const frame = view.querySelector('.study-frame');
+              const caption = view.querySelector('.study-caption');
+              const detail = view.querySelector('.study-detail');
+              const gap = parseFloat(getComputedStyle(frame).columnGap);
+              if (Math.abs(caption.offsetWidth - crop.width - gap - detail.offsetWidth) > 1.5 ||
+                  getComputedStyle(frame).backgroundColor !== 'rgba(0, 0, 0, 0)') throw Error(`Frame does not fit ${view.href}`);
               const size = key => Number(view.style.getPropertyValue(`--${key}`));
               const scale = source.height / size('sheet-h');
               const [y, h] = [[0, size('opening')], [size('y2'), size('h2')], [size('y3'), size('h3')], [0, size('sheet-h')]][i];

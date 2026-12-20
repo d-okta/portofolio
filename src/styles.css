@@ -837,6 +837,7 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
   .in-motion .film-shot[data-tall] { width: min(42%, 16svh - 1.5rem); }
   .in-motion .film-shot[data-film="ruang-talks-2"] { width: min(52%, 20svh - 1.5rem); }
   .in-motion .film-shot[data-tall] small { display: none; }
+  .in-motion .film-shot[data-tall] > span { justify-content: center; white-space: nowrap; }
   .in-motion .film-side:first-child { padding-top: 1.5rem; }
   .in-motion .film-shot[data-tall] strong { font-size: .8125rem; }
   .film-shot > span { gap: .3rem; }

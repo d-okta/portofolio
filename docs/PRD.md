@@ -38,7 +38,7 @@ Portofolio multidisiplin yang menampilkan tiga bidang dengan bobot setara (Progr
 ## 6. Konten
 
 ### Karya pilihan Beranda
-IAMTA 3D, BlockDown, DCut / NusaCut Studio, Pintar Calistung, Campaign, dan SOC. Dua pilihan video ini masih sementara.
+IAMTA 3D, BlockDown, DCut / NusaCut Studio, Pintar Calistung, Tepat Sasaran, dan Smekten of Competition. Dua pilihan video ini masih sementara.
 
 ### Dikecualikan
 - Semua proyek IoT/Arduino (fire alarm, traffic light, smart switch, latihan Arduino).

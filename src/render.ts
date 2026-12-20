@@ -460,6 +460,7 @@ export const blocks: Record<string, () => string> = {
   'cards:app': () => of('app').map((p) => card(p, 'card-row')).join('\n'),
   'cards:game': () => of('game').map((p) => card(p, 'card-fit')).join('\n'),
   'cards:video': videoArchive,
+  'video:title': () => esc(byId('v-campaign').title),
   'video:selection': videoSelection,
   featured: () => [...featured, 'v-campaign', 'v-soc'].map((id, i) => slide(byId(id), i)).join('\n'),
   stack: stackExplorer,

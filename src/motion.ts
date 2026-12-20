@@ -315,17 +315,17 @@ function posterSequence(stage: HTMLElement) {
     const side = i ? 1 : -1;
     tl.set(print, {
       x: () => (wall.clientWidth - print.offsetWidth) / 2 - print.offsetLeft + side * print.offsetWidth * zoom() * (stacked() ? .12 : .55),
-      y: () => (wall.clientHeight - print.offsetHeight) / 2 - print.offsetTop + side * print.offsetHeight * zoom() * (stacked() ? .54 : .045),
-      scale: zoom, rotation: i ? 3.5 : -5,
-    }, 0).to(print, { x: 0, y: 0, scale: 1, rotation: side * 4, ease: 'power2.inOut', duration: 2.25 }, 1.1);
+      y: () => (wall.clientHeight - print.offsetHeight) / 2 - print.offsetTop + side * print.offsetHeight * zoom() * (stacked() ? .54 : .08),
+      scale: zoom,
+    }, 0).to(print, { x: 0, y: () => side * print.offsetHeight * .055, scale: 1, ease: 'power2.inOut', duration: 2.25 }, 1.1);
   });
   const others = prints.filter(el => !front.includes(el));
   tl.set(others, {
     x: (_, el) => (el.offsetLeft + el.offsetWidth / 2 - wall.clientWidth / 2) * 1.5,
     y: (_, el) => (el.offsetTop + el.offsetHeight / 2 - wall.clientHeight / 2) * 1.5,
-    scale: 1.65, rotation: i => (i % 2 ? 1 : -1) * 6, autoAlpha: 0,
+    scale: 1.65, autoAlpha: 0,
   }, 0).to(others, {
-    x: 0, y: 0, scale: 1, rotation: 0, autoAlpha: 1, ease: 'power2.out', duration: 1.12,
+    x: 0, y: 0, scale: 1, autoAlpha: 1, ease: 'power2.out', duration: 1.12,
     stagger: { from: 'center', amount: .55 },
   }, 1.92);
   return tl;

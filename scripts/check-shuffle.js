@@ -165,11 +165,18 @@
         }
       }
       const prints = [...stage.querySelectorAll('.poster-wall a')];
-      for (const [time, count] of [[20.5, 2], [23.6, 36], [20.5, 2]]) {
+      for (const [time, count] of [[20.5, 2], [22.1, null], [23.6, 36], [20.5, 2]]) {
         scrollTo(0, innerHeight * .608 * time);
         await frame(); await frame();
+        for (const el of stage.querySelectorAll('.poster-wall :is(.graphic-print, .graphic-mount, img)')) {
+          const style = getComputedStyle(el);
+          const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
+          if (matrix.b || matrix.c || style.rotate !== 'none') throw Error('Poster tilted during the reveal');
+        }
+        if (count === null) continue;
         const visible = prints.filter(print => getComputedStyle(print).visibility === 'visible');
         if (visible.length !== count) throw Error(`Expected ${count} prints, found ${visible.length}`);
+        if (count === 36 && new Set(visible.map(print => Math.round(print.firstElementChild.getBoundingClientRect().top))).size < 10) throw Error('Poster positions should be staggered');
         for (const print of visible) {
           const r = print.getBoundingClientRect();
           if (r.width < 44 || r.height < 44 || !print.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) {

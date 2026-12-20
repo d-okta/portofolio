@@ -39,6 +39,20 @@ document.addEventListener('keydown', (e) => {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });
 
+document.querySelector('.study-gallery')?.addEventListener('change', event => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  const panel = document.getElementById(input.getAttribute('aria-controls')!)!;
+  if (input.name === 'study-project') {
+    panel.querySelector('input')!.checked = true;
+  } else {
+    // Only manual selections replay the reveal. Scroll drives the crops continuously.
+    for (const frame of $$('.study-frame', panel)) {
+      for (const animation of frame.getAnimations()) animation.currentTime = 0;
+    }
+  }
+});
+
 // ---------- Dialog proyek (native <dialog>: focus trap & Esc bawaan) ----------
 const viewer = document.querySelector<HTMLDialogElement>('.design-viewer');
 if (viewer) {
@@ -47,6 +61,8 @@ if (viewer) {
   const picker = viewer.querySelector('select')!;
   const page = viewer.querySelector<HTMLElement>('.viewer-page')!;
   const img = page.querySelector('img')!;
+  const loading = page.querySelector<HTMLElement>('.viewer-status')!;
+  const error = page.querySelector<HTMLElement>('.viewer-error')!;
   const original = viewer.querySelector<HTMLAnchorElement>('.viewer-original')!;
   const fit = viewer.querySelector<HTMLButtonElement>('.viewer-fit')!;
   function fitPage(on: boolean) {
@@ -55,13 +71,22 @@ if (viewer) {
     page.scrollTop = 0;
   }
   fit.addEventListener('click', () => fitPage(!page.classList.contains('fit-page')));
-  function showScreen() {
+  function showScreen(offset = 0) {
     const option = picker.selectedOptions[0];
+    loading.hidden = false;
+    error.hidden = true;
+    img.hidden = true;
     img.alt = `${title.textContent}, ${option.text}`;
+    img.onload = () => {
+      loading.hidden = true;
+      img.hidden = false;
+      page.scrollTop = img.clientHeight * offset;
+    };
+    img.onerror = () => { loading.hidden = true; error.hidden = false; };
     img.src = original.href = option.value;
     page.scrollTop = 0;
   }
-  picker.addEventListener('change', showScreen);
+  picker.addEventListener('change', () => showScreen());
   for (const link of $$<HTMLAnchorElement>('[data-screen]')) {
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', (event) => {
@@ -69,7 +94,7 @@ if (viewer) {
       event.preventDefault();
       const project = link.closest('article')!;
       title.textContent = project.dataset.project!;
-      const collection = project.classList.contains('proof-set') ? project : document.getElementById(`pages-${project.id}`)!;
+      const collection = project.matches('.design-project') ? document.getElementById(`pages-${project.id}`)! : project;
       const options = $$<HTMLAnchorElement>('.screen-list a', collection).map(screen => {
         const device = screen.dataset.device === 'mobile' ? (root.lang === 'id' ? 'Ponsel' : 'Mobile') : 'Desktop';
         const name = screen.querySelector(`[lang="${root.lang}"]`)!.textContent;
@@ -77,10 +102,13 @@ if (viewer) {
       });
       picker.replaceChildren(...options);
       picker.value = link.href;
-      fitPage(project === collection);
-      showScreen();
+      fitPage(project.matches('.proof-set'));
+      const overview = project.querySelector('.study-steps [value="3"]:checked');
+      const region = link.querySelector(overview ? '.study-detail' : '.study-crop');
+      const crop = region?.getBoundingClientRect();
+      const source = region?.querySelector('img')?.getBoundingClientRect();
       viewer.showModal();
-      page.scrollTop = 0;
+      showScreen(crop && source?.height ? (crop.top - source.top) / source.height : 0);
       window.dispatchEvent(new Event('dialogopen'));
     });
   }

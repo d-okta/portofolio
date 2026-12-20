@@ -145,18 +145,6 @@ const designPages: Record<string, L> = {
 };
 
 const catalogue = ['home', 'products', 'detail', 'about'];
-function roheSections() {
-  const sections = [
-    { key: 'opening', label: { id: 'Pembuka', en: 'Opening' }, note: { id: 'Potret dan judul koleksi', en: 'Portrait and collection title' } },
-    { key: 'arrivals', label: { id: 'Koleksi baru', en: 'New arrivals' }, note: { id: 'Empat potong busana', en: 'Four garments from the collection' } },
-    { key: 'editorial', label: { id: 'Editorial', en: 'Editorial' }, note: { id: 'Foto koleksi musim panas', en: 'Summer collection photograph' } },
-    { key: 'overview', label: { id: 'Halaman utuh', en: 'Full page' }, note: { id: 'Dari pembuka hingga footer', en: 'From the opening to the footer' } },
-  ];
-  return sections.map(({ key, label, note }, index) => `<label class="rohe-choice">
-    <input class="sr-only" type="radio" name="rohe-section" value="${key}" aria-controls="rohe-preview" ${index === 0 ? 'checked' : ''}>
-    <small aria-hidden="true">0${index + 1}</small><span>${t(label)}<span class="rohe-note">${t(note)}</span></span></label>`).join('');
-}
-
 const designs = [
   { name: 'Rohe', focus: 48, pages: catalogue, mobile: true, note: { id: 'Bandingkan tata letak katalog dan detail busana pada desktop dan ponsel.', en: 'Compare the catalogue and garment detail layouts on desktop and mobile.' } },
   { name: 'Arvexa', focus: 31, pages: ['home', 'about', 'contact'], note: { id: 'Bidang biru melengkung membingkai foto dan formulir konsultasi layanan keuangan.', en: 'Blue curves frame the photography and the financial consultation form.' } },
@@ -165,6 +153,89 @@ const designs = [
   { name: 'First Project', focus: 29, pages: ['primary', 'alternative'], note: { id: 'Dua versi beranda dengan foto pembuka yang sama: satu bernuansa merah, satu dengan warna foto yang lebih natural.', en: 'Two home pages use the same opening photograph: a red treatment in one, more natural tones in the other.' } },
 ];
 const designId = (name: string) => name.toLowerCase().replaceAll(' ', '-');
+const designFile = (device: string, page: string) => ['primary', 'alternative'].includes(page) ? page : `${device}-${page}`;
+
+// Pixel boundaries in the original exports. Each paired view has its own section heights.
+type StudySheet = [file: string, height: number, opening: number, middleY: number, middleH: number, lastY: number, lastH: number];
+const studies: Record<string, { sections: L[]; sheets: StudySheet[] }> = {
+  rohe: {
+    sections: [{ id: 'Koleksi baru', en: 'New arrivals' }, { id: 'Editorial', en: 'Editorial' }],
+    sheets: [['desktop-home', 7200, 980, 980, 1014, 1994, 886], ['mobile-home', 5764, 749, 749, 875, 1624, 449]],
+  },
+  arvexa: {
+    sections: [{ id: 'Tantangan', en: 'Challenges' }, { id: 'Platform', en: 'Platform' }],
+    sheets: [['desktop-home', 7680, 1086, 1220, 803, 2023, 1023]],
+  },
+  masnada: {
+    sections: [{ id: 'Tipografi', en: 'Typography' }, { id: 'Koleksi', en: 'Collection' }],
+    sheets: [['desktop-home', 9122, 1133, 1133, 1090, 2223, 1300]],
+  },
+  'squat-wolf': {
+    sections: [{ id: 'Kategori', en: 'Categories' }, { id: 'Produk baru', en: 'New releases' }],
+    sheets: [['desktop-home', 8635, 1265, 1428, 1280, 5330, 1160]],
+  },
+  'first-project': {
+    sections: [{ id: 'Koleksi', en: 'Collection' }, { id: 'Katalog', en: 'Catalogue' }],
+    sheets: [['primary', 8877, 877, 877, 1120, 1997, 1215], ['alternative', 8980, 979, 979, 1120, 2099, 1215]],
+  },
+};
+
+function designStudy() {
+  const panels = designs.map(({ name, pages, mobile }, index) => {
+    const id = designId(name);
+    const { sections, sheets } = studies[id];
+    const base = `/img/designs/${id}/`;
+    const labels = [{ id: 'Pembuka', en: 'Opening' }, ...sections, { id: 'Halaman utuh', en: 'Full page' }];
+    const tabs = labels.map((label, i) => `<label class="study-step">
+      <input type="radio" class="sr-only" name="${id}-section" value="${i}" aria-controls="spread-${id}" ${i ? '' : 'checked'}>${t(label)}
+    </label>`).join('');
+    const samples = sheets.map(([file, h, opening, y2, h2, y3, h3]) => {
+      const phone = file === 'mobile-home';
+      const label = phone ? {id: 'Ponsel', en: 'Mobile'} : designPages[file] ?? {id: 'Desktop', en: 'Desktop'};
+      const path = base + file;
+      const strip = `<img src="${path}-strip.webp" width="${phone ? 393 : 1728}" height="${h}" loading="lazy" decoding="async" alt="">`;
+      return `<a class="study-view" href="${path}.webp" data-screen target="_blank" rel="noopener"
+        style="--sheet-w:${phone ? 393 : 1728};--sheet-h:${h};--opening:${opening};--y2:${y2};--h2:${h2};--y3:${y3};--h3:${h3}">
+        <span class="study-frame"><span class="study-crop">${strip}</span><span class="study-detail">${strip}</span></span>
+        <span class="study-caption">${t(label)}<span>${t({id:'Perbesar',en:'Enlarge'})}</span></span>
+      </a>`;
+    }).join('');
+    const screens = (mobile ? ['desktop', 'mobile'] : ['desktop']).flatMap(device => pages.map(page =>
+      `<a href="${base}${designFile(device, page)}.webp" data-device="${device}">${t(designPages[page])}</a>`));
+    const shortcuts = pages.filter(page => page === 'products' || page === 'detail' || page === 'contact');
+    return `<label class="study-project">
+        <input type="radio" name="study-project" class="sr-only" value="${id}" aria-controls="study-${id}" ${index ? '' : 'checked'}>
+        <img src="${base}${sheets[0][0]}-cover.webp" alt="" width="960" height="622" loading="lazy">${esc(name)}
+      </label>
+      <article class="study-panel" id="study-${id}" data-project="${esc(name)}" aria-label="${esc(name)}">
+        <fieldset class="study-steps"><legend class="sr-only">${t({id:`Bagian beranda ${name}`, en:`${name} home page sections`})}</legend>${tabs}</fieldset>
+        <div class="study-spread" id="spread-${id}">${samples}</div>
+        <div class="study-links">
+          ${shortcuts.map(page => `<a href="${base}desktop-${page}.webp" data-screen target="_blank" rel="noopener">${t(designPages[page])}</a>`).join('')}
+          <a href="/uiux/#pages-${id}" data-curtain="UI/UX">${t({ id: `Lihat ${screens.length} layar ${name}`, en: `View all ${screens.length} ${name} screens` })}</a>
+        </div>
+        <div class="screen-list" hidden>${screens.join('')}</div>
+      </article>`;
+  }).join('');
+  return `<div class="study-gallery" role="group" aria-labelledby="study-title">${panels}</div>`;
+}
+
+function designViewer() {
+  return `<dialog class="design-viewer" aria-labelledby="screen-title" data-lenis-prevent>
+    <div class="viewer-bar">
+      <h2 id="screen-title"></h2>
+      <label class="viewer-select">${t({id:'Tampilan',en:'Screen'})}<select></select></label>
+      <button class="viewer-fit" type="button" aria-pressed="false">${t({id:'Halaman utuh',en:'Fit page'})}</button>
+      <a class="viewer-original" target="_blank" rel="noopener">${t({id:'Ukuran asli',en:'Actual size'})}</a>
+      <button class="btn btn-ghost" type="button" data-close autofocus>${t({id:'Tutup',en:'Close'})}</button>
+    </div>
+    <div class="viewer-page" tabindex="0" role="region" aria-labelledby="screen-title">
+      <span class="viewer-status" role="status" hidden>${t({id:'Memuat desain…',en:'Loading design…'})}</span>
+      <span class="viewer-error" role="alert" hidden>${t({id:'Desain gagal dimuat. Buka ukuran asli untuk mencoba lagi.',en:'Could not load the design. Open Actual size to try again.'})}</span>
+      <img alt="">
+    </div>
+  </dialog>`;
+}
 
 function designArchive() {
   const sheets: string[] = [];
@@ -177,7 +248,7 @@ function designArchive() {
   const panels = designs.map(({ name, pages, mobile, note, focus }, i) => {
     const id = designId(name);
     const base = `/img/designs/${id}/`;
-    const file = (device: string, page: string) => `${base}${['primary', 'alternative'].includes(page) ? '' : device + '-'}${page}`;
+    const file = (device: string, page: string) => base + designFile(device, page);
     const devices = mobile ? ['desktop', 'mobile'] : ['desktop'];
     const groups = devices.map(device => {
       const links = pages.map(page => `<a href="${file(device, page)}.webp" data-screen data-device="${device}" target="_blank" rel="noopener"><span class="proof-mount"><img src="${file(device, page)}-proof.webp" loading="lazy" decoding="async" alt=""></span><span class="proof-label">${t(designPages[page])}</span></a>`).join('');
@@ -363,7 +434,8 @@ export const blocks: Record<string, () => string> = {
   featured: () => [...featured, 'v-xploration', 'v-good-day'].map((id, i) => slide(byId(id), i)).join('\n'),
   stack: stackExplorer,
   'programming:index': programmingIndex,
-  'rohe:sections': roheSections,
+  'design:study': designStudy,
+  'design:viewer': designViewer,
   'count:video': () => String(of('video').length),
 };
 

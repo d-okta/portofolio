@@ -227,12 +227,15 @@ function introSequence(lenis: Lenis) {
     const sectionAt = [5.05, 6.2, 7.35, 8.65];
     const fieldAt = [4, 9.1, 11];
     const readAt = [3.2, sectionAt[0], 10.65, 12.55];
-    const page = stage.querySelector<HTMLElement>('.field-page')!;
-    const choices = [...stage.querySelectorAll<HTMLInputElement>('[name="rohe-section"]')];
+    const gallery = fields[1].querySelector<HTMLElement>('.study-gallery')!;
+    const projects = [...gallery.querySelectorAll<HTMLInputElement>('[name="study-project"]')];
+    const sections = [...gallery.querySelectorAll<HTMLElement>('.study-steps')].map(group => [...group.querySelectorAll('input')]);
+    let active = projects.findIndex(project => project.checked);
     const syncSection = (time: number) => {
       fields[0].classList.toggle('is-presenting', time >= 2.9);
+      fields[1].classList.toggle('is-presenting', time >= 4.62);
       const current = sectionAt.reduce((index, at, i) => time >= at - .25 ? i : index, 0);
-      if (!choices[current].checked) choices[current].checked = true;
+      if (!sections[active][current].checked) sections[active][current].checked = true;
     };
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut' },
@@ -273,20 +276,14 @@ function introSequence(lenis: Lenis) {
     fields.slice(1).forEach((_, i) => {
       const at = fieldAt[i];
       tl.to(copy[i], { autoAlpha: 0, y: -24, duration: .4 }, at)
-        .to(media[i], { y: () => -stage.clientHeight, autoAlpha: 0, duration: .8 }, at)
-        .fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, autoAlpha: 1 }, { y: 0, duration: .8, immediateRender: false }, at)
         .fromTo(copy[i + 1], { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .6 }, at + .35);
+      if (i > 0) tl.fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, autoAlpha: 1 }, { y: 0, duration: .8, immediateRender: false }, at);
+      if (i > 1) tl.to(media[i], { y: () => -stage.clientHeight, autoAlpha: 0, duration: .8 }, at);
     });
-    const frame = getComputedStyle(page);
-    const height = (name: string) => Number(frame.getPropertyValue(name));
-    tl.set(page, { '--crop-y': 0, '--crop-h': height('--opening-h') }, 0);
-    [
-      [height('--opening-h'), height('--arrivals-h')],
-      [height('--editorial-y'), height('--editorial-h')],
-      [0, height('--sheet-h')],
-    ].forEach(([y, h], i) => {
+    sectionAt.slice(1).forEach((at, i) => {
       const duration = i === 2 ? .75 : .45;
-      tl.to(page, { '--crop-y': y, '--crop-h': h, duration }, sectionAt[i + 1] - duration);
+      const part = `--part${i + 1}`;
+      tl.fromTo(gallery, { [part]: 0 }, { [part]: 1, duration }, at - duration);
     });
     tl.to('.intro-progress', { scaleX: 1, duration: readAt[readAt.length - 1] + .6, ease: 'none' }, 0);
     const seek = (time: number) => {
@@ -294,14 +291,34 @@ function introSequence(lenis: Lenis) {
       lenis.scrollTo(st.start + (st.end - st.start) * time / tl.duration(), { immediate: true });
       ScrollTrigger.update();
     };
-    const selectSection = (event: Event) => seek(sectionAt[choices.indexOf(event.currentTarget as HTMLInputElement)]);
-    choices.forEach(choice => choice.addEventListener('change', selectSection));
+    const selectSection = (event: Event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement)) return;
+      if (input.name === 'study-project') {
+        active = projects.indexOf(input);
+        seek(sectionAt[0]);
+      } else seek(sectionAt[Number(input.value)]);
+    };
+    gallery.addEventListener('change', selectSection);
+    // Hidden pinned panels are absent from the browser's tab order.
+    const tabBetweenFields = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || !(event.target instanceof Element)) return;
+      const archive = fields[0].querySelector<HTMLElement>('.program-choice:checked + label + article .program-archive')!;
+      const current = projects[active];
+      const toStudy = event.shiftKey ? event.target.matches('.field-film-link') : event.target === archive;
+      if (!toStudy && !(event.shiftKey && event.target === current)) return;
+      event.preventDefault();
+      seek(readAt[toStudy ? 1 : 0]);
+      (toStudy ? current : archive).focus({ preventScroll: true });
+    };
+    stage.addEventListener('keydown', tabBetweenFields);
     const focus = fields.map((f, i) => {
       const handler = (event: FocusEvent) => {
         if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return;
         if (i === 1 && tl.time() >= sectionAt[0] - .2 && tl.time() <= fieldAt[1]) return;
         seek(readAt[i]);
         if (event.target === media[0]) f.querySelector<HTMLElement>('.program-choice:checked')!.focus({ preventScroll: true });
+        if (event.target === media[1]) projects[active].focus({ preventScroll: true });
       };
       f.addEventListener('focusin', handler);
       return handler;
@@ -317,8 +334,10 @@ function introSequence(lenis: Lenis) {
     return () => {
       sequence.classList.remove('is-choreographed', 'is-stacked');
       fields[0].classList.remove('is-presenting');
+      fields[1].classList.remove('is-presenting');
       fields.forEach((f, i) => f.removeEventListener('focusin', focus[i]));
-      choices.forEach(choice => choice.removeEventListener('change', selectSection));
+      gallery.removeEventListener('change', selectSection);
+      stage.removeEventListener('keydown', tabBetweenFields);
       document.removeEventListener('click', anchor, true);
     };
   });

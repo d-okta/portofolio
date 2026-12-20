@@ -110,19 +110,36 @@
           }
         }
       } finally { initialChoice.labels[0].click(); }
-      const sections = [...stage.querySelectorAll('[name="rohe-section"]')];
-      const crop = stage.querySelector('.rohe-crop');
-      const sheet = crop.querySelector('img');
-      const slices = [[0, 980], [980, 1014], [1994, 886], [0, 7200]];
-      if (sections.length !== slices.length) throw Error('Rohe needs three sections and a full page');
-      for (const i of [1, 2, 3, 2, 1, 0]) {
-        sections[i].labels[0].click();
-        await frame(); await frame();
-        const view = crop.getBoundingClientRect(), source = sheet.getBoundingClientRect();
-        const scale = source.height / 7200;
-        if (!sections[i].checked || Math.abs(view.top - source.top - slices[i][0] * scale) > 1 ||
-            Math.abs(view.height - slices[i][1] * scale) > 1) throw Error(`Wrong Rohe section: ${sections[i].value}`);
-      }
+      const designs = [...stage.querySelectorAll('[name="study-project"]')];
+      const original = designs.find(input => input.checked);
+      if (designs.length !== 5) throw Error('Five website designs expected');
+      scrollTo(0, innerHeight * 3.14);
+      await frame(); await frame();
+      try {
+        for (const design of designs) {
+          design.labels[0].click();
+          const panel = document.getElementById(design.getAttribute('aria-controls'));
+          const sections = panel.querySelectorAll('.study-step input');
+          const views = [...panel.querySelectorAll('.study-view')];
+          const paired = ['rohe', 'first-project'].includes(design.value);
+          if (sections.length !== 4 || views.length !== (paired ? 2 : 1) || !panel.getClientRects().length) throw Error(`Incomplete study: ${design.value}`);
+          for (const i of [1, 2, 3, 2, 1, 0]) {
+            sections[i].labels[0].click();
+            await frame(); await frame();
+            for (const view of views) {
+              const img = view.querySelector('img');
+              await img.decode();
+              const crop = view.querySelector('.study-crop').getBoundingClientRect();
+              const source = img.getBoundingClientRect();
+              const size = key => Number(view.style.getPropertyValue(`--${key}`));
+              const scale = source.height / size('sheet-h');
+              const [y, h] = [[0, size('opening')], [size('y2'), size('h2')], [size('y3'), size('h3')], [0, size('sheet-h')]][i];
+              if (!sections[i].checked || !crop.width || Math.abs(crop.top - source.top - y * scale) > 1 ||
+                  Math.abs(crop.height - h * scale) > 1) throw Error(`Wrong section ${i} in ${view.href}`);
+            }
+          }
+        }
+      } finally { original.labels[0].click(); }
     } finally { scrollTo(0, startY); }
   }
 })();

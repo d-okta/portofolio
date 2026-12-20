@@ -379,6 +379,7 @@ export const projects: Project[] = [
   film('ruang-talks-2', 'Ruang Talks #2', 'Wawancara singkat', 'Short interview', true),
   film('nia', 'Nia', 'Promosi Tabungan Batara', 'Batara savings campaign', true),
   film('ai-perspective', 'AI Perspective', 'Obrolan tentang AI dan public speaking', 'A conversation about AI and public speaking', true),
+  film('its-creafest', 'ITS CREAFEST', 'Mobil hidrogen tim Antasena ITS', 'The ITS Antasena team’s hydrogen car', true),
 ];
 
 export const featured = ['iamta-3d', 'blockdown', 'nusacut', 'pintar-calistung'];

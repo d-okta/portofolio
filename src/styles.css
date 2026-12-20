@@ -809,12 +809,10 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .in-motion .film-shot:nth-child(2) { width: min(82%, 42vh); }
 .in-motion .film-set:nth-child(even) .film-side:last-child { flex-direction: column-reverse; }
 .in-motion .film-shot[data-tall] { width: min(89%, 36vh); }
-.in-motion .film-shot[data-tall]:not(:only-child) { width: min(64%, 17vh); }
 .in-motion .film-shot[data-film="ruang-talks-2"] { width: min(100%, 48vh); }
 @media (aspect-ratio > 6/5) {
   .in-motion .film-shot:nth-child(2) { align-self: end; }
   .in-motion .film-side:last-child .film-shot:nth-child(2) { align-self: start; }
-  .in-motion .film-shot[data-tall]:first-child:not(:only-child) { align-self: start; margin-left: 8%; }
 }
 .film-viewer { padding: 0; border: 0; width: fit-content; max-width: 96vw; max-height: 96dvh; background: var(--bg); color: var(--ink); }
 .film-viewer::backdrop { background: rgb(14 14 14 / .8); }
@@ -836,7 +834,7 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
   .in-motion .film-set { flex-direction: column; inset: 2% var(--pad); }
   .in-motion .film-side, .in-motion .film-set:nth-child(even) .film-side:last-child { flex-direction: row; justify-content: center; width: 100%; height: 35%; }
   .in-motion .film-shot, .in-motion .film-shot:nth-child(2) { width: min(48%, 39svh); }
-  .in-motion .film-shot[data-tall], .in-motion .film-shot[data-tall]:not(:only-child) { width: min(42%, 16svh - 1.5rem); }
+  .in-motion .film-shot[data-tall] { width: min(42%, 16svh - 1.5rem); }
   .in-motion .film-shot[data-film="ruang-talks-2"] { width: min(52%, 20svh - 1.5rem); }
   .in-motion .film-shot[data-tall] small { display: none; }
   .in-motion .film-side:first-child { padding-top: 1.5rem; }
@@ -851,11 +849,11 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .grid-video { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(1.6rem, 3vw, 3.5rem) clamp(1rem, 2vw, 2rem); }
 .video-card { scroll-margin-top: 84px; }
 .video-card video { width: 100%; aspect-ratio: 16/9; object-fit: contain; }
-.portrait-films { grid-template-columns: repeat(5, minmax(0,1fr)); margin-top: clamp(2rem, 5vw, 5rem); }
+.portrait-films { grid-template-columns: repeat(3, minmax(0,1fr)); margin: clamp(2rem, 5vw, 5rem) auto 0; max-width: 132svh; }
 .portrait-films video { aspect-ratio: 9/16; }
 #v-ruang-talks-2 video { aspect-ratio: 3/4; }
 @media (max-width: 900px) {
-  .portrait-films { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .portrait-films { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
 @media (max-width: 640px) {
   .grid-video { grid-template-columns: minmax(0,1fr); }

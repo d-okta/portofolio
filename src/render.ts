@@ -78,7 +78,8 @@ function videoSelection() {
     [['campaign', 'cinematic-landscape'], ['hold-video', 'soc']],
     [['konten-bc'], ['speech-contest', 'ade']],
     [['ultah-nabil', 'ade-2'], ['ai-perspective']],
-    [['nia', 'islc'], ['ruang-talks-2']],
+    [['nia'], ['islc']],
+    [['ruang-talks-2'], ['its-creafest']],
   ];
   let number = 0;
   const shot = (slug: string) => {

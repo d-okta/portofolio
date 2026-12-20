@@ -18,7 +18,8 @@ $clips = @(
   @('islc', 'ISLC FINAL.mp4', 50, 4),
   @('ruang-talks-2', 'RUANG TALKS #2.mp4', 18, 5),
   @('nia', 'VIDEO 1 - NIA.mp4', 2, 4),
-  @('ai-perspective', '1208(1).mp4', 12, 4)
+  @('ai-perspective', '1208(1).mp4', 12, 4),
+  @('its-creafest', 'video ITS CREAFEST.mp4', 60, 4)
 )
 $encode = @('-an', '-map_metadata', '-1', '-c:v', 'libx264', '-crf', '25', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart')
 foreach ($clip in $clips) {
@@ -41,7 +42,7 @@ for ($i=0; $i -lt $clips.Count; $i++) {
   $graph += "[${i}:v]scale=${box}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${box}:(ow-iw)/2:(oh-ih)/2:color=0x0E0E0E,setsar=1,setpts=PTS-STARTPTS[s$i];"
 }
 $graph += '[s8][s9][s10]hstack=inputs=3,pad=1280:720:40:0:color=0x0E0E0E[portrait1];'
-$graph += '[s11][s12]hstack=inputs=2,pad=1280:720:240:0:color=0x0E0E0E[portrait2];'
+$graph += '[s11][s12][s13]hstack=inputs=3,pad=1280:720:40:0:color=0x0E0E0E[portrait2];'
 $graph += '[s0][s1][portrait1][s3][s4][s5][portrait2][s6][s7][s2]concat=n=10:v=1:a=0[reel]'
 ffmpeg -nostdin -v error -y @inputs -filter_complex $graph -map '[reel]' @encode "$out\showreel.mp4"
 if ($LASTEXITCODE) { throw 'Could not encode showreel' }

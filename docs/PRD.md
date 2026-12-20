@@ -25,7 +25,7 @@ Portofolio multidisiplin yang menampilkan tiga bidang dengan bobot setara (Progr
 | `/` Beranda | Hero (nama, peran, status, foto, objek 3D), 3 pintu bidang, karya pilihan (4 + 2 slot video), tentang singkat, kontak |
 | `/programming/` | Hero bidang, sub-bagian Web, App, Game, stack |
 | `/uiux/` | Magang PT. Lain Group Digital, proyek berbasis desain (web-print 3 varian, BlockDown, Nike), tools |
-| `/video/` | Showreel, 13 cuplikan video, peran komunitas, tools |
+| `/video/` | Showreel, 14 cuplikan video, peran komunitas, tools |
 
 ## 5. Fitur
 

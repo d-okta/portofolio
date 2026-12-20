@@ -373,8 +373,27 @@ const EMAIL = 'diandra.oktansyah.s.m@gmail.com';
 
 type Print = [file: string, id: string, en: string];
 const panorama: Print = ['smekten-panorama', 'Kolase Smekten Bersholawat 4.0', 'Smekten Bersholawat 4.0 collage'];
+const collages: Print[] = [
+  ['shimeko-feed', 'SHIMEKO: Shibori Smekten Eko', 'SHIMEKO: Shibori Smekten Eko'],
+  ['network-cabling', 'Information Network Cabling', 'Information Network Cabling'],
+  ['tourism', 'Tourism Industry', 'Tourism Industry'],
+  ['fishery', 'Fishery', 'Fishery'],
+  ['livestock', 'Livestock', 'Livestock'],
+  ['usk-wisata', 'Uji Sertifikasi Kompetensi: Usaha Layanan Wisata', 'Competency certification: Travel services'],
+  ['hasna-akbar', 'Pernikahan Hasna & Akbar', 'Hasna & Akbar’s wedding'],
+];
+const broadcast: Print[] = [
+  ['bc-pengurus', 'Pengurus Black Broadcast Generasi XI', 'Black Broadcast Generation XI leadership'],
+  ['bc-terima-kasih', 'Terima kasih, Broadcaster Generasi XI', 'Thank you, Broadcaster Generation XI'],
+  ['bc-makrab', 'Malam Keakraban Black Broadcast', 'Black Broadcast social night'],
+  ['bc-buruh', 'Hari Buruh', 'Labour Day'],
+  ['bc-kartini', 'Hari Kartini: Siluet R.A. Kartini', 'Kartini Day: R.A. Kartini in silhouette'],
+  ['bc-ramadan', 'Marhaban ya Ramadan', 'Welcoming Ramadan'],
+  ['bc-idul-fitri', 'Idul Fitri 1447 H', 'Eid al-Fitr 1447 AH'],
+];
 const posters: Print[] = [
   ['character-building', 'Character Building', 'Character Building'],
+  ['shimeko', 'Poster SHIMEKO', 'SHIMEKO poster'],
   ['black-broadcast', 'Rekrutmen Black Broadcast', 'Black Broadcast recruitment'],
   ['media-crew', 'Kartu kru Smekten Bersholawat', 'Smekten Bersholawat crew pass'],
   ['jurnalistik', 'Smekten Bersholawat 4.0: Jurnalistik', 'Smekten Bersholawat 4.0: Journalism'],
@@ -397,19 +416,21 @@ const smekten: Print[] = [
   ['smekten-22', 'Hari Lahir Pancasila', 'Pancasila Day'],
   ['smekten-23', 'Lomba menghias tumpeng', 'Tumpeng decorating contest'],
 ];
-function graphicPrint([file, id, en]: Print, featured = false) {
+function graphicPrint(print: Print, featured = false) {
+  const [file, id, en] = print;
   const path = `/img/graphics/${file}`;
-  return `<a class="graphic-print" href="${path}.webp" target="_blank" rel="noopener" data-graphic>
+  return `<a class="graphic-print" href="${path}.webp" target="_blank" rel="noopener" data-graphic${print === panorama || collages.includes(print) ? ' data-wide' : ''}>
     <span class="graphic-mount"><img src="${path}-small.webp" alt="" ${featured ? `srcset="${path}-small.webp 720w, ${path}.webp 2400w" sizes="(min-width: 48rem) 54vw, 100vw" fetchpriority="high" width="720" height="320"` : 'loading="lazy"'} decoding="async"></span>
     <span class="graphic-caption"><span class="graphic-name">${t({ id, en })}</span></span></a>`;
 }
 
 function posterWall() {
-  const prints = new Map([...posters, ...smekten, panorama].map(print => [print[0], print]));
+  const prints = new Map([...posters, ...smekten, ...collages, ...broadcast, panorama].map(print => [print[0], print]));
   const order = [
-    'character-building', 'smekten-2', 'smekten-18', 'tahun-baru', 'smekten-6', 'smekten-23', 'smekten-7', 'es-lumut',
-    'smekten-20', 'smekten-21', 'donor-darah', 'black-broadcast', 'smekten-16', 'jurnalistik', 'smekten-19', 'smekten-1',
-    'warung-print', 'smekten-5', 'smekten-panorama', 'media-crew', 'smekten-22',
+    'character-building', 'shimeko-feed', 'smekten-18', 'bc-idul-fitri', 'bc-pengurus', 'network-cabling', 'smekten-6', 'tahun-baru', 'es-lumut',
+    'tourism', 'smekten-20', 'donor-darah', 'black-broadcast', 'smekten-16', 'bc-makrab', 'shimeko', 'fishery', 'smekten-1',
+    'smekten-5', 'bc-kartini', 'smekten-panorama', 'media-crew', 'smekten-21', 'bc-ramadan', 'livestock', 'smekten-23', 'bc-buruh',
+    'warung-print', 'smekten-2', 'usk-wisata', 'bc-terima-kasih', 'smekten-7', 'smekten-19', 'jurnalistik', 'hasna-akbar', 'smekten-22',
   ];
   return order.map(file => graphicPrint(prints.get(file)!)).join('\n');
 }
@@ -469,6 +490,8 @@ export const blocks: Record<string, () => string> = {
     <a class="graphic-large" target="_blank" rel="noopener"><img alt="">${t({ id: 'Buka ukuran penuh', en: 'Open full size' })}</a>
   </dialog>`,
   'graphics:posters': () => posters.map(print => graphicPrint(print)).join('\n'),
+  'graphics:collages': () => collages.map(print => graphicPrint(print)).join('\n'),
+  'graphics:broadcast': () => broadcast.map(print => graphicPrint(print)).join('\n'),
   'graphics:smekten': () => smekten.map(print => graphicPrint(print)).join('\n'),
   footer,
   designs: designArchive,

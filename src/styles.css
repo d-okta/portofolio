@@ -761,41 +761,60 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .poster-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: clamp(1rem, 3svh, 2.5rem); }
 .field .poster-header h3 { display: flex; align-items: baseline; gap: .25em; color: var(--ink); font-size: clamp(2.5rem, min(5.5vw, 8svh), 6rem); margin: 0; }
 .poster-header small { font-size: .34em; color: var(--accent); }
-.poster-wall { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(.5rem, 1vw, 1rem); }
+.poster-wall { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: clamp(.45rem, .85vw, 1rem); padding: 1.2%; grid-auto-flow: dense; }
 .poster-wall .graphic-print { display: block; position: relative; min-width: 0; cursor: zoom-in; }
-.poster-wall .graphic-print[href$="smekten-panorama.webp"] { grid-column: span 4; }
-.poster-wall .graphic-mount { height: 100%; }
+.poster-wall [data-wide] { grid-column: span 2; }
+.poster-wall .graphic-mount { height: 100%; transform: translate(var(--dx, 0%), var(--dy, 0%)) rotate(var(--angle, -4deg)) scale(var(--size, 1)); }
+.poster-wall .graphic-print:nth-child(7n+1) { --dx: -4%; --dy: 7%; --angle: -8deg; --size: .91; }
+.poster-wall .graphic-print:nth-child(7n+2) { --dy: -6%; --angle: 5deg; --size: 1.07; }
+.poster-wall .graphic-print:nth-child(7n+3) { --dx: 6%; --dy: 8%; --angle: 9deg; --size: .85; }
+.poster-wall .graphic-print:nth-child(7n+4) { --dx: -4%; --dy: -5%; --angle: -5deg; --size: 1.04; }
+.poster-wall .graphic-print:nth-child(7n+5) { --dy: 4%; --angle: 3deg; --size: 1.08; }
+.poster-wall .graphic-print:nth-child(7n+6) { --dx: -3%; --dy: 10%; --angle: -7deg; --size: .95; }
+.poster-wall .graphic-print:nth-child(7n) { --dx: 4%; --dy: -6%; --angle: 6deg; --size: .92; }
+.poster-wall .graphic-print:nth-child(4n+1) { --dy: -3%; --angle: -3deg; }
+.poster-wall .graphic-print:nth-child(5n) { --angle: 8deg; --size: .95; }
+.poster-wall .graphic-print:nth-child(11n+3) { --dy: 11%; --angle: 5deg; --size: .89; }
+.poster-wall .graphic-print:nth-child(11n+6) { --dy: 9%; --angle: -7deg; --size: .9; }
+.poster-wall .graphic-print:nth-child(11n+8) { --dy: -8%; --size: .91; }
+.poster-wall .graphic-print:is([href$="black-broadcast.webp"], [href$="smekten-16.webp"]) { --dx: 0%; --dy: 0%; --angle: 0deg; --size: 1; z-index: 1; }
 .poster-wall .graphic-caption { position: absolute; inset: 0; padding: 0; clip-path: inset(50%); overflow: hidden; }
-.poster-wall .graphic-print:is(:hover,:focus-visible) { z-index: 1; outline: 2px solid var(--accent); outline-offset: 2px; }
-.poster-wall .graphic-print:active .graphic-mount { transform: scale(.98); }
+.poster-wall .graphic-print:is(:hover,:focus-visible) { z-index: 2; }
+.poster-wall .graphic-print:is(:hover,:focus-visible) .graphic-mount { outline: 2px solid var(--accent); outline-offset: 2px; transform: none; }
 .is-choreographed .home-graphics .poster-stage { inset: 1.5rem var(--pad) 5.5rem; width: auto; }
 .poster-stage.is-revealing { display: grid; grid-template-rows: auto minmax(0,1fr); }
 .is-revealing .poster-space { position: relative; display: grid; place-items: center; container-type: size; overflow: clip; overflow-clip-margin: 10px; }
-.is-revealing .poster-wall { position: relative; width: min(100cqw, 196cqh); height: min(100cqh, 51cqw); grid-template-rows: repeat(3, minmax(0,1fr)); gap: min(1.1cqw, 2cqh); }
+.is-revealing .poster-wall { position: relative; width: min(100cqw, 226cqh); height: min(100cqh, 52cqw); grid-template-rows: repeat(4, minmax(0,1fr)); gap: min(.85cqw, 1.8cqh); padding: min(1.2cqw, 2.5cqh); }
 .is-revealing .graphic-print { min-height: 0; }
-.is-revealing .graphic-print:is([href$="black-broadcast.webp"], [href$="smekten-16.webp"]) { z-index: 1; }
 .poster-stage:not(.is-revealing) .graphic-print { aspect-ratio: 3/4; }
-.poster-stage:not(.is-revealing) .graphic-print[href$="smekten-panorama.webp"] { aspect-ratio: auto; }
+.poster-stage:not(.is-revealing) [data-wide] { aspect-ratio: auto; }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .poster-wall .graphic-mount { transition: transform .32s var(--ease); }
-  .poster-wall .graphic-print:hover .graphic-mount { transform: scale(1.055); }
+  .poster-wall .graphic-print:is(:hover,:focus-visible) .graphic-mount { transform: scale(1.1); }
 }
 @media (max-width: 900px), (max-height: 699px) {
   .home-graphics:has(.is-revealing) { padding-block: 0; height: 305svh; }
   .poster-stage.is-revealing { position: sticky; top: 64px; height: calc(100svh - 64px); padding-block: 1.25rem; }
 }
 @media (max-aspect-ratio: 6/5), (max-width: 700px) {
-  .poster-wall, .is-revealing .poster-wall { grid-template-columns: repeat(4,minmax(0,1fr)); }
-  .poster-wall .graphic-print[href$="smekten-panorama.webp"] { order: 1; }
-  .poster-wall .graphic-print[href$="black-broadcast.webp"] { grid-area: 3 / 2; }
-  .poster-wall .graphic-print[href$="smekten-16.webp"] { grid-area: 4 / 3; }
-  .poster-stage:not(.is-revealing) .graphic-print[href$="smekten-panorama.webp"] { aspect-ratio: 9/4; }
-  .is-revealing .poster-wall { width: min(100cqw, max(12rem, 51cqh)); height: min(100cqh, 196cqw); grid-template-rows: repeat(5,minmax(0,1fr)) minmax(0,1.25fr); gap: min(2cqw, 1.1cqh); }
+  .poster-wall { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .poster-wall .graphic-print[href$="smekten-panorama.webp"] { grid-column: span 3; }
+  .poster-wall .graphic-print[href$="black-broadcast.webp"] { grid-area: 4 / 2; }
+  .poster-wall .graphic-print[href$="smekten-16.webp"] { grid-area: 5 / 4; }
+  .is-revealing .poster-wall { width: min(100cqw, max(16rem, 61cqh)); height: min(100cqh, 235cqw); grid-template-rows: repeat(9,minmax(0,1fr)); gap: min(1.35cqw, .75cqh); padding: min(1.8cqw, 1cqh); }
+  .poster-wall .graphic-print[data-wide] { --size: .9; --dx: 0%; --dy: 0%; }
 }
 @media (max-width: 600px) {
   .field .poster-header h3 { font-size: clamp(2rem, 9vw, 3rem); }
   .poster-header { gap: 0; margin-bottom: .5rem; }
   .poster-header .program-archive { font-size: .9375rem; }
+}
+@media (max-height: 624px) and (max-width: 700px) {
+  .poster-stage.is-revealing { padding-block: .25rem; }
+  .is-revealing .poster-header { margin-bottom: 0; }
+  .field .is-revealing .poster-header h3 { font-size: 2rem; }
+  .is-revealing .poster-wall { width: min(100cqw, 94cqh); grid-template: repeat(8, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); gap: 2px; padding: 2px; }
+  .is-revealing .graphic-print[data-wide]:nth-child(odd) { grid-column: span 3; }
 }
 .graphic-hero { display: grid; align-items: end; gap: clamp(1.75rem, 4vw, 4rem); }
 .graphic-hero .display { font-size: clamp(3.5rem, 7.8vw, 8.5rem); }
@@ -803,7 +822,24 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .graphic-series { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(.75rem, 2vw, 2rem); }
 .graphic-print { display: block; min-width: 0; text-decoration: none; }
 .graphic-mount { display: block; }
-.graphic-grid .graphic-mount { aspect-ratio: 3 / 4; background: #e5e5e1; }
+.graphic-grid .graphic-mount { aspect-ratio: 3 / 4; }
+.graphic-collages { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: center; }
+.graphic-collages .graphic-print:last-child { grid-column: 1/-1; width: 67%; justify-self: center; }
+.graphic-collages .graphic-mount { aspect-ratio: 9/4; }
+.graphic-broadcast { grid-template-columns: repeat(4, minmax(0,1fr)); align-items: center; }
+.graphic-broadcast .graphic-mount { aspect-ratio: 9/16; }
+.graphic-broadcast .graphic-print:nth-child(-n+2) .graphic-mount { aspect-ratio: 9/20; }
+.graphic-grid .graphic-print:nth-child(3n+1) { transform: translateY(1.1rem); }
+.graphic-grid .graphic-print:nth-child(3n+1) .graphic-mount { transform: rotate(-2deg); }
+.graphic-grid .graphic-print:nth-child(3n+2) .graphic-mount { transform: rotate(1.75deg); }
+.graphic-grid .graphic-print:nth-child(3n) .graphic-mount { transform: rotate(-.6deg); }
+.graphic-grid .graphic-caption { padding-top: clamp(.9rem, 1.5vw, 1.65rem); }
+@media (max-width: 800px) {
+  .graphic-grid { row-gap: 2.5rem; }
+  .graphic-collages { grid-template-columns: minmax(0, 1fr); }
+  .graphic-collages .graphic-print:last-child { width: 100%; }
+  .graphic-broadcast { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
 .graphic-mount img { width: 100%; height: 100%; object-fit: contain; }
 .graphic-hero .graphic-mount img { height: auto; }
 .graphic-caption { display: block; padding-top: .6rem; font-weight: 500; line-height: 1.3; }

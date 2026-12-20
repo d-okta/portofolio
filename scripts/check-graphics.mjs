@@ -16,7 +16,8 @@ for (const page of ['', 'video/', 'uiux/', 'programming/', 'desain-grafis/']) {
   }
   if (page && page !== 'desain-grafis/') continue;
   const prints = [...html.matchAll(/class="graphic-print" href="(\/img\/graphics\/[^"<>]+)\.webp"/g)].map(match => match[1]);
-  assert.equal(prints.length, 21);
+  assert.equal(prints.length, 36);
+  assert.equal([...html.matchAll(/data-graphic data-wide/g)].length, 8);
   assert.equal(new Set(prints).size, prints.length);
   if (!page) wall = new Set(prints);
   else assert.deepEqual(new Set(prints), wall);
@@ -25,4 +26,4 @@ for (const page of ['', 'video/', 'uiux/', 'programming/', 'desain-grafis/']) {
     for (const suffix of ['.webp', '-small.webp']) await access(new URL(path.slice(1) + suffix, dist));
   }
 }
-console.log('Graphic Design: linked from all five menus, 21 unique prints with both web exports.');
+console.log('Graphic Design: linked from all five menus, 36 unique prints with both web exports.');

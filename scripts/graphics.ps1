@@ -1,7 +1,8 @@
 # Regenerate publishable artwork only; the supplied PNGs stay in the source folder.
-param([string]$Source = 'D:\PORTO DESAIN')
+param([string]$Source = 'D:\PORTO DESAIN', [switch]$NewOnly)
 $ErrorActionPreference = 'Stop'
-$output = Join-Path (Split-Path $PSScriptRoot -Parent) 'public/img/graphics'
+$root = Split-Path $PSScriptRoot -Parent
+$output = Join-Path $root 'public/img/graphics'
 New-Item -ItemType Directory -Force $output | Out-Null
 
 $files = [ordered]@{
@@ -10,6 +11,16 @@ $files = [ordered]@{
   'OPEN RECRUITMENT (4)' = 'black-broadcast'; 'PRINTKU (1)' = 'warung-print'
 }
 foreach ($n in 1,2,5,6,7,16,18,19,20,21,22,23) { $files["FEED IG SMEKTEN/$n"] = "smekten-$n" }
+$additions = [ordered]@{
+  'Base' = 'shimeko'; 'FEED BC' = 'hasna-akbar'; 'FEED BC (1)' = 'shimeko-feed';
+  'FEED BC (2)' = 'network-cabling'; 'FEED BC (3)' = 'tourism'; 'FEED BC (4)' = 'fishery';
+  'FEED BC (5)' = 'livestock'; 'FEED BC (6)' = 'usk-wisata';
+  'FEED KEPENGURUSAN' = 'bc-terima-kasih'; 'FEED KEPENGURUSAN (1)' = 'bc-pengurus';
+  'IGS BC' = 'bc-buruh'; 'IGS BC (1)' = 'bc-idul-fitri'; 'IGS BC (2)' = 'bc-kartini';
+  'MALAM KEAKRABAN' = 'bc-makrab'; 'Ramadhan Kareem' = 'bc-ramadan'
+}
+if ($NewOnly) { $files.Clear() }
+$files += $additions
 
 # Paid-order and recruitment posters contain printed contact details. Mask before either resize.
 $masks = @{
@@ -19,7 +30,8 @@ $masks = @{
 }
 foreach ($entry in $files.GetEnumerator()) {
   $id = $entry.Value
-  $sourceFile = (Get-Item -LiteralPath (Join-Path $Source ($entry.Key + '.png'))).FullName
+  $folder = if ($additions.Contains($entry.Key)) { Join-Path $root 'media-src/graphics' } else { $Source }
+  $sourceFile = (Get-Item -LiteralPath (Join-Path $folder ($entry.Key + '.png'))).FullName
   foreach ($size in 720,2400) {
     $scale = "scale=w='min(iw,$size)':h='min(ih,$size)':force_original_aspect_ratio=decrease:flags=lanczos"
     $filter = if ($masks[$id]) { $masks[$id] + ',' + $scale } else { $scale }

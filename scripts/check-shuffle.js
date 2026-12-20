@@ -165,7 +165,7 @@
         }
       }
       const prints = [...stage.querySelectorAll('.poster-wall a')];
-      for (const [time, count] of [[20.5, 2], [23.6, 21], [20.5, 2]]) {
+      for (const [time, count] of [[20.5, 2], [23.6, 36], [20.5, 2]]) {
         scrollTo(0, innerHeight * .608 * time);
         await frame(); await frame();
         const visible = prints.filter(print => getComputedStyle(print).visibility === 'visible');

@@ -307,17 +307,17 @@ function posterSequence(stage: HTMLElement) {
   const space = wall.parentElement!;
   const prints = [...wall.querySelectorAll<HTMLElement>('.graphic-print')];
   const front = prints.filter(el => el.matches('[href$="black-broadcast.webp"], [href$="smekten-16.webp"]'));
-  const stacked = () => space.clientHeight > space.clientWidth * 1.45;
-  const zoom = () => Math.min(space.clientWidth / (front[0].offsetWidth * (stacked() ? 1.1 : 2.28)),
-    space.clientHeight / (front[0].offsetHeight * (stacked() ? 2.2 : 1.1)));
+  const stacked = () => space.clientHeight > space.clientWidth * 1.25;
+  const zoom = () => Math.min(space.clientWidth / (front[0].offsetWidth * (stacked() ? 1.35 : 2.32)),
+    space.clientHeight / (front[0].offsetHeight * (stacked() ? 2.28 : 1.22)));
   const tl = gsap.timeline();
   front.forEach((print, i) => {
     const side = i ? 1 : -1;
     tl.set(print, {
-      x: () => (wall.clientWidth - print.offsetWidth) / 2 - print.offsetLeft + side * print.offsetWidth * zoom() * (stacked() ? .09 : .56),
-      y: () => (wall.clientHeight - print.offsetHeight) / 2 - print.offsetTop + (stacked() ? side * print.offsetHeight * zoom() * .54 : 0),
-      scale: zoom, rotation: side * 2.5,
-    }, 0).to(print, { x: 0, y: 0, scale: 1, rotation: 0, ease: 'power2.inOut', duration: 2.25 }, 1.1);
+      x: () => (wall.clientWidth - print.offsetWidth) / 2 - print.offsetLeft + side * print.offsetWidth * zoom() * (stacked() ? .12 : .55),
+      y: () => (wall.clientHeight - print.offsetHeight) / 2 - print.offsetTop + side * print.offsetHeight * zoom() * (stacked() ? .54 : .045),
+      scale: zoom, rotation: i ? 3.5 : -5,
+    }, 0).to(print, { x: 0, y: 0, scale: 1, rotation: side * 4, ease: 'power2.inOut', duration: 2.25 }, 1.1);
   });
   const others = prints.filter(el => !front.includes(el));
   tl.set(others, {

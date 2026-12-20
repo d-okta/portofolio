@@ -93,6 +93,19 @@
           }
         }
       } finally { initialChoice.labels[0].click(); }
+      const sections = [...stage.querySelectorAll('[name="rohe-section"]')];
+      const crop = stage.querySelector('.rohe-crop');
+      const sheet = crop.querySelector('img');
+      const slices = [[0, 980], [980, 1014], [1994, 886], [0, 7200]];
+      if (sections.length !== slices.length) throw Error('Rohe needs three sections and a full page');
+      for (const i of [1, 2, 3, 2, 1, 0]) {
+        sections[i].labels[0].click();
+        await frame(); await frame();
+        const view = crop.getBoundingClientRect(), source = sheet.getBoundingClientRect();
+        const scale = source.height / 7200;
+        if (!sections[i].checked || Math.abs(view.top - source.top - slices[i][0] * scale) > 1 ||
+            Math.abs(view.height - slices[i][1] * scale) > 1) throw Error(`Wrong Rohe section: ${sections[i].value}`);
+      }
     } finally { scrollTo(0, startY); }
   }
 })();

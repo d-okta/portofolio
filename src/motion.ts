@@ -224,15 +224,26 @@ function introSequence(lenis: Lenis) {
     const copy = fields.map((f) => [...f.querySelectorAll('.field-num, .field-copy')]);
     gsap.set(copy.flat(), { autoAlpha: 0, y: 24 });
     gsap.set('.manifesto', { autoAlpha: 0, y: 40 });
-    const readAt = fields.map((_, i) => i === 0 ? 3.2 : 5.55 + (i - 1) * 1.9);
+    const sectionAt = [5.05, 6.2, 7.35, 8.65];
+    const fieldAt = [4, 9.1, 11];
+    const readAt = [3.2, sectionAt[0], 10.65, 12.55];
+    const page = stage.querySelector<HTMLElement>('.field-page')!;
+    const choices = [...stage.querySelectorAll<HTMLInputElement>('[name="rohe-section"]')];
+    const syncSection = (time: number) => {
+      const current = sectionAt.reduce((index, at, i) => time >= at - .25 ? i : index, 0);
+      if (!choices[current].checked) choices[current].checked = true;
+    };
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut' },
       onUpdate() {
         const stacked = this.time() < .25;
         if (!stacked && sequence.classList.contains('is-stacked')) shuffle?.reset();
-        sequence.classList.toggle('is-stacked', stacked);
+         sequence.classList.toggle('is-stacked', stacked);
+        syncSection(this.time());
       },
-      scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * (fields.length + 2)}`, pin: stage, scrub: true, invalidateOnRefresh: true },
+      scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * 8}`, pin: stage, scrub: true, invalidateOnRefresh: true,
+        onRefresh: st => syncSection(st.animation!.time()),
+      },
     });
     media.forEach((m, i) => {
       const offset = i - (media.length - 1) / 2;
@@ -259,27 +270,36 @@ function introSequence(lenis: Lenis) {
         clipPath: 'polygon(0 0, 0 0, -18% 100%, 0 100%)',
       }, { clipPath: 'polygon(0 0, 118% 0, 100% 100%, 0 100%)', duration: .6 }, 2.55);
     fields.slice(1).forEach((_, i) => {
-      const at = 4 + i * 1.9;
+      const at = fieldAt[i];
       tl.to(copy[i], { autoAlpha: 0, y: -24, duration: .4 }, at)
         .to(media[i], { y: () => -stage.clientHeight, autoAlpha: 0, duration: .8 }, at)
         .fromTo(media[i + 1], { x: 0, y: () => stage.clientHeight, scale: 1, rotation: 0, autoAlpha: 1 }, { y: 0, duration: .8, immediateRender: false }, at)
         .fromTo(copy[i + 1], { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .6 }, at + .35);
     });
-    const page = stage.querySelector<HTMLElement>('.field-page')!;
-    const sheet = page.querySelector('img')!;
-    tl.fromTo(sheet, { scale: 1 }, {
-      scale: () => Math.min(1, page.clientHeight / sheet.offsetHeight), duration: .7,
-    }, 4.8);
+    const frame = getComputedStyle(page);
+    const height = (name: string) => Number(frame.getPropertyValue(name));
+    tl.set(page, { '--crop-y': 0, '--crop-h': height('--opening-h') }, 0);
+    [
+      [height('--opening-h'), height('--arrivals-h')],
+      [height('--editorial-y'), height('--editorial-h')],
+      [0, height('--sheet-h')],
+    ].forEach(([y, h], i) => {
+      const duration = i === 2 ? .75 : .45;
+      tl.to(page, { '--crop-y': y, '--crop-h': h, duration }, sectionAt[i + 1] - duration);
+    });
     tl.to('.intro-progress', { scaleX: 1, duration: readAt[readAt.length - 1] + .6, ease: 'none' }, 0);
-    const jump = (index: number) => {
+    const seek = (time: number) => {
       const st = tl.scrollTrigger!;
-      lenis.scrollTo(st.start + (st.end - st.start) * readAt[index] / tl.duration(), { immediate: true });
+      lenis.scrollTo(st.start + (st.end - st.start) * time / tl.duration(), { immediate: true });
       ScrollTrigger.update();
     };
+    const selectSection = (event: Event) => seek(sectionAt[choices.indexOf(event.currentTarget as HTMLInputElement)]);
+    choices.forEach(choice => choice.addEventListener('change', selectSection));
     const focus = fields.map((f, i) => {
       const handler = (event: FocusEvent) => {
         if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return;
-        jump(i);
+        if (i === 1 && tl.time() >= sectionAt[0] - .2 && tl.time() <= fieldAt[1]) return;
+        seek(readAt[i]);
         if (event.target === media[0]) f.querySelector<HTMLElement>('.program-choice:checked')!.focus({ preventScroll: true });
       };
       f.addEventListener('focusin', handler);
@@ -289,13 +309,14 @@ function introSequence(lenis: Lenis) {
       if (!(e.target instanceof Element) || !e.target.closest('a[href="#bidang"]')) return;
       e.preventDefault();
       e.stopPropagation();
-      jump(0);
+      seek(readAt[0]);
       fields[0].querySelector<HTMLElement>('.program-choice:checked')!.focus({ preventScroll: true });
     };
     document.addEventListener('click', anchor, true);
     return () => {
       sequence.classList.remove('is-choreographed', 'is-stacked');
       fields.forEach((f, i) => f.removeEventListener('focusin', focus[i]));
+      choices.forEach(choice => choice.removeEventListener('change', selectSection));
       document.removeEventListener('click', anchor, true);
     };
   });

@@ -122,6 +122,18 @@ const designPages: Record<string, L> = {
 };
 
 const catalogue = ['home', 'products', 'detail', 'about'];
+function roheSections() {
+  const sections = [
+    { key: 'opening', label: { id: 'Pembuka', en: 'Opening' }, note: { id: 'Potret dan judul koleksi', en: 'Portrait and collection title' } },
+    { key: 'arrivals', label: { id: 'Koleksi baru', en: 'New arrivals' }, note: { id: 'Empat potong busana', en: 'Four garments from the collection' } },
+    { key: 'editorial', label: { id: 'Editorial', en: 'Editorial' }, note: { id: 'Foto koleksi musim panas', en: 'Summer collection photograph' } },
+    { key: 'overview', label: { id: 'Halaman utuh', en: 'Full page' }, note: { id: 'Dari pembuka hingga footer', en: 'From the opening to the footer' } },
+  ];
+  return sections.map(({ key, label, note }, index) => `<label class="rohe-choice">
+    <input class="sr-only" type="radio" name="rohe-section" value="${key}" aria-controls="rohe-preview" ${index === 0 ? 'checked' : ''}>
+    <small aria-hidden="true">0${index + 1}</small><span>${t(label)}<span class="rohe-note">${t(note)}</span></span></label>`).join('');
+}
+
 const designs = [
   { name: 'Rohe', focus: 48, pages: catalogue, mobile: true, note: { id: 'Bandingkan tata letak katalog dan detail busana pada desktop dan ponsel.', en: 'Compare the catalogue and garment detail layouts on desktop and mobile.' } },
   { name: 'Arvexa', focus: 31, pages: ['home', 'about', 'contact'], note: { id: 'Bidang biru melengkung membingkai foto dan formulir konsultasi layanan keuangan.', en: 'Blue curves frame the photography and the financial consultation form.' } },
@@ -328,6 +340,7 @@ export const blocks: Record<string, () => string> = {
   featured: () => [...featured, 'v-xploration', 'v-good-day'].map((id, i) => slide(byId(id), i)).join('\n'),
   stack: stackExplorer,
   'programming:index': programmingIndex,
+  'rohe:sections': roheSections,
   'count:video': () => String(of('video').length),
 };
 

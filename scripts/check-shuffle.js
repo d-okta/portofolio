@@ -86,7 +86,8 @@
           await Promise.all(sheet.getAnimations({ subtree: true }).map(animation => animation.finished));
           const link = sheet.querySelector('.program-archive');
           if (link.hash !== ['#web', '#app', '#game'][index]) throw Error('Wrong project archive');
-          for (const target of [sheet.querySelector('.program-preview'), link]) {
+          if (link.hash === '#game' && sheet.querySelectorAll('a.game-shot').length !== 3) throw Error('BlockDown needs three selectable screens');
+          for (const target of sheet.querySelectorAll('a')) {
             const r = target.getBoundingClientRect();
             if (!target.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) throw Error('Selected project links must be reachable');
           }

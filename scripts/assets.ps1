@@ -44,6 +44,9 @@ $shots = [ordered]@{
   'balung-wesi'    = "$G\com.nusavision.gatotkaca.png"
   'sky-blitz'      = 'D:\Code\opencode\diandra\game_pesawat\playstore-assets\screenshot-1.png'
   'blockdown'      = 'D:\Code\opencode\block-down\undefined\04-game-main.png'
+  'blockdown-modes' = 'D:\Code\opencode\block-down\undefined\02-menu-terbuka.png'
+  'blockdown-stack' = 'D:\Code\opencode\block-down\undefined\05-game-stack.png'
+  'blockdown-pause' = 'D:\Code\opencode\block-down\undefined\06-pause.png'
   # ui/ux
   'cetak-emas'     = 'D:\Code\opencode\diandra\web_cetak-varian-emas\presentasi-varian\emas\tema-utama\beranda-desktop-layar.png'
   'cetak-monokrom' = 'D:\Code\opencode\diandra\web_cetak-varian-monokrom\presentasi-varian\monokrom\tema-utama\beranda-desktop-layar.png'

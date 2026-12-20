@@ -68,6 +68,23 @@ export function videoCard(p: Project, cls = '') {
 
 const of = (f: Field) => projects.filter((p) => p.fields.includes(f));
 
+function blockdownPreview() {
+  const screens = [
+    ['modes', 'Pilihan mode', 'Mode selection'],
+    ['stack', 'Papan permainan', 'Game board'],
+    ['pause', 'Jeda permainan', 'Pause menu'],
+  ];
+  return `<div class="program-preview">
+    <div class="program-frame game-spread">${screens.map(([file, id, en]) => `
+      <a class="game-shot" href="/img/blockdown-${file}.webp" target="_blank" rel="noopener">
+        <img src="/img/blockdown-${file}.webp" alt="" width="739" height="1600" decoding="async">
+        <span class="sr-only">${t({ id: `Perbesar: ${id}`, en: `Enlarge: ${en}` })}</span>
+      </a>`).join('')}
+    </div>
+    <small class="game-hint">${t({ id: 'Pilih gambar untuk memperbesar.', en: 'Select an image to enlarge it.' })}</small>
+  </div>`;
+}
+
 function programmingIndex() {
   const entries = [
     ['web', 'iamta-3d', 'Web', 'Web'],
@@ -81,13 +98,12 @@ function programmingIndex() {
     return `<input class="program-choice sr-only" type="radio" name="program-project" id="choose-${category}" aria-controls="sheet-${category}" ${index === 0 ? 'checked' : ''}>
     <label for="choose-${category}" class="program-tab"><small aria-hidden="true">${number}</small>${t({ id: label, en: english })}<span class="sr-only">: ${esc(project.title)}</span></label>
     <article class="program-entry" id="sheet-${category}" aria-labelledby="sheet-title-${category}">
-      <a class="program-preview" href="/img/${project.img}.webp" target="_blank" rel="noopener">
-        <span class="program-frame${project.tall ? ' program-pair' : ''}">
-          ${project.tall ? '<img src="/img/blockdown-menu.webp" alt="" width="739" height="1600" decoding="async">' : ''}
-          <img src="/img/${project.img}.webp" alt="" width="${project.tall ? 739 : 1366}" height="${project.tall ? 1600 : 850}" decoding="async">
+      ${id === 'blockdown' ? blockdownPreview() : `<a class="program-preview" href="/img/${project.img}.webp" target="_blank" rel="noopener">
+        <span class="program-frame">
+          <img src="/img/${project.img}.webp" alt="" width="1366" height="850" decoding="async">
         </span>
         <span class="program-enlarge">${t({ id: 'Perbesar gambar', en: 'Enlarge image' })}<span class="sr-only">: ${esc(project.title)}</span></span>
-      </a>
+      </a>`}
       <div class="program-caption">
         <span class="program-position" aria-hidden="true">${number} <small>/ 03</small></span>
         <h4 id="sheet-title-${category}">${esc(project.title)}</h4>

@@ -774,7 +774,12 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .poster-wall .graphic-print:is([href$="black-broadcast.webp"], [href$="smekten-16.webp"]) { z-index: 1; }
 .poster-wall .graphic-caption { position: absolute; inset: 0; padding: 0; clip-path: inset(50%); overflow: hidden; }
 .poster-wall .graphic-print:is(:hover,:focus-visible) { z-index: 2; }
-.graphic-print:is(:hover,:focus-visible) img { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Chrome rounds fractional outlines up. Scale the border independently of the artwork. */
+.graphic-print:hover .graphic-mount::after {
+  content: ''; position: absolute; inset: 0; width: 200%; height: 200%; pointer-events: none;
+  border: 1px solid var(--accent); transform-origin: top left; transform: scale(.5);
+}
+.graphic-print:focus-visible img { outline: 2px solid var(--accent); outline-offset: -2px; }
 .graphic-print:focus-visible { outline-color: transparent; }
 .is-choreographed .home-graphics .poster-stage { inset: 1.5rem var(--pad) 5.5rem; width: auto; }
 .poster-stage.is-revealing { display: grid; grid-template-rows: auto minmax(0,1fr); }
@@ -825,7 +830,7 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .graphic-series, .graphic-broadcast { column-count: 4; column-width: auto; }
 .graphic-collages { column-count: 2; column-width: auto; }
 .graphic-print { display: block; min-width: 0; text-decoration: none; cursor: zoom-in; }
-.graphic-mount { display: block; }
+.graphic-mount { display: block; position: relative; overflow: hidden; }
 @media (max-width: 800px) {
   .graphic-collages { column-count: 1; }
   .graphic-grid .graphic-print:first-child { padding-top: 0; }

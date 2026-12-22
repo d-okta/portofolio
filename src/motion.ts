@@ -307,17 +307,24 @@ function posterSequence(stage: HTMLElement) {
   const space = wall.parentElement!;
   const prints = [...wall.querySelectorAll<HTMLElement>('.graphic-print')];
   const front = prints.filter(el => el.matches('[href$="black-broadcast.webp"], [href$="smekten-16.webp"]'));
-  const stacked = () => space.clientHeight > space.clientWidth * 1.25;
-  const zoom = () => Math.min(space.clientWidth / (front[0].offsetWidth * (stacked() ? 1.35 : 2.32)),
-    space.clientHeight / (front[0].offsetHeight * (stacked() ? 2.28 : 1.22)));
+  const available = () => Math.min(space.clientHeight, innerHeight - 64 - space.offsetTop);
+  const gutter = () => parseFloat(getComputedStyle(wall).columnGap);
+  const stacked = () => available() > space.clientWidth * 1.25;
+  const width = () => Math.min(space.clientWidth / (stacked() ? 1.35 : 2.32),
+    available() / (stacked() ? 3.22 : 1.72));
   const tl = gsap.timeline();
   front.forEach((print, i) => {
     const side = i ? 1 : -1;
+    const img = print.querySelector('img')!;
+    const ratio = Number(img.getAttribute('height')) / Number(img.getAttribute('width'));
     tl.set(print, {
-      x: () => (wall.clientWidth - print.offsetWidth) / 2 - print.offsetLeft + side * print.offsetWidth * zoom() * (stacked() ? .12 : .55),
-      y: () => (wall.clientHeight - print.offsetHeight) / 2 - print.offsetTop + side * print.offsetHeight * zoom() * (stacked() ? .54 : .08),
-      scale: zoom,
-    }, 0).to(print, { x: 0, y: () => side * print.offsetHeight * .055, scale: 1, ease: 'power2.inOut', duration: 2.25 }, 1.1);
+      x: () => (wall.clientWidth - print.offsetWidth) / 2 - print.offsetLeft + side * (stacked() ? width() * .12 : (width() + gutter()) / 2),
+      y: () => {
+        const shift = stacked() ? (width() * ratio + gutter()) / 2 : width() * .11;
+        return (available() - print.offsetHeight) / 2 - print.offsetTop + side * shift;
+      },
+      scale: () => width() / parseFloat(getComputedStyle(print).width),
+    }, 0).to(print, { x: 0, y: 0, scale: 1, ease: 'power2.inOut', duration: 2.25 }, 1.1);
   });
   const others = prints.filter(el => !front.includes(el));
   tl.set(others, {
@@ -337,18 +344,23 @@ function introSequence(lenis: Lenis) {
   let shuffle: ReturnType<typeof introShuffle> | undefined;
   const filmStage = sequence.querySelector<HTMLElement>('.film-stage')!;
   const posters = sequence.querySelector<HTMLElement>('.poster-stage')!;
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 520px) and (max-width: 900px), (prefers-reduced-motion: no-preference) and (min-height: 520px) and (max-height: 699px)', () => {
-    const resetFilms = filmSequence(filmStage, lenis);
+  const compact = gsap.matchMedia();
+  const flow = '(prefers-reduced-motion: no-preference) and ((max-width: 900px) or (max-height: 699px))';
+  compact.add(`${flow} and (min-height: 520px)`, () => filmSequence(filmStage, lenis));
+  compact.add(`${flow} and (min-height: 568px)`, () => {
     const reveal = posterSequence(posters);
+    // On short phones, let the title leave as the wall fills the available height.
+    reveal.to(posters.children, { y: () => Math.min(0, innerHeight - 64 - posters.offsetHeight), duration: 1.4 }, 1.7);
     const st = ScrollTrigger.create({ trigger: posters.parentElement!, animation: reveal, start: 'top bottom', end: 'bottom 125%', scrub: true, invalidateOnRefresh: true });
     const focus = (event: FocusEvent) => {
       if (event.target instanceof Element && event.target.matches('.graphic-print:focus-visible') && st.progress < 1) {
         lenis.scrollTo(st.end, { immediate: true });
+      } else if (event.target instanceof Element && event.target.matches('.poster-header a:focus-visible') && event.target.getBoundingClientRect().top < 64) {
+        lenis.scrollTo(st.start + innerHeight - 64, { immediate: true });
       }
     };
     posters.addEventListener('focusin', focus);
     return () => {
-      resetFilms();
       posters.classList.remove('is-revealing');
       posters.removeEventListener('focusin', focus);
     };

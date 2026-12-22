@@ -177,6 +177,26 @@
         const visible = prints.filter(print => getComputedStyle(print).visibility === 'visible');
         if (visible.length !== count) throw Error(`Expected ${count} prints, found ${visible.length}`);
         if (count === 36 && new Set(visible.map(print => Math.round(print.firstElementChild.getBoundingClientRect().top))).size < 10) throw Error('Poster positions should be staggered');
+        if (count === 36) {
+          const gap = parseFloat(getComputedStyle(stage.querySelector('.poster-wall')).columnGap);
+          const columns = new Map();
+          for (const print of visible) {
+            const image = print.querySelector('img');
+            await image.decode();
+            const rect = image.getBoundingClientRect();
+            if (Math.abs(rect.height - rect.width * image.naturalHeight / image.naturalWidth) > .1) throw Error(`Frame does not match ${print.href}`);
+            if (!columns.has(rect.left)) columns.set(rect.left, []);
+            columns.get(rect.left).push(rect);
+          }
+          let right;
+          for (const column of [...columns.values()].sort((a, b) => a[0].left - b[0].left)) {
+            if (right !== undefined && Math.abs(column[0].left - right - gap) > .1) throw Error('Uneven horizontal poster gap');
+            right = column[0].right;
+            for (let i = 1; i < column.length; i++) {
+              if (Math.abs(column[i].top - column[i - 1].bottom - gap) > .1) throw Error('Uneven vertical poster gap');
+            }
+          }
+        }
         for (const print of visible) {
           const r = print.getBoundingClientRect();
           if (r.width < 44 || r.height < 44 || !print.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) {

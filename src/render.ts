@@ -416,23 +416,45 @@ const smekten: Print[] = [
   ['smekten-22', 'Hari Lahir Pancasila', 'Pancasila Day'],
   ['smekten-23', 'Lomba menghias tumpeng', 'Tumpeng decorating contest'],
 ];
+// Thumbnail dimensions reserve the layout before lazy images load and before ScrollTrigger measures it.
+function printSize(print: Print) {
+  if (print === panorama || collages.includes(print)) return [720, 320];
+  const file = print[0];
+  if (file === 'bc-terima-kasih' || file === 'bc-pengurus') return [324, 720];
+  if (broadcast.includes(print) || file === 'donor-darah' || file === 'jurnalistik') return [405, 720];
+  if (file === 'character-building') return [576, 720];
+  if (file === 'media-crew') return [454, 720];
+  return [smekten.includes(print) || file === 'tahun-baru' ? 540 : 509, 720];
+}
+
 function graphicPrint(print: Print, featured = false) {
   const [file, id, en] = print;
+  const [width, height] = printSize(print);
   const path = `/img/graphics/${file}`;
-  return `<a class="graphic-print" href="${path}.webp" target="_blank" rel="noopener" data-graphic${print === panorama || collages.includes(print) ? ' data-wide' : ''}>
-    <span class="graphic-mount"><img src="${path}-small.webp" alt="" ${featured ? `srcset="${path}-small.webp 720w, ${path}.webp 2400w" sizes="(min-width: 48rem) 54vw, 100vw" fetchpriority="high" width="720" height="320"` : 'loading="lazy"'} decoding="async"></span>
+  return `<a class="graphic-print" href="${path}.webp" target="_blank" rel="noopener" data-graphic${width > height ? ' data-wide' : ''}>
+    <span class="graphic-mount"><img src="${path}-small.webp" alt="" width="${width}" height="${height}" ${featured ? `srcset="${path}-small.webp 720w, ${path}.webp 2400w" sizes="(min-width: 48rem) 54vw, 100vw" fetchpriority="high"` : 'loading="lazy"'} decoding="async"></span>
     <span class="graphic-caption"><span class="graphic-name">${t({ id, en })}</span></span></a>`;
 }
 
 function posterWall() {
   const prints = new Map([...posters, ...smekten, ...collages, ...broadcast, panorama].map(print => [print[0], print]));
-  const order = [
-    'character-building', 'shimeko-feed', 'smekten-18', 'bc-idul-fitri', 'bc-pengurus', 'network-cabling', 'smekten-6', 'tahun-baru', 'es-lumut',
-    'tourism', 'smekten-20', 'donor-darah', 'black-broadcast', 'smekten-16', 'bc-makrab', 'shimeko', 'fishery', 'smekten-1',
-    'smekten-5', 'bc-kartini', 'smekten-panorama', 'media-crew', 'smekten-21', 'bc-ramadan', 'livestock', 'smekten-23', 'bc-buruh',
-    'warung-print', 'smekten-2', 'usk-wisata', 'bc-terima-kasih', 'smekten-7', 'smekten-19', 'jurnalistik', 'hasna-akbar', 'smekten-22',
+  const columns = [
+    [['bc-kartini', 'smekten-18', 'smekten-5'], ['smekten-1', 'bc-makrab', 'smekten-21', 'smekten-6']],
+    [['es-lumut', 'black-broadcast', 'bc-pengurus'], ['media-crew', 'donor-darah', 'smekten-22']],
+    [['shimeko-feed', 'network-cabling', 'tourism', 'usk-wisata', 'fishery'], ['hasna-akbar', 'character-building', 'livestock', 'smekten-panorama']],
+    [['smekten-23', 'shimeko', 'smekten-20', 'bc-ramadan'], ['smekten-2', 'smekten-16', 'bc-terima-kasih']],
+    [['smekten-7', 'jurnalistik', 'bc-buruh'], ['warung-print', 'bc-idul-fitri', 'tahun-baru', 'smekten-19']],
   ];
-  return order.map(file => graphicPrint(prints.get(file)!)).join('\n');
+  const stack = (files: string[], content: string) => {
+    const ratio = files.reduce((sum, file) => {
+      const [w, h] = printSize(prints.get(file)!);
+      return sum + h / w;
+    }, 0);
+    return `<div class="poster-column" style="--ratio:${ratio.toFixed(5)};--gaps:${files.length - 1}">${content}</div>`;
+  };
+  return columns.map(pair => stack(pair.flat(), pair.map(files =>
+    stack(files, files.map(file => graphicPrint(prints.get(file)!)).join(''))
+  ).join(''))).join('\n');
 }
 
 const pages = [

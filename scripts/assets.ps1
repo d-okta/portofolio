@@ -73,6 +73,11 @@ foreach ($k in $shots.Keys) {
 }
 
 # Foto profil
+$intro = "$root\media-src\intro-portrait.png"
+foreach ($width in 640,1122) {
+  ffmpeg -nostdin -v error -y -i $intro -map_metadata -1 -vf "scale=${width}:-2:flags=lanczos" -frames:v 1 -c:v libwebp -quality 88 "$img\intro-portrait-$width.webp"
+  if ($LASTEXITCODE) { throw 'Intro portrait export failed' }
+}
 $portrait = "$root\media-src\portrait.png"
 ffmpeg -v error -y -i $portrait -vf 'scale=640:-2' -c:v libwebp -quality 82 "$img\portrait-640.webp"
 ffmpeg -v error -y -i $portrait -c:v libwebp -quality 82 "$img\portrait-1120.webp"

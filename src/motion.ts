@@ -45,6 +45,15 @@ export function init() {
     background();
     featuredPan(lenis);
     timeline();
+    // Pin spacers change the document positions after the browser follows a deep link.
+    if (location.hash === '#karya' || location.hash === '#kontak' || (location.hash === '#proyek' && !document.querySelector('.is-choreographed'))) {
+      const target = document.getElementById(location.hash.slice(1))!;
+      document.fonts.ready.then(() => requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        lenis.resize();
+        lenis.scrollTo(target, { immediate: true, offset: target.id === 'proyek' ? -64 : -80 });
+      }));
+    }
   }
 
   addEventListener('langchange', () => ScrollTrigger.refresh());
@@ -93,30 +102,73 @@ function designChapters() {
 
 // ---------- Beranda ----------
 
-// Preloader: nama + bilah kemajuan (font & gambar hero). Hanya di kunjungan pertama per sesi,
-// berikutnya diganti tirai pendek supaya tidak mengganggu.
+// The portrait moves from the greeting to its final position while the curtain opens.
 function preloader(lenis: Lenis): Promise<void> {
-  const el = document.querySelector<HTMLElement>('.loader');
-  const seen = sessionStorage.getItem('seen');
-  if (!el || seen || sessionStorage.getItem('curtain') !== null) {
-    el?.remove();
+  const el = document.querySelector<HTMLElement>('.loader')!;
+  const root = document.documentElement;
+  if (!root.classList.contains('is-loading')) {
+    el.remove();
     curtainIn();
     return Promise.resolve();
   }
-  sessionStorage.setItem('seen', '1');
+  try { sessionStorage.setItem('seen', '1'); } catch {}
+  lenis.scrollTo(0, { immediate: true });
   lenis.stop();
+  const content = $$('.skip, .site-header, main, footer');
+  content.forEach(node => node.inert = true);
+  const portrait = document.querySelector<HTMLImageElement>('.profile-portrait img')!;
+  const photo = el.querySelector<HTMLElement>('.loader-photo')!;
+  photo.append(portrait.cloneNode());
+  const value = el.querySelector('.loader-value')!;
   const bar = el.querySelector('.loader-bar span')!;
-  const names = el.querySelectorAll('.loader-name span');
-  gsap.from(names, { yPercent: 100, duration: 1, ease, stagger: 0.08 });
-  const ready = Promise.all([document.fonts.ready, new Promise((r) => (document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true })))]);
-  const min = new Promise((r) => setTimeout(r, 1100));
-  gsap.to(bar, { scaleX: 0.85, duration: 1.1, ease: 'power2.out' });
-  return Promise.all([ready, min]).then(() => new Promise<void>((done) => {
-    gsap.timeline({ onComplete: () => { el.remove(); lenis.start(); } })
-      .to(bar, { scaleX: 1, duration: 0.3 })
-      .to(el, { yPercent: -100, duration: 1, ease: 'expo.inOut' })
-      .add(done, '-=0.55');
-  }));
+  const skip = el.querySelector<HTMLButtonElement>('.loader-skip')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  return new Promise(resolve => {
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    const tl = gsap.timeline();
+    const finish = () => {
+      if (events.signal.aborted) return;
+      events.abort();
+      clearTimeout(timeout);
+      tl.progress(1, true).kill();
+      history.scrollRestoration = 'auto';
+      root.classList.remove('is-loading');
+      el.remove();
+      content.forEach(node => node.inert = false);
+      lenis.start();
+      resolve();
+    };
+    const timeout = window.setTimeout(finish, 5000);
+    skip.addEventListener('click', finish, options);
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') finish(); }, options);
+    reduced.addEventListener('change', finish, options);
+    tl.fromTo('.loader-word > span', { y: 0, yPercent: 110 }, { yPercent: 0, duration: .72, ease }, 0)
+      .to(photo, { clipPath: 'inset(19% 0% 67%)', duration: .45, ease: 'power3.out' }, .1)
+      .to(photo, { clipPath: 'inset(0% 0% 0%)', duration: .52, ease: 'power3.inOut' }, .45);
+    const assets = [portrait.decode(), ...[400, 500, 600].map(weight => document.fonts.load(`${weight} 1em "General Sans"`))];
+    let loaded = 0;
+    const progress = () => {
+      if (events.signal.aborted) return;
+      const fraction = ++loaded / assets.length;
+      tl.to(bar, { scaleX: fraction, ease: 'none', duration: .25 }, Math.max(tl.time(), fraction - .25))
+        .to(value, { textContent: 100 * fraction, snap: { textContent: 1 }, duration: .25, ease: 'none' }, '<');
+    };
+    Promise.all(assets.map(asset => asset.then(progress, progress))).then(() => {
+      if (events.signal.aborted) return;
+      const target = portrait.getBoundingClientRect();
+      photo.style.aspectRatio = `${target.width} / ${target.height}`;
+      const origin = photo.getBoundingClientRect();
+      const exit = Math.max(1.12, tl.duration());
+      tl.to('.loader-word > span', { yPercent: -115, duration: .54, ease: 'power3.in' }, exit)
+        .to('.loader-footer, .loader-skip', { autoAlpha: 0, duration: .25 }, exit)
+        .to('.loader-panels i', { scaleY: 0, duration: .78, ease: 'expo.inOut', stagger: .07 }, exit + .24)
+        .to(photo, { x: target.left - origin.left, y: target.top - origin.top, scaleX: target.width / origin.width, scaleY: target.height / origin.height, transformOrigin: '0 0', ease: 'expo.inOut', duration: 1.04 }, exit + .1)
+        .from('.profile-title > span > span', { yPercent: 118, stagger: .1, duration: .8, ease }, exit + .57)
+        .from('.profile .hero-status, .profile-bio, .profile .hero-cta, .profile-portrait figcaption', { opacity: 0, y: 18, stagger: .06, duration: .52, ease }, exit + .81)
+        .eventCallback('onComplete', finish);
+    });
+  });
 }
 
 // Karya pilihan: panel di-pin lalu digeser ke samping; penghitung 01/06 ikut berubah.
@@ -346,6 +398,11 @@ function introSequence(lenis: Lenis) {
   const posters = sequence.querySelector<HTMLElement>('.poster-stage')!;
   const compact = gsap.matchMedia();
   const flow = '(prefers-reduced-motion: no-preference) and ((max-width: 900px) or (max-height: 699px))';
+  compact.add(flow, () => {
+    gsap.timeline({ scrollTrigger: { trigger: '.hero-preview', start: 'top bottom', end: 'center 80%', scrub: true } })
+      .from('.hero-preview', { yPercent: 12, duration: .86, ease: 'power2.out' })
+      .from('.hero-preview > :is(a, .hero-film)', { opacity: 0, stagger: .12, ease: 'power2.out' }, 0);
+  });
   compact.add(`${flow} and (min-height: 520px)`, () => filmSequence(filmStage, lenis));
   compact.add(`${flow} and (min-height: 568px)`, () => {
     const reveal = posterSequence(posters);
@@ -373,60 +430,66 @@ function introSequence(lenis: Lenis) {
     const copy = fields.map((f) => [...f.querySelectorAll('.field-num, .field-copy')]);
     gsap.set(copy.flat(), { autoAlpha: 0, y: 24 });
     gsap.set('.manifesto', { autoAlpha: 0, y: 40 });
-    const sectionAt = [5.05, 6.2, 7.35, 8.65];
-    const filmStart = 9.55;
+    const deckAt = 1.65;
+    const sectionAt = [5.05, 6.2, 7.35, 8.65].map(t => t + deckAt);
+    const filmStart = deckAt + 9.55;
     const filmEnd = filmStart + filmStage.querySelectorAll('.film-set').length * filmBeat;
-    const fieldAt = [4, 9.1, filmEnd];
+    const fieldAt = [deckAt + 4, deckAt + 9.1, filmEnd];
     const reveal = posterSequence(posters);
     const posterStart = filmEnd + .3;
-    const readAt = [3.2, sectionAt[0], filmStart + filmFocus, posterStart + reveal.duration()];
+    const readAt = [deckAt + 3.2, sectionAt[0], filmStart + filmFocus, posterStart + reveal.duration()];
     const introDuration = readAt[3] + 1.05;
     const gallery = fields[1].querySelector<HTMLElement>('.study-gallery')!;
     const projects = [...gallery.querySelectorAll<HTMLInputElement>('[name="study-project"]')];
     const sections = [...gallery.querySelectorAll<HTMLElement>('.study-steps')].map(group => [...group.querySelectorAll('input')]);
     let active = projects.findIndex(project => project.checked);
     const syncSection = (time: number) => {
-      fields[0].classList.toggle('is-presenting', time >= 2.9);
-      fields[1].classList.toggle('is-presenting', time >= 4.62);
+      const stacked = time >= deckAt - .2 && time < deckAt + .25;
+      if (!stacked && sequence.classList.contains('is-stacked')) shuffle?.reset();
+      sequence.classList.toggle('is-stacked', stacked);
+      fields[0].classList.toggle('is-presenting', time >= deckAt + 2.9);
+      fields[1].classList.toggle('is-presenting', time >= deckAt + 4.62);
       const current = sectionAt.reduce((index, at, i) => time >= at - .25 ? i : index, 0);
       if (!sections[active][current].checked) sections[active][current].checked = true;
     };
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut' },
-      onUpdate() {
-        const stacked = this.time() < .25;
-        if (!stacked && sequence.classList.contains('is-stacked')) shuffle?.reset();
-        sequence.classList.toggle('is-stacked', stacked);
-        syncSection(this.time());
-      },
+      onUpdate() { syncSection(this.time()); },
       scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * .608 * introDuration}`, pin: stage, scrub: true, invalidateOnRefresh: true,
         onRefresh: st => syncSection(st.animation!.time()),
       },
     });
+    tl.to('.profile-copy', { y: -80, clipPath: 'inset(0 0 100% 0)', autoAlpha: 0, duration: .74 }, .08)
+      .to('.profile-portrait', { scale: .66, clipPath: 'inset(0% 0% 100% 0%)', autoAlpha: 0, duration: 1 }, .16)
+      .fromTo('.hero-text', { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8 }, .54)
+      .fromTo('.intro-guide', { autoAlpha: 0 }, { autoAlpha: 1, duration: .4 }, .95);
     media.forEach((m, i) => {
       const offset = i - (media.length - 1) / 2;
       const tilt = [8, -4, 3, -6][i];
       const shift = [.012, -.035, .03, -.008][i];
       const [spreadX, spreadY] = [[.20, .20], [.78, .18], [.24, .77], [.81, .75]][i];
       tl.fromTo(m, {
+        x: () => stage.clientWidth * .75 - m.offsetLeft - m.offsetWidth / 2,
+        y: () => stage.clientHeight, scale: .36, rotation: 0, autoAlpha: 0,
+      }, {
         x: () => stage.clientWidth * (.75 + shift) - m.offsetLeft - m.offsetWidth / 2,
         y: () => stage.clientHeight * (.5 + offset * .085) - m.offsetTop - m.offsetHeight / 2,
-        scale: () => Math.min(.58, .55 * stage.clientWidth / stage.clientHeight), rotation: tilt, autoAlpha: 1,
-      }, {
+        scale: () => Math.min(.58, .55 * stage.clientWidth / stage.clientHeight), rotation: tilt, autoAlpha: 1, duration: .78,
+      }, .4 + i * .09).to(m, {
         x: () => stage.clientWidth * spreadX - m.offsetLeft - m.offsetWidth / 2,
         y: () => stage.clientHeight * spreadY - m.offsetTop - m.offsetHeight / 2,
         scale: () => Math.min(.38, 1.1 * stage.clientHeight / stage.clientWidth), rotation: tilt * .6, duration: 1.2,
-      }, .25);
+      }, deckAt + .25);
     });
-    tl.to('.hero-text', { y: -60, autoAlpha: 0, duration: .6 }, .25)
-      .to('.manifesto', { autoAlpha: 1, y: 0, duration: .48 }, .99)
-      .to('.manifesto', { autoAlpha: 0, y: -40, duration: .55 }, 2)
-       .to(media.slice(1), { x: () => innerWidth * .6, autoAlpha: 0, duration: .7, stagger: .1 }, 2.1)
-      .to(media[0], { autoAlpha: 0, duration: .42 }, 2.1)
-      .to(copy[0], { autoAlpha: 1, y: 0, duration: .6 }, 2.55)
+    tl.to('.hero-text', { y: -60, autoAlpha: 0, duration: .6 }, deckAt + .25)
+      .to('.manifesto', { autoAlpha: 1, y: 0, duration: .48 }, deckAt + .99)
+      .to('.manifesto', { autoAlpha: 0, y: -40, duration: .55 }, deckAt + 2)
+      .to(media.slice(1), { x: () => innerWidth * .6, autoAlpha: 0, duration: .7, stagger: .1 }, deckAt + 2.1)
+      .to(media[0], { autoAlpha: 0, duration: .42 }, deckAt + 2.1)
+      .to(copy[0], { autoAlpha: 1, y: 0, duration: .6 }, deckAt + 2.55)
       .fromTo(fields[0].querySelectorAll('#sheet-game .program-preview'), {
         clipPath: 'polygon(0 0, 0 0, -18% 100%, 0 100%)',
-      }, { clipPath: 'polygon(0 0, 118% 0, 100% 100%, 0 100%)', duration: .6 }, 2.55);
+      }, { clipPath: 'polygon(0 0, 118% 0, 100% 100%, 0 100%)', duration: .6 }, deckAt + 2.55);
     fields.slice(1).forEach((_, i) => {
       const at = fieldAt[i];
       tl.to(copy[i], { autoAlpha: 0, y: -24, duration: .4 }, at)
@@ -440,9 +503,12 @@ function introSequence(lenis: Lenis) {
     });
     tl.to('.intro-progress', { scaleX: 1, duration: introDuration, ease: 'none' }, 0);
     const resetFilms = filmSequence(filmStage, lenis, { timeline: tl, start: filmStart });
-    const seek = (time: number) => {
+    const seek = (time: number, animated = false) => {
       const st = tl.scrollTrigger!;
-      lenis.scrollTo(st.start + (st.end - st.start) * time / tl.duration(), { immediate: true });
+      lenis.scrollTo(st.start + (st.end - st.start) * time / tl.duration(), animated ? {
+        duration: 1.4, easing: (t: number) => (1 - Math.cos(Math.PI * t)) / 2,
+        onComplete: () => document.getElementById('hero-title')!.focus({ preventScroll: true }),
+      } : { immediate: true });
       ScrollTrigger.update();
     };
     const selectSection = (event: Event) => {
@@ -453,10 +519,19 @@ function introSequence(lenis: Lenis) {
         seek(sectionAt[0]);
       } else seek(sectionAt[Number(input.value)]);
     };
+    if (location.hash === '#proyek') requestAnimationFrame(() => { if (tl.scrollTrigger) seek(deckAt); });
     gallery.addEventListener('change', selectSection);
     // Hidden pinned panels are absent from the browser's tab order.
     const tabBetweenFields = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' || !(event.target instanceof Element)) return;
+      const contact = stage.querySelector<HTMLElement>('.profile [href="#kontak"]')!;
+      const work = stage.querySelector<HTMLElement>('.hero [href="#karya"]')!;
+      if ((!event.shiftKey && event.target === contact) || (event.shiftKey && event.target === work)) {
+        event.preventDefault();
+        seek(event.shiftKey ? 0 : deckAt);
+        (event.shiftKey ? contact : work).focus({ preventScroll: true });
+        return;
+      }
       const archive = fields[0].querySelector<HTMLElement>('.program-choice:checked + label + article .program-archive')!;
       const current = projects[active];
       const lastStudyLink = fields[1].querySelector<HTMLElement>('.study-project:has(:checked) + .study-panel .study-links a:last-child')!;
@@ -497,9 +572,12 @@ function introSequence(lenis: Lenis) {
       return handler;
     });
     const anchor = (e: MouseEvent) => {
-      if (!(e.target instanceof Element) || !e.target.closest('a[href="#bidang"]')) return;
+      if (!(e.target instanceof Element) || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest<HTMLAnchorElement>('a[href="#bidang"], a[href="#proyek"]');
+      if (!link) return;
       e.preventDefault();
       e.stopPropagation();
+      if (link.hash === '#proyek') return seek(deckAt, true);
       seek(readAt[0]);
       fields[0].querySelector<HTMLElement>('.program-choice:checked')!.focus({ preventScroll: true });
     };
@@ -533,9 +611,12 @@ function introSequence(lenis: Lenis) {
 const curtain = () => document.querySelector<HTMLElement>('.curtain')!;
 
 function curtainIn() {
-  const label = sessionStorage.getItem('curtain');
+  let label;
+  try {
+    label = sessionStorage.getItem('curtain');
+    sessionStorage.removeItem('curtain');
+  } catch { return; }
   if (label === null) return;
-  sessionStorage.removeItem('curtain');
   const c = curtain();
   c.querySelector('.curtain-label')!.textContent = label;
   gsap.fromTo(c, { yPercent: 0, visibility: 'visible' }, { yPercent: -100, duration: 0.9, ease: 'expo.inOut', delay: 0.1, onComplete: () => gsap.set(c, { visibility: 'hidden' }) });

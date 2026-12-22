@@ -13,29 +13,55 @@
   <meta name="theme-color" content="#F2F2EE">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/general-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="/img/intro-portrait-1122.webp" imagesrcset="/img/intro-portrait-640.webp 640w, /img/intro-portrait-1122.webp 1122w" imagesizes="(max-width: 700px) 85vw, 40vw" fetchpriority="high">
   <script src="/boot.js"></script>
   <link rel="stylesheet" href="/src/styles.css">
 </head>
 <body data-page="home">
-<div class="loader" aria-hidden="true">
-  <div class="loader-name"><span>Diandra</span><span>Oktansyah</span></div>
-  <div class="loader-bar"><span></span></div>
+<div class="loader">
+  <div class="loader-panels" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <button type="button" class="loader-skip"><span lang="id">Lewati</span><span lang="en">Skip</span></button>
+  <div class="loader-greeting" aria-hidden="true">
+    <div class="loader-word"><span lang="id">Halo.</span><span lang="en">Hello.</span></div>
+    <div class="loader-photo"></div>
+  </div>
+  <div class="loader-footer">
+    <span role="status"><span lang="id">Memuat portofolio</span><span lang="en">Loading portfolio</span></span>
+    <span aria-hidden="true"><span class="loader-value">0</span>%</span>
+    <div class="loader-bar"><span></span></div>
+  </div>
 </div>
 <!--header:home-->
 <main id="main">
   <div class="intro-sequence">
   <div class="intro-stage">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-text">
+  <section class="profile" aria-labelledby="profile-title">
+    <div class="profile-copy">
       <p class="hero-status"><span class="dot" aria-hidden="true"></span><span lang="id">Terbuka untuk freelance</span><span lang="en">Available for freelance</span></p>
-      <h1 id="hero-title" class="display hero-title" data-split>Diandra<br>Oktansyah</h1>
+      <h1 id="profile-title" class="display profile-title" tabindex="-1"><span><span>Diandra</span></span> <span><span>Oktansyah<span class="brand-period">.</span></span></span></h1>
+      <p class="profile-bio">
+        <span lang="id">Saya belajar Rekayasa Perangkat Lunak di SMK Negeri 10 Surabaya. Di luar kelas, saya membuat aplikasi dan menyunting serial <em>Wani Piro</em>.</span>
+        <span lang="en">I study software engineering at SMK Negeri 10 Surabaya. Outside class, I build apps and edit the series <em>Wani Piro</em>.</span>
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-accent" href="#proyek" data-magnetic><span class="roll"><span lang="id">Lihat karya</span><span lang="en">See the work</span></span></a>
+        <a class="btn btn-ghost" href="#kontak" data-magnetic><span class="roll"><span lang="id">Kontak</span><span lang="en">Contact</span></span></a>
+      </div>
+    </div>
+    <figure class="profile-portrait">
+      <img src="/img/intro-portrait-1122.webp" srcset="/img/intro-portrait-640.webp 640w, /img/intro-portrait-1122.webp 1122w" sizes="(max-width: 700px) 85vw, 40vw" width="1122" height="1402" fetchpriority="high" alt="Diandra Oktansyah Satria Mandala">
+      <figcaption>Diandra Oktansyah Satria Mandala</figcaption>
+    </figure>
+  </section>
+  <section class="hero" id="proyek" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <h2 id="hero-title" class="display hero-title" tabindex="-1"><span lang="id">Empat<br>bidang<span class="brand-period">.</span></span><span lang="en">Four<br>disciplines<span class="brand-period">.</span></span></h2>
       <p class="hero-sub">
         <span lang="id">Saya membuat web, aplikasi, dan game, merancang antarmuka dan poster, serta menyunting video.</span>
         <span lang="en">I build websites, apps, and games, design interfaces and posters, and edit videos.</span>
       </p>
       <div class="hero-cta">
-        <a class="btn btn-accent" href="#karya" data-magnetic><span class="roll"><span lang="id">Lihat karya</span><span lang="en">See the work</span></span></a>
-        <a class="btn btn-ghost" href="#kontak" data-magnetic><span class="roll"><span lang="id">Kontak</span><span lang="en">Contact</span></span></a>
+        <a class="btn btn-accent" href="#karya" data-magnetic><span class="roll"><span lang="id">Karya pilihan</span><span lang="en">Selected projects</span></span></a>
         <a class="hero-gallery-link" href="/desain-grafis/" data-curtain="Desain Grafis" data-curtain-en="Graphic Design"><span lang="id">Desain Grafis</span><span lang="en">Graphic Design</span></a>
       </div>
     </div>
@@ -60,7 +86,7 @@
     <h2 id="fields-title" class="sr-only"><span lang="id">Empat bidang</span><span lang="en">Four disciplines</span></h2>
     <div class="fields-track">
       <article class="field programming-index" aria-labelledby="programming-title">
-        <a class="field-media" href="/programming/" data-caption="Programming / APBP" data-curtain="Programming" data-cursor="Buka|Open" aria-label="Programming"><img src="/img/apbp.webp" alt="" width="1366" height="850" fetchpriority="high"></a>
+        <a class="field-media" href="/programming/" data-caption="Programming / APBP" data-curtain="Programming" data-cursor="Buka|Open" aria-label="Programming"><img src="/img/apbp.webp" alt="" width="1366" height="850"></a>
         <div class="field-copy">
           <h3 id="programming-title"><span aria-hidden="true">01</span>Programming</h3>
           <fieldset class="program-gallery"><legend class="sr-only"><span lang="id">Pilih proyek Programming</span><span lang="en">Choose a programming project</span></legend><div class="program-sheets"><!--programming:index--></div></fieldset>

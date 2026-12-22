@@ -1,14 +1,27 @@
-// Run in the browser console on the desktop home page, with the pointer outside the stack.
+// Run at the top of Beranda after the loader closes, with the pointer outside the stack.
 (async () => {
   const deck = document.querySelector('.shuffle-deck');
   if (!deck) throw Error('Open Beranda on a desktop with motion enabled.');
+  const stage = document.querySelector('.is-choreographed .intro-stage');
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const startY = scrollY;
+  const profile = document.querySelector('.profile');
+  if (!profile.querySelector('img').naturalWidth || profile.getBoundingClientRect().top < 63) throw Error('The portrait should introduce the portfolio');
+  if (stage && getComputedStyle(stage.querySelector('.field-media')).visibility !== 'hidden') throw Error('Project previews appeared before the introduction');
+  profile.querySelector('[href="#proyek"]').click();
+  const entered = performance.now();
+  while (stage ? document.activeElement.id !== 'hero-title' : Math.abs(document.querySelector('#proyek').getBoundingClientRect().top - 64) > .5) {
+    if (performance.now() - entered > 3500) throw Error('Lihat karya did not reach the project stack');
+    await frame();
+  }
+  await frame(); await frame();
+  const deckY = scrollY;
   const cards = [...deck.querySelectorAll(':scope > :is(.field, a, .hero-film)')];
   const faces = cards.map(card => card.querySelector('.field-media') || card);
   const bounds = () => faces.map(face => face.getBoundingClientRect());
   const stack = bounds();
   if (Math.max(...stack.map(r => r.left)) >= Math.min(...stack.map(r => r.right)) ||
       Math.max(...stack.map(r => r.top)) >= Math.min(...stack.map(r => r.bottom))) throw Error('The opening cards no longer overlap at a common point');
-  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
   const move = (x, y) => document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse' }));
   for (const [index, card] of cards.entries()) {
     const face = faces[index];
@@ -60,11 +73,9 @@
     }
   }
   console.log(`All ${cards.length} previews shuffle and return. Layer changes occur only at clearance.`);
-  const stage = document.querySelector('.is-choreographed .intro-stage');
   if (stage) {
-    const startY = scrollY;
     try {
-      scrollTo(0, innerHeight * .98);
+      scrollTo(0, deckY + innerHeight * .98);
       await frame(); await frame();
       const title = document.querySelector('.manifesto-text').getBoundingClientRect(), area = stage.getBoundingClientRect();
       const [a, b, c, d] = bounds();
@@ -72,7 +83,7 @@
           Math.max(a.bottom, b.bottom) >= title.top || Math.min(c.top, d.top) <= title.bottom || a.right >= b.left || c.right >= d.left) {
         throw Error('Manifesto needs a centered heading between two separated pairs of cards');
       }
-      scrollTo(0, innerHeight * 1.97);
+      scrollTo(0, deckY + innerHeight * 1.97);
       await frame(); await frame();
       const choices = [...stage.querySelectorAll('.program-choice')];
       const initialChoice = choices.find(choice => choice.checked);
@@ -113,7 +124,7 @@
       const designs = [...stage.querySelectorAll('[name="study-project"]')];
       const original = designs.find(input => input.checked);
       if (designs.length !== 5) throw Error('Five website designs expected');
-      scrollTo(0, innerHeight * 3.14);
+      scrollTo(0, deckY + innerHeight * 3.14);
       await frame(); await frame();
       try {
         for (const design of designs) {
@@ -150,7 +161,7 @@
       const groups = [...film.querySelectorAll('.film-set')];
       if (groups.length !== 5 || film.querySelectorAll('.film-shot').length !== 14) throw Error('Missing film previews');
       for (const i of [0, 1, 2, 3, 4, 3, 2, 1, 0]) {
-        scrollTo(0, innerHeight * .608 * (10.63 + i * 1.95));
+        scrollTo(0, deckY + innerHeight * .608 * (10.63 + i * 1.95));
         await frame(); await frame();
         const title = film.querySelector('h3').getBoundingClientRect();
         const area = film.getBoundingClientRect();
@@ -166,7 +177,7 @@
       }
       const prints = [...stage.querySelectorAll('.poster-wall a')];
       for (const [time, count] of [[20.5, 2], [22.1, null], [23.6, 36], [20.5, 2]]) {
-        scrollTo(0, innerHeight * .608 * time);
+        scrollTo(0, deckY + innerHeight * .608 * time);
         await frame(); await frame();
         for (const el of stage.querySelectorAll('.poster-wall :is(.graphic-print, .graphic-mount, img)')) {
           const style = getComputedStyle(el);
@@ -205,5 +216,5 @@
         }
       }
     } finally { scrollTo(0, startY); }
-  }
+  } else scrollTo(0, startY);
 })();

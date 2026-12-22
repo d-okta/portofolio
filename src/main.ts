@@ -257,4 +257,8 @@ for (const r of $$('.roll')) {
 }
 
 // ---------- Gerak ----------
-if (motion) import('./motion').then((m) => m.init());
+if (motion) import('./motion').then((m) => m.init()).catch(error => {
+  root.classList.remove('motion', 'is-loading');
+  for (const el of $$<HTMLElement>('.skip, .site-header, main, footer')) el.inert = false;
+  console.error(error);
+});

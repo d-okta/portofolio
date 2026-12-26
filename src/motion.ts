@@ -393,6 +393,18 @@ function posterSequence(stage: HTMLElement) {
 function introSequence(lenis: Lenis) {
   const sequence = document.querySelector<HTMLElement>('.intro-sequence');
   if (!sequence) return;
+  // Measure the stationary link so the tilted image cannot move its own pivot.
+  for (const link of $$('.profile-work')) {
+    link.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const r = link.getBoundingClientRect();
+      const x = gsap.utils.clamp(-1, 1, (e.clientX - r.left) * 2 / r.width - 1);
+      const y = gsap.utils.clamp(-1, 1, (e.clientY - r.top) * 2 / r.height - 1);
+      const inward = r.left + r.right < innerWidth ? -7 : 7;
+      link.style.setProperty('--tilt', `rotateX(${4 + 11 * y}deg) rotateY(${inward * (1 - Math.abs(x)) - 15 * x}deg)`);
+    });
+    link.addEventListener('pointerleave', () => link.style.removeProperty('--tilt'));
+  }
   let shuffle: ReturnType<typeof introShuffle> | undefined;
   const filmStage = sequence.querySelector<HTMLElement>('.film-stage')!;
   const posters = sequence.querySelector<HTMLElement>('.poster-stage')!;

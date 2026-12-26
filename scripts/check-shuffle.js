@@ -29,6 +29,13 @@
   for (const link of previews) {
     const r = link.getBoundingClientRect();
     if (!link.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) throw Error(`Unreachable opening preview: ${link.href}`);
+    const tilt = (clientX, clientY) => {
+      link.dispatchEvent(new PointerEvent('pointermove', { clientX, clientY, pointerType: 'mouse' }));
+      return new DOMMatrixReadOnly(link.style.getPropertyValue('--tilt'));
+    };
+    const a = tilt(r.left, r.top), b = tilt(r.right, r.bottom);
+    link.dispatchEvent(new PointerEvent('pointerleave'));
+    if (a.m13 * b.m13 >= 0 || a.m23 * b.m23 >= 0 || link.style.getPropertyValue('--tilt')) throw Error(`Tilt must follow both axes and reset: ${link.href}`);
     if (link.dataset.open) {
       const dialog = document.getElementById(link.dataset.open);
       link.focus();

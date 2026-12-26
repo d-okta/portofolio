@@ -7,10 +7,12 @@
   const startY = scrollY;
   const profile = document.querySelector('.profile');
   const portrait = profile.querySelector('.profile-portrait img');
+  const orbit = profile.querySelector('.portrait-orbit');
   const previews = [...profile.querySelectorAll('.profile-work')].filter(link => link.offsetWidth);
   await Promise.all([portrait, ...previews.map(link => link.querySelector('img'))].map(img => img.decode()));
   const photo = portrait.getBoundingClientRect();
   if (!photo.width || Math.abs(photo.left + photo.right - document.documentElement.clientWidth) > 2 || photo.top < 63) throw Error('The opening portrait must be centered');
+  if (!orbit.width || !orbit.height || getComputedStyle(orbit).pointerEvents !== 'none') throw Error('The backdrop must sit behind the clickable previews');
   if (previews.length !== (innerHeight <= 600 ? 4 : 6)) throw Error('Missing work around the portrait');
   for (const link of previews) {
     const r = link.getBoundingClientRect();
@@ -34,7 +36,7 @@
   }
   await frame(); await frame();
   const deckY = scrollY;
-  if (stage && previews.some(link => getComputedStyle(link).visibility !== 'hidden')) throw Error('Opening previews must clear the stack');
+  if (stage && [orbit, ...previews].some(el => getComputedStyle(el).visibility !== 'hidden')) throw Error('Opening scene must clear the stack');
   const cards = [...deck.querySelectorAll(':scope > :is(.field, a, .hero-film)')];
   const faces = cards.map(card => card.querySelector('.field-media') || card);
   const bounds = () => faces.map(face => face.getBoundingClientRect());

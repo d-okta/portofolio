@@ -256,6 +256,28 @@ for (const r of $$('.roll')) {
   r.append(a, b);
 }
 
+// Match the canvas to its display size so the fine lines don't alias on phones.
+for (const canvas of $$<HTMLCanvasElement>('.portrait-orbit')) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) continue;
+  new ResizeObserver(([{ contentRect }], observer) => {
+    if (!canvas.isConnected) return observer.disconnect();
+    const dpr = Math.min(devicePixelRatio, 2);
+    canvas.width = Math.round(contentRect.width * dpr);
+    canvas.height = Math.round(contentRect.height * dpr);
+    ctx.scale(canvas.width / 1440, canvas.height / 664);
+    ctx.strokeStyle = getComputedStyle(canvas).color;
+    ctx.lineWidth = 1.25;
+    for (let i = 0; i < 72; i++) {
+      const t = i / 71;
+      ctx.globalAlpha = .18 + .55 * t;
+      ctx.beginPath();
+      ctx.ellipse(745 - 30 * t, 300, 565 - 235 * t, 117 + 103 * t, (47 * t - 18) * Math.PI / 180, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  }).observe(canvas);
+}
+
 // ---------- Gerak ----------
 if (motion) import('./motion').then((m) => m.init()).catch(error => {
   root.classList.remove('motion', 'is-loading');

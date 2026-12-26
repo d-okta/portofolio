@@ -118,7 +118,8 @@ function preloader(lenis: Lenis): Promise<void> {
   content.forEach(node => node.inert = true);
   const portrait = document.querySelector<HTMLImageElement>('.profile-portrait img')!;
   const photo = el.querySelector<HTMLElement>('.loader-photo')!;
-  photo.append(portrait.cloneNode());
+  const cutout = portrait.cloneNode();
+  photo.append(cutout);
   const value = el.querySelector('.loader-value')!;
   const bar = el.querySelector('.loader-bar span')!;
   const skip = el.querySelector<HTMLButtonElement>('.loader-skip')!;
@@ -144,9 +145,11 @@ function preloader(lenis: Lenis): Promise<void> {
     window.addEventListener('keydown', e => { if (e.key === 'Escape') finish(); }, options);
     reduced.addEventListener('change', finish, options);
     tl.fromTo('.loader-word > span', { y: 0, yPercent: 110 }, { yPercent: 0, duration: .72, ease }, 0)
-      .to(photo, { clipPath: 'inset(19% 0% 67%)', duration: .45, ease: 'power3.out' }, .1)
-      .to(photo, { clipPath: 'inset(0% 0% 0%)', duration: .52, ease: 'power3.inOut' }, .45);
-    const assets = [portrait.decode(), ...[400, 500, 600].map(weight => document.fonts.load(`${weight} 1em "General Sans"`))];
+      .from('.loader-photo .portrait-orbit', { scale: .52, rotation: -24, opacity: 0, duration: .96, ease: 'power3.out' }, 0)
+      .to(cutout, { clipPath: 'inset(19% 0% 67%)', duration: .45, ease: 'power3.out' }, .1)
+      .to(cutout, { clipPath: 'inset(0% 0% 0%)', duration: .52, ease: 'power3.inOut' }, .45);
+    const previews = $$<HTMLImageElement>('.profile-work img').filter(img => img.offsetWidth);
+    const assets = [portrait.decode(), ...previews.map(img => img.decode()), ...[400, 500, 600].map(weight => document.fonts.load(`${weight} 1em "General Sans"`))];
     let loaded = 0;
     const progress = () => {
       if (events.signal.aborted) return;
@@ -160,13 +163,15 @@ function preloader(lenis: Lenis): Promise<void> {
       photo.style.aspectRatio = `${target.width} / ${target.height}`;
       const origin = photo.getBoundingClientRect();
       const exit = Math.max(1.12, tl.duration());
-      tl.to('.loader-word > span', { yPercent: -115, duration: .54, ease: 'power3.in' }, exit)
+      tl.to('.loader-word > span', { yPercent: -115, duration: .47, ease: 'power2.in' }, exit)
         .to('.loader-footer, .loader-skip', { autoAlpha: 0, duration: .25 }, exit)
-        .to('.loader-panels i', { scaleY: 0, duration: .78, ease: 'expo.inOut', stagger: .07 }, exit + .24)
-        .to(photo, { x: target.left - origin.left, y: target.top - origin.top, scaleX: target.width / origin.width, scaleY: target.height / origin.height, transformOrigin: '0 0', ease: 'expo.inOut', duration: 1.04 }, exit + .1)
-        .from('.profile-title > span > span', { yPercent: 118, stagger: .1, duration: .8, ease }, exit + .57)
-        .from('.profile-work img', { clipPath: 'inset(0 0 100% 0)', stagger: .05, duration: .58, ease }, exit + .76)
-        .from('.profile-bio, .profile-actions', { opacity: 0, y: 18, stagger: .06, duration: .52, ease }, exit + .86)
+        .to('.loader-panels i', { scaleY: 0, duration: .84, ease: 'power3.inOut', stagger: { each: .045, from: 'center' } }, exit + .06)
+        .to(photo, { x: target.left - origin.left, y: target.top - origin.top, scaleX: target.width / origin.width, scaleY: target.height / origin.height, transformOrigin: '0 0', ease: 'power3.inOut', duration: .84 }, exit)
+        .to('.loader-photo .portrait-orbit', { opacity: 0, duration: .24 }, exit + .34)
+        .from('.profile-scene .portrait-orbit', { scale: .74, rotation: -9, duration: .82, ease }, exit + .34)
+        .from('.profile-title > span > span', { yPercent: 118, stagger: .07, duration: .65, ease }, exit + .42)
+        .from(previews, { clipPath: 'inset(0 0 100% 0)', stagger: { each: .04, from: 'center' }, duration: .55, ease }, exit + .36)
+        .from('.profile-bio, .profile-actions', { opacity: 0, y: 18, stagger: .06, duration: .5, ease }, exit + .27)
         .eventCallback('onComplete', finish);
     });
   });
@@ -465,6 +470,7 @@ function introSequence(lenis: Lenis) {
     const works = scene.querySelectorAll('.profile-work');
     tl.to('.profile-title', { yPercent: -75, autoAlpha: 0, duration: .57 }, 0)
       .to('.profile-copy', { y: 40, autoAlpha: 0, duration: .48 }, 0)
+      .to('.profile-scene .portrait-orbit', { xPercent: 25, scale: .18, rotation: 18, autoAlpha: 0, duration: .86 }, .02)
       .to('.profile-portrait', { transformOrigin: '50% 100%', scale: .8, yPercent: 35, autoAlpha: 0, duration: .65 }, 0)
       .to(works, {
         x: (_, el) => stage.clientWidth * .75 - scene.parentElement!.offsetLeft - el.offsetLeft - el.offsetWidth / 2,

@@ -143,8 +143,8 @@ function preloader(lenis: Lenis): Promise<void> {
     reduced.addEventListener('change', finish, options);
     tl.fromTo('.loader-word > span', { y: 0, yPercent: 110 }, { yPercent: 0, duration: .72, ease }, 0)
       .from('.loader-greeting .portrait-orbit', { scale: .65, rotation: -18, opacity: 0, duration: 1.1, ease: 'power3.out' }, 0);
-    const previews = $$<HTMLImageElement>('.profile-work img').filter(img => img.offsetWidth);
-    const assets = [portrait.decode(), ...previews.map(img => img.decode()), ...[400, 500, 600].map(weight => document.fonts.load(`${weight} 1em "General Sans"`))];
+    const previews = $$('.profile-work').filter(link => link.offsetWidth);
+    const assets = [portrait.decode(), ...previews.map(link => link.querySelector('img')!.decode()), ...[400, 500, 600].map(weight => document.fonts.load(`${weight} 1em "General Sans"`))];
     let loaded = 0;
     const progress = () => {
       if (events.signal.aborted) return;
@@ -163,7 +163,7 @@ function preloader(lenis: Lenis): Promise<void> {
         .from(portrait, { yPercent: 19, duration: .98, ease: 'power3.out' }, exit + .44)
         .fromTo(portrait, { maskPosition: '50% 100%' }, { maskPosition: '50% 0%', duration: .78, ease: 'power2.out' }, exit + .36)
         .from('.profile-title > span > span', { yPercent: 118, stagger: .07, duration: .65, ease }, exit + .42)
-        .from(previews, { clipPath: 'inset(0 0 100% 0)', stagger: { each: .04, from: 'center' }, duration: .55, ease }, exit + .36)
+        .from(previews, { clipPath: 'inset(-4px -4px 100% -4px)', stagger: { each: .04, from: 'center' }, duration: .55, ease, clearProps: 'clipPath' }, exit + .36)
         .from('.profile-bio, .profile-actions, .orbit-toggle', { opacity: 0, y: 18, stagger: .06, duration: .5, ease }, exit + .27)
         .eventCallback('onComplete', finish);
     });
@@ -474,6 +474,7 @@ function introSequence(lenis: Lenis) {
     const scene = stage.querySelector<HTMLElement>('.profile-scene')!;
     const works = scene.querySelectorAll('.profile-work');
     tl.to('.profile-title', { yPercent: -75, autoAlpha: 0, duration: .57 }, 0)
+      .fromTo('.profile-works', { '--caption-opacity': 1 }, { '--caption-opacity': 0, duration: .32 }, 0)
       .to('.profile-copy, .orbit-toggle', { y: 40, autoAlpha: 0, duration: .48 }, 0)
       .to('.profile-scene .portrait-orbit', { xPercent: 25, scale: .18, rotation: 18, autoAlpha: 0, duration: .86 }, .02)
       .set('.profile-scene .portrait-orbit', { display: 'none' }, .9)

@@ -27,10 +27,10 @@
   if (!await moving()) throw Error('The wave did not resume');
   if (previews.length !== (innerHeight <= 600 ? 4 : 6)) throw Error('Missing work around the portrait');
   const [film, rohe, poster, game, web, design] = previews.map(link => link.getBoundingClientRect());
-  if (film.left > 1 || document.documentElement.clientWidth - rohe.right > 1 ||
-      [poster, game, rohe].some(r => Math.abs(r.top - film.top) > 1) ||
-      [web ?? film, design ?? rohe, game].some(r => Math.abs(r.bottom - poster.bottom) > 1)) {
-    throw Error('The two sets of work must align with the page edges and share a baseline');
+  if (film.left < 16 || document.documentElement.clientWidth - rohe.right < 16 ||
+      poster.left <= film.right || game.right >= rohe.left ||
+      (web && (web.top <= film.bottom || design.top <= rohe.bottom || poster.top <= film.top || game.top <= rohe.top))) {
+    throw Error('Keep the work inset and staggered on either side of the portrait');
   }
   for (const link of previews) {
     const r = link.getBoundingClientRect();

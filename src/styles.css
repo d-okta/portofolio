@@ -126,7 +126,7 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .portrait-orbit { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .loader-greeting .portrait-orbit { opacity: .52; mask-image: radial-gradient(ellipse, transparent 16%, black 55%); }
 .profile-scene .portrait-orbit { color: var(--accent); mask-image: linear-gradient(black 55%, transparent 74%); }
-.orbit-toggle { position: absolute; right: max(8px, var(--pad) - 14px); top: calc(7% - 20px); width: 44px; height: 44px; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.orbit-toggle { position: absolute; right: max(8px, var(--pad) - 7px); top: calc(5% - 22px); width: 44px; height: 44px; background: transparent; border: 0; padding: 0; cursor: pointer; }
 .orbit-toggle::before, .orbit-toggle::after { content: ''; position: absolute; inset: 0; margin: auto; }
 .orbit-toggle::before { width: 30px; height: 30px; border: 1px solid; border-radius: 50%; }
 .orbit-toggle::after { width: 8px; height: 10px; border-inline: 2px solid; }
@@ -140,7 +140,7 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 /* Perkenalan */
 .profile {
   position: relative; display: flex; flex-direction: column; isolation: isolate;
-  min-height: calc(100svh - 64px); padding-top: clamp(1.5rem, 4svh, 4rem);
+  max-width: 120rem; margin-inline: auto; min-height: calc(100svh - 64px); padding-top: clamp(1.5rem, 4svh, 4rem);
 }
 .profile-title { display: flex; justify-content: center; gap: .21em; font-size: min(10.3vw, 16svh, 12.3rem); line-height: .95; letter-spacing: -.055em; }
 .profile-title > span { display: block; overflow: clip; padding: 0 .06em .13em; margin: 0 -.06em -.13em; }
@@ -150,25 +150,24 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .profile-portrait img { width: 100%; height: auto; }
 .is-loading .profile-portrait img { mask-image: radial-gradient(ellipse 115% 50% at 55% 0, black 65%, transparent); mask-size: 100% 480%; mask-repeat: no-repeat; }
 .profile-works {
-  --strip-h: min(19.5cqw, 44cqh);
-  --gap: clamp(4px, .5cqw, 10px);
-  /* Two landscape frames (16:9 and 16:10) share the height of one portrait. */
-  --wide: calc((var(--strip-h) - var(--gap)) * 16 / 19);
-  display: grid; gap: var(--gap); height: var(--strip-h); margin-top: calc(38cqh - var(--strip-h) / 2);
-  grid-template-columns: var(--wide) calc(var(--strip-h) * 509 / 720) 1fr calc(var(--strip-h) * 739 / 1600) var(--wide);
-  grid-template-rows: 9fr 10fr;
+  --wide: min(16.75cqw, 35cqh);
+  display: grid; align-items: center; gap: 4cqh min(2.2cqw, 5cqh);
+  margin: max(3.6rem, 11cqh) clamp(var(--pad), 50cqw - 112cqh, 11cqw) 0;
+  grid-template-columns: var(--wide) clamp(6.4rem, 8.2cqw, 18cqh) 1fr clamp(4.75rem, 6.5cqw, 14cqh) var(--wide);
   grid-template-areas: 'film poster . game rohe' 'iamta poster . game masnada';
 }
-.profile-work { position: relative; display: grid; min-width: 0; min-height: 0; }
-.work-face { position: relative; min-width: 0; min-height: 0; overflow: clip; }
-.profile-work img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.62); }
+.profile-work { position: relative; display: grid; min-width: 0; text-decoration: none; }
+.work-face { position: relative; min-width: 0; overflow: clip; outline: 3px solid var(--bg); }
+.profile-work img { width: 100%; height: auto; object-fit: cover; filter: saturate(.62); }
 .profile-work:nth-of-type(1) { grid-area: film; }
 .profile-work:nth-of-type(2) { grid-area: rohe; }
-.profile-work:nth-of-type(2) img { object-position: top; }
+.profile-work:nth-of-type(2) img { aspect-ratio: 16 / 9; object-position: top; }
 .profile-work:nth-of-type(3) { grid-area: poster; }
 .profile-work:nth-of-type(4) { grid-area: game; }
 .profile-work:nth-of-type(5) { grid-area: iamta; }
 .profile-work:nth-of-type(6) { grid-area: masnada; }
+.profile-work:nth-of-type(6) img { aspect-ratio: 8 / 5; }
+.profile-work:is(:hover, :focus-visible) { color: var(--accent); }
 .profile-work:is(:hover, :focus-visible) img { filter: none; }
 .profile-work:focus-visible { outline-color: transparent; }
 .profile-work:focus-visible .work-face::before { content: ''; position: absolute; inset: 0; z-index: 1; border: 2px solid var(--accent); }
@@ -180,6 +179,12 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .profile .hero-status { font-size: .9375rem; margin-bottom: 1rem; }
 .is-choreographed .profile { position: absolute; inset: 0; min-height: 0; }
 html:not(.motion) .hero { scroll-margin-top: 64px; }
+@media (min-width: 1051px) and (min-height: 700px) and (aspect-ratio > 4/3) {
+  .profile-work::after {
+    content: attr(aria-label); opacity: var(--caption-opacity, 1); background: var(--bg); margin-inline: -3px;
+    padding: .4rem 3px .2rem; font-size: clamp(.8125rem, min(1cqw, 2.2cqh), 1rem); line-height: 1.25; font-weight: 500;
+  }
+}
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .profile-work img { transition: transform .55s var(--ease), filter .35s var(--ease); }
   .profile-work:is(:hover, :focus-visible) img {
@@ -200,7 +205,10 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
   .profile-copy { position: static; padding: 1.3rem var(--pad); align-items: center; gap: 1.5rem; border-top: 1px solid var(--line); }
   .profile-bio { width: auto; }
   .profile-actions { flex: none; }
-  .profile-works { --strip-h: min(17cqw, 42cqh); }
+  .profile-works {
+    --wide: min(14.5cqw, 35cqh); margin: max(3.4rem, 40cqh - var(--wide) * .7) var(--pad) 0;
+    grid-template-columns: var(--wide) 7.5cqw 1fr max(44px, 6cqw) var(--wide); gap: 6cqh 1.8cqw;
+  }
 }
 @media (max-width: 700px) {
   .profile { padding-top: 1.5rem; }
@@ -218,14 +226,15 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
 }
 @media (max-width: 539px), (max-width: 700px) and (min-height: 601px) {
   .profile-works {
-    --wide: min(26cqw, 38cqh); height: auto; margin-top: 15cqh;
+    --wide: min(25.5cqw, 38cqh); margin-top: 14cqh; row-gap: 7cqh;
     grid-template-columns: var(--wide) 1fr var(--wide);
     grid-template-rows: max(44px, var(--wide) * 9 / 16) auto;
     grid-template-areas: 'film . rohe' 'poster . game';
   }
-  .profile-work:nth-of-type(3) { place-self: start; width: 16cqw; aspect-ratio: 509 / 720; }
+  .profile-work { min-height: 44px; align-items: center; }
+  .profile-work:nth-of-type(3) { place-self: start; width: max(44px, 14cqw); }
   .profile-work:nth-of-type(4) { place-self: start end; min-width: 44px; }
-  .profile-work:nth-of-type(4) .work-face { justify-self: end; width: min(14cqw, 14.5cqh); aspect-ratio: 739 / 1600; }
+  .profile-work:nth-of-type(4) .work-face { justify-self: end; width: min(13cqw, 12cqh); }
   .profile-work:nth-of-type(n+5) { display: none; }
 }
 @media (max-width: 700px) and (max-height: 660px) {
@@ -239,12 +248,13 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
   .profile-scene { flex-basis: 6.5rem; }
   .profile-portrait { width: min(80cqh, 32%); }
   .profile-works {
-    --strip-h: clamp(46px, 11.5cqw, 33cqh); --wide: calc(var(--strip-h) * 16 / 9);
-    margin-top: 9cqh; grid-template-rows: 1fr; grid-template-areas: 'film poster . game rohe';
-    grid-template-columns: var(--wide) max(44px, var(--strip-h) * 509 / 720) 1fr max(44px, var(--strip-h) * 739 / 1600) var(--wide);
+    --wide: min(16.5cqw, 55cqh);
+    margin: 7cqh var(--pad) 0; grid-template-areas: 'film poster . game rohe';
+    grid-template-columns: var(--wide) max(44px, 7cqw) 1fr max(44px, 6cqw) var(--wide);
   }
-  .profile-work:nth-of-type(3) .work-face { justify-self: start; width: calc(var(--strip-h) * 509 / 720); }
-  .profile-work:nth-of-type(4) .work-face { justify-self: end; width: calc(var(--strip-h) * 739 / 1600); }
+  .profile-work { min-height: 44px; align-items: center; }
+  .profile-work:nth-of-type(3) .work-face { width: min(100%, 30cqh); }
+  .profile-work:nth-of-type(4) .work-face { justify-self: end; width: min(100%, 20cqh); }
   .profile-work:nth-of-type(n+5) { display: none; }
   .profile-copy { flex-direction: row; text-align: left; padding-block: .6rem; gap: 1rem; }
   .profile-bio { font-size: 1rem; line-height: 1.3; }

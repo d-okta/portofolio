@@ -120,15 +120,18 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .loader-panels i { flex: 1; background: var(--accent); margin-right: -1px; transform-origin: top; }
 .loader-skip { position: absolute; top: .625rem; right: var(--pad); min-height: 44px; padding: 0 .3rem; background: transparent; border: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
 .loader-skip:focus-visible { outline-color: white; }
-.loader-greeting { display: flex; align-items: center; gap: 4vw; position: relative; }
-.loader-word { font-size: min(22vw, 38svh); font-weight: 600; letter-spacing: -.075em; line-height: 1.1; padding-right: .06em; overflow: clip; }
+.loader-greeting { position: relative; display: grid; place-items: center; width: min(96vw, 150svh); height: min(52vw, 76svh); }
+.loader-word { position: relative; font-size: min(22vw, 38svh); font-weight: 600; letter-spacing: -.075em; line-height: 1.1; padding-right: .06em; overflow: clip; }
 .loader-word > span { display: block; transform: translateY(110%); }
-.loader-photo { position: relative; width: min(15vw, 26svh); aspect-ratio: 1122 / 1402; }
-.loader-photo img { position: relative; width: 100%; height: 100%; object-fit: cover; object-position: top; clip-path: inset(19% 50% 67%); }
 .portrait-orbit { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.loader-photo .portrait-orbit { width: 208%; left: -54%; max-width: none; }
+.loader-greeting .portrait-orbit { opacity: .52; mask-image: radial-gradient(ellipse, transparent 16%, black 55%); }
 .profile-scene .portrait-orbit { color: var(--accent); mask-image: linear-gradient(black 55%, transparent 74%); }
-.is-loading .profile-portrait img { visibility: hidden; }
+.orbit-toggle { position: absolute; right: max(8px, var(--pad) - 14px); top: 7%; width: 44px; height: 44px; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.orbit-toggle::before, .orbit-toggle::after { content: ''; position: absolute; inset: 0; margin: auto; }
+.orbit-toggle::before { width: 30px; height: 30px; border: 1px solid; border-radius: 50%; }
+.orbit-toggle::after { width: 8px; height: 10px; border-inline: 2px solid; }
+.orbit-toggle[aria-pressed="true"]::after { width: 0; height: 0; border: 5px solid transparent; border-left: 8px solid currentColor; translate: 4px 0; }
+.orbit-toggle:is(:hover, :focus-visible) { color: var(--accent); }
 .loader-footer { position: absolute; inset: auto var(--pad) clamp(1.25rem, 5svh, 4rem); display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: .85rem; font-size: 1rem; font-weight: 500; }
 .loader-footer > span:nth-child(2) { font-variant-numeric: tabular-nums; font-size: clamp(1.5rem, 3.6vw, 4rem); line-height: 1; letter-spacing: -.04em; }
 .loader-bar { grid-column: 1 / -1; height: 2px; background: rgb(255 255 255 / .32); }
@@ -143,8 +146,9 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .profile-title > span { display: block; overflow: clip; padding: 0 .06em .13em; margin: 0 -.06em -.13em; }
 .profile-title > span > span { display: block; }
 .profile-scene { flex: 1 0 28rem; position: relative; container-type: size; }
-.profile-portrait { position: absolute; inset: auto 0 0; width: min(80cqh, 41%); margin: auto; pointer-events: none; }
+.profile-portrait { position: absolute; inset: auto 0 0; width: min(80cqh, 41%); margin: auto; pointer-events: none; overflow: clip; }
 .profile-portrait img { width: 100%; height: auto; }
+.is-loading .profile-portrait img { mask-image: radial-gradient(ellipse 115% 50% at 55% 0, black 65%, transparent); mask-size: 100% 480%; mask-repeat: no-repeat; }
 .profile-work { position: absolute; display: grid; align-items: center; width: min(var(--width), var(--limit)); min-width: 44px; min-height: 44px; }
 .profile-work img { width: 100%; height: auto; filter: saturate(.62); }
 .profile-work:is(:hover, :focus-visible) img { filter: none; }
@@ -190,14 +194,14 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
   .profile-work:nth-of-type(2) { right: 5%; top: 12%; --width: 23%; }
   .profile-work:nth-of-type(3) { left: 4%; top: 46%; --width: 13%; }
   .profile-work:nth-of-type(4) { right: 4%; top: 39%; --width: 12%; }
+  .profile-work:nth-of-type(4) img { max-width: 15.5cqh; justify-self: center; }
   .profile-work:nth-of-type(n+5) { display: none; }
   .profile-copy { flex-direction: column; text-align: center; gap: 1rem; padding: 1rem var(--pad) 1.4rem; }
   .profile-bio { text-wrap: balance; line-height: 1.35; }
   .profile .hero-status { margin-bottom: .75rem; }
   .profile .btn { padding-inline: 1.1rem; }
-  .loader-greeting { flex-direction: column-reverse; gap: .5rem; }
+  .loader-greeting { width: 100%; height: min(98vw, 60svh); }
   .loader-word { font-size: min(30vw, 20svh); }
-  .loader-photo { width: min(41vw, 29svh); }
 }
 @media (max-width: 700px) and (max-height: 660px) {
   .profile { padding-top: .75rem; }
@@ -221,10 +225,17 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
   .profile .hero-status { margin-bottom: .5rem; }
 }
 @media (min-width: 801px) and (max-height: 600px) {
+  .orbit-toggle { right: 0; }
   .profile-scene { flex-basis: 15rem; }
   .profile-scene .portrait-orbit { mask-image: linear-gradient(black calc(100% - 11rem), transparent calc(100% - 8rem)); }
   .profile-copy { position: absolute; inset-block-end: 1rem; padding: 0; border: 0; align-items: end; }
   .profile-bio { width: 32%; }
+}
+@media (max-width: 800px) {
+  .orbit-toggle { top: auto; bottom: .4rem; }
+}
+@media (min-width: 540px) and (max-width: 800px) and (max-height: 600px) {
+  .orbit-toggle { bottom: 0; right: 2px; }
 }
 
 /* ---------- Hero Beranda ---------- */

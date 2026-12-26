@@ -13,6 +13,18 @@
   const photo = portrait.getBoundingClientRect();
   if (!photo.width || Math.abs(photo.left + photo.right - document.documentElement.clientWidth) > 2 || photo.top < 63) throw Error('The opening portrait must be centered');
   if (!orbit.width || !orbit.height || getComputedStyle(orbit).pointerEvents !== 'none') throw Error('The backdrop must sit behind the clickable previews');
+  const pause = profile.querySelector('.orbit-toggle');
+  const sample = () => orbit.getContext('2d').getImageData(orbit.width * .3, 0, 2, orbit.height).data;
+  const moving = async () => {
+    const before = sample();
+    await new Promise(resolve => setTimeout(resolve, 250));
+    return sample().some((value, i) => value !== before[i]);
+  };
+  if (!await moving()) throw Error('The portrait wave should move without input');
+  pause.click();
+  if (await moving()) throw Error('The wave did not pause');
+  pause.click();
+  if (!await moving()) throw Error('The wave did not resume');
   if (previews.length !== (innerHeight <= 600 ? 4 : 6)) throw Error('Missing work around the portrait');
   for (const link of previews) {
     const r = link.getBoundingClientRect();

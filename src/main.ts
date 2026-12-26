@@ -260,22 +260,58 @@ for (const r of $$('.roll')) {
 for (const canvas of $$<HTMLCanvasElement>('.portrait-orbit')) {
   const ctx = canvas.getContext('2d');
   if (!ctx) continue;
+  let phase = 0;
+  const draw = () => {
+    ctx.clearRect(0, 0, 1440, 664);
+    for (let i = 0; i < 72; i++) {
+      const t = i / 71;
+      const bend = Math.sin(phase - t * 3.1);
+      const swell = Math.sin(phase * 1.5 - t * 4.8);
+      ctx.globalAlpha = .18 + .55 * t;
+      ctx.beginPath();
+      ctx.ellipse(745 - 30 * t + 18 * bend, 306 + 13 * swell,
+        565 - 235 * t + 15 * swell, 117 + 103 * t + 14 * bend,
+        (47 * t - 18 + 7 * bend) * Math.PI / 180, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  };
   new ResizeObserver(([{ contentRect }], observer) => {
     if (!canvas.isConnected) return observer.disconnect();
+    if (!contentRect.width || !contentRect.height) return;
     const dpr = Math.min(devicePixelRatio, 2);
     canvas.width = Math.round(contentRect.width * dpr);
     canvas.height = Math.round(contentRect.height * dpr);
     ctx.scale(canvas.width / 1440, canvas.height / 664);
     ctx.strokeStyle = getComputedStyle(canvas).color;
     ctx.lineWidth = 1.25;
-    for (let i = 0; i < 72; i++) {
-      const t = i / 71;
-      ctx.globalAlpha = .18 + .55 * t;
-      ctx.beginPath();
-      ctx.ellipse(745 - 30 * t, 300, 565 - 235 * t, 117 + 103 * t, (47 * t - 18) * Math.PI / 180, 0, 2 * Math.PI);
-      ctx.stroke();
-    }
+    draw();
   }).observe(canvas);
+
+  const toggle = canvas.parentElement!.querySelector<HTMLButtonElement>('.orbit-toggle');
+  if (!toggle) continue;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = false, frame = 0, last = 0;
+  const tick = (now: number) => {
+    frame = requestAnimationFrame(tick);
+    if (now - last < 32) return;
+    phase += Math.min(now - last, 64) * .00064;
+    last = now;
+    draw();
+  };
+  const sync = () => {
+    toggle.hidden = reduced.matches;
+    cancelAnimationFrame(frame);
+    if (visible && !reduced.matches && toggle.getAttribute('aria-pressed') !== 'true') frame = requestAnimationFrame(tick);
+  };
+  toggle.addEventListener('click', () => {
+    toggle.setAttribute('aria-pressed', String(toggle.getAttribute('aria-pressed') !== 'true'));
+    sync();
+  });
+  reduced.addEventListener('change', sync);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .01;
+    sync();
+  }, { rootMargin: '-64px 0px 0px', threshold: .01 }).observe(canvas);
 }
 
 // ---------- Gerak ----------

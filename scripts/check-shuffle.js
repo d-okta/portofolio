@@ -26,6 +26,12 @@
   pause.click();
   if (!await moving()) throw Error('The wave did not resume');
   if (previews.length !== (innerHeight <= 600 ? 4 : 6)) throw Error('Missing work around the portrait');
+  const [film, rohe, poster, game, web, design] = previews.map(link => link.getBoundingClientRect());
+  if (film.left > 1 || document.documentElement.clientWidth - rohe.right > 1 ||
+      [poster, game, rohe].some(r => Math.abs(r.top - film.top) > 1) ||
+      [web ?? film, design ?? rohe, game].some(r => Math.abs(r.bottom - poster.bottom) > 1)) {
+    throw Error('The two sets of work must align with the page edges and share a baseline');
+  }
   for (const link of previews) {
     const r = link.getBoundingClientRect();
     if (!link.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) throw Error(`Unreachable opening preview: ${link.href}`);

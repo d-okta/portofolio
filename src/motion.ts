@@ -400,8 +400,8 @@ function introSequence(lenis: Lenis) {
       const r = link.getBoundingClientRect();
       const x = gsap.utils.clamp(-1, 1, (e.clientX - r.left) * 2 / r.width - 1);
       const y = gsap.utils.clamp(-1, 1, (e.clientY - r.top) * 2 / r.height - 1);
-      const inward = r.left + r.right < innerWidth ? -7 : 7;
-      link.style.setProperty('--tilt', `rotateX(${4 + 11 * y}deg) rotateY(${inward * (1 - Math.abs(x)) - 15 * x}deg)`);
+      const inward = r.left + r.right < innerWidth ? -5 : 5;
+      link.style.setProperty('--tilt', `rotateX(${2 + 7 * y}deg) rotateY(${inward * (1 - Math.abs(x)) - 10 * x}deg)`);
     });
     link.addEventListener('pointerleave', () => link.style.removeProperty('--tilt'));
   }

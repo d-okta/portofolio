@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#F2F2EE">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/general-sans-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="/img/intro-portrait-1122.webp" imagesrcset="/img/intro-portrait-640.webp 640w, /img/intro-portrait-1122.webp 1122w" imagesizes="(max-width: 700px) 85vw, 40vw" fetchpriority="high">
+  <link rel="preload" as="image" href="/img/intro-portrait-1122.webp" imagesrcset="/img/intro-portrait-640.webp 640w, /img/intro-portrait-1122.webp 1122w" imagesizes="(max-width: 900px) 64vw, 44vw" fetchpriority="high">
   <script src="/boot.js"></script>
   <link rel="stylesheet" href="/src/styles.css">
 </head>
@@ -36,22 +36,31 @@
   <div class="intro-sequence">
   <div class="intro-stage">
   <section class="profile" aria-labelledby="profile-title">
+    <h1 id="profile-title" class="display profile-title" tabindex="-1"><span><span>Diandra</span></span> <span><span>Oktansyah<span class="brand-period">.</span></span></span></h1>
+    <div class="profile-scene">
+      <figure class="profile-portrait">
+        <img src="/img/intro-portrait-1122.webp" srcset="/img/intro-portrait-640.webp 640w, /img/intro-portrait-1122.webp 1122w" sizes="(max-width: 900px) 64vw, 44vw" width="1122" height="1402" fetchpriority="high" alt="Diandra Oktansyah Satria Mandala">
+      </figure>
+      <a class="profile-work" href="/video/#v-campaign" data-curtain="Video"><img src="/video/campaign.webp" alt="<!--video:title-->" width="1280" height="720"></a>
+      <a class="profile-work" href="/uiux/#rohe" data-curtain="Rohe"><img src="/img/designs/rohe/desktop-home-cover.webp" alt="Rohe" width="960" height="622"></a>
+      <a class="profile-work" href="/img/graphics/black-broadcast.webp" data-graphic target="_blank" rel="noopener"><img src="/img/graphics/black-broadcast-small.webp" alt="" width="509" height="720"><span class="sr-only"><span class="graphic-name"><span lang="id">Rekrutmen Black Broadcast</span><span lang="en">Black Broadcast recruitment</span></span></span></a>
+      <a class="profile-work" href="/programming/#game" data-open="d-blockdown" aria-haspopup="dialog"><img src="/img/blockdown-stack.webp" alt="BlockDown" width="739" height="1600"></a>
+      <a class="profile-work" href="/programming/#web" data-open="d-iamta-3d" aria-haspopup="dialog"><img src="/img/iamta-front.webp" alt="IAMTA 3D" width="1440" height="900"></a>
+      <a class="profile-work" href="/uiux/#masnada" data-curtain="Masnada"><img src="/img/designs/masnada/desktop-home-cover.webp" alt="Masnada" width="960" height="622"></a>
+    </div>
     <div class="profile-copy">
-      <p class="hero-status"><span class="dot" aria-hidden="true"></span><span lang="id">Terbuka untuk freelance</span><span lang="en">Available for freelance</span></p>
-      <h1 id="profile-title" class="display profile-title" tabindex="-1"><span><span>Diandra</span></span> <span><span>Oktansyah<span class="brand-period">.</span></span></span></h1>
       <p class="profile-bio">
         <span lang="id">Saya belajar Rekayasa Perangkat Lunak di SMK Negeri 10 Surabaya. Di luar kelas, saya membuat aplikasi dan menyunting serial <em>Wani Piro</em>.</span>
         <span lang="en">I study software engineering at SMK Negeri 10 Surabaya. Outside class, I build apps and edit the series <em>Wani Piro</em>.</span>
       </p>
-      <div class="hero-cta">
-        <a class="btn btn-accent" href="#proyek" data-magnetic><span class="roll"><span lang="id">Lihat karya</span><span lang="en">See the work</span></span></a>
-        <a class="btn btn-ghost" href="#kontak" data-magnetic><span class="roll"><span lang="id">Kontak</span><span lang="en">Contact</span></span></a>
+      <div class="profile-actions">
+        <p class="hero-status"><span class="dot" aria-hidden="true"></span><span lang="id">Terbuka untuk freelance</span><span lang="en">Available for freelance</span></p>
+        <div class="hero-cta">
+          <a class="btn btn-accent" href="#proyek" data-magnetic><span class="roll"><span lang="id">Lihat karya</span><span lang="en">See the work</span></span></a>
+          <a class="btn btn-ghost" href="#kontak" data-magnetic><span class="roll"><span lang="id">Kontak</span><span lang="en">Contact</span></span></a>
+        </div>
       </div>
     </div>
-    <figure class="profile-portrait">
-      <img src="/img/intro-portrait-1122.webp" srcset="/img/intro-portrait-640.webp 640w, /img/intro-portrait-1122.webp 1122w" sizes="(max-width: 700px) 85vw, 40vw" width="1122" height="1402" fetchpriority="high" alt="Diandra Oktansyah Satria Mandala">
-      <figcaption>Diandra Oktansyah Satria Mandala</figcaption>
-    </figure>
   </section>
   <section class="hero" id="proyek" aria-labelledby="hero-title">
     <div class="hero-text">

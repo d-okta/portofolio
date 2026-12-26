@@ -165,7 +165,8 @@ function preloader(lenis: Lenis): Promise<void> {
         .to('.loader-panels i', { scaleY: 0, duration: .78, ease: 'expo.inOut', stagger: .07 }, exit + .24)
         .to(photo, { x: target.left - origin.left, y: target.top - origin.top, scaleX: target.width / origin.width, scaleY: target.height / origin.height, transformOrigin: '0 0', ease: 'expo.inOut', duration: 1.04 }, exit + .1)
         .from('.profile-title > span > span', { yPercent: 118, stagger: .1, duration: .8, ease }, exit + .57)
-        .from('.profile .hero-status, .profile-bio, .profile .hero-cta, .profile-portrait figcaption', { opacity: 0, y: 18, stagger: .06, duration: .52, ease }, exit + .81)
+        .from('.profile-work img', { clipPath: 'inset(0 0 100% 0)', stagger: .05, duration: .58, ease }, exit + .76)
+        .from('.profile-bio, .profile-actions', { opacity: 0, y: 18, stagger: .06, duration: .52, ease }, exit + .86)
         .eventCallback('onComplete', finish);
     });
   });
@@ -189,6 +190,7 @@ function featuredPan(lenis: Lenis) {
       },
     });
     const focus = (e: FocusEvent) => {
+      if ((e.target as Element).closest('dialog')) return;
       const slide = (e.target as Element).closest<HTMLElement>('.slide');
       if (!slide) return;
       const st = tween.scrollTrigger!;
@@ -459,9 +461,18 @@ function introSequence(lenis: Lenis) {
         onRefresh: st => syncSection(st.animation!.time()),
       },
     });
-    tl.to('.profile-copy', { y: -80, clipPath: 'inset(0 0 100% 0)', autoAlpha: 0, duration: .74 }, .08)
-      .to('.profile-portrait', { scale: .66, clipPath: 'inset(0% 0% 100% 0%)', autoAlpha: 0, duration: 1 }, .16)
-      .fromTo('.hero-text', { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8 }, .54)
+    const scene = stage.querySelector<HTMLElement>('.profile-scene')!;
+    const works = scene.querySelectorAll('.profile-work');
+    tl.to('.profile-title', { yPercent: -75, autoAlpha: 0, duration: .57 }, 0)
+      .to('.profile-copy', { y: 40, autoAlpha: 0, duration: .48 }, 0)
+      .to('.profile-portrait', { transformOrigin: '50% 100%', scale: .8, yPercent: 35, autoAlpha: 0, duration: .65 }, 0)
+      .to(works, {
+        x: (_, el) => stage.clientWidth * .75 - scene.parentElement!.offsetLeft - el.offsetLeft - el.offsetWidth / 2,
+        y: (_, el) => stage.clientHeight * .5 - scene.offsetTop - el.offsetTop - el.offsetHeight / 2,
+        scale: .68, duration: .9, stagger: .025,
+      }, .1)
+      .to(works, { autoAlpha: 0, duration: .25 }, .84)
+      .fromTo('.hero-text', { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .78 }, .55)
       .fromTo('.intro-guide', { autoAlpha: 0 }, { autoAlpha: 1, duration: .4 }, .95);
     media.forEach((m, i) => {
       const offset = i - (media.length - 1) / 2;
@@ -470,12 +481,12 @@ function introSequence(lenis: Lenis) {
       const [spreadX, spreadY] = [[.20, .20], [.78, .18], [.24, .77], [.81, .75]][i];
       tl.fromTo(m, {
         x: () => stage.clientWidth * .75 - m.offsetLeft - m.offsetWidth / 2,
-        y: () => stage.clientHeight, scale: .36, rotation: 0, autoAlpha: 0,
+        y: () => stage.clientHeight * .5 - m.offsetTop - m.offsetHeight / 2, scale: .16, rotation: 0, autoAlpha: 0,
       }, {
         x: () => stage.clientWidth * (.75 + shift) - m.offsetLeft - m.offsetWidth / 2,
         y: () => stage.clientHeight * (.5 + offset * .085) - m.offsetTop - m.offsetHeight / 2,
-        scale: () => Math.min(.58, .55 * stage.clientWidth / stage.clientHeight), rotation: tilt, autoAlpha: 1, duration: .78,
-      }, .4 + i * .09).to(m, {
+        scale: () => Math.min(.58, .55 * stage.clientWidth / stage.clientHeight), rotation: tilt, autoAlpha: 1, duration: .52, ease: 'power2.out',
+      }, .81 + i * .04).to(m, {
         x: () => stage.clientWidth * spreadX - m.offsetLeft - m.offsetWidth / 2,
         y: () => stage.clientHeight * spreadY - m.offsetTop - m.offsetHeight / 2,
         scale: () => Math.min(.38, 1.1 * stage.clientHeight / stage.clientWidth), rotation: tilt * .6, duration: 1.2,

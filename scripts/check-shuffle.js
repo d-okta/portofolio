@@ -6,7 +6,25 @@
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
   const startY = scrollY;
   const profile = document.querySelector('.profile');
-  if (!profile.querySelector('img').naturalWidth || profile.getBoundingClientRect().top < 63) throw Error('The portrait should introduce the portfolio');
+  const portrait = profile.querySelector('.profile-portrait img');
+  const previews = [...profile.querySelectorAll('.profile-work')].filter(link => link.offsetWidth);
+  await Promise.all([portrait, ...previews.map(link => link.querySelector('img'))].map(img => img.decode()));
+  const photo = portrait.getBoundingClientRect();
+  if (!photo.width || Math.abs(photo.left + photo.right - document.documentElement.clientWidth) > 2 || photo.top < 63) throw Error('The opening portrait must be centered');
+  if (previews.length !== (innerHeight <= 600 ? 4 : 6)) throw Error('Missing work around the portrait');
+  for (const link of previews) {
+    const r = link.getBoundingClientRect();
+    if (!link.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) throw Error(`Unreachable opening preview: ${link.href}`);
+    if (link.dataset.open) {
+      const dialog = document.getElementById(link.dataset.open);
+      link.focus();
+      link.click();
+      await frame();
+      if (!dialog.open || scrollY !== startY) throw Error('Project details moved the page away from the portrait');
+      dialog.close();
+      await frame();
+    }
+  }
   if (stage && getComputedStyle(stage.querySelector('.field-media')).visibility !== 'hidden') throw Error('Project previews appeared before the introduction');
   profile.querySelector('[href="#proyek"]').click();
   const entered = performance.now();
@@ -16,6 +34,7 @@
   }
   await frame(); await frame();
   const deckY = scrollY;
+  if (stage && previews.some(link => getComputedStyle(link).visibility !== 'hidden')) throw Error('Opening previews must clear the stack');
   const cards = [...deck.querySelectorAll(':scope > :is(.field, a, .hero-film)')];
   const faces = cards.map(card => card.querySelector('.field-media') || card);
   const bounds = () => faces.map(face => face.getBoundingClientRect());

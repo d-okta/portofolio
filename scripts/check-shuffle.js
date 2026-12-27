@@ -14,17 +14,22 @@
   if (!photo.width || Math.abs(photo.left + photo.right - document.documentElement.clientWidth) > 2 || photo.top < 63) throw Error('The opening portrait must be centered');
   if (!orbit.width || !orbit.height || getComputedStyle(orbit).pointerEvents !== 'none') throw Error('The backdrop must sit behind the clickable previews');
   const pause = profile.querySelector('.orbit-toggle');
+  const windows = previews.map(link => link.querySelector('.work-window'));
+  const positions = () => windows.map(el => getComputedStyle(el).offsetDistance);
   const sample = () => orbit.getContext('2d').getImageData(orbit.width * .3, 0, 2, orbit.height).data;
   const moving = async () => {
     const before = sample();
     await new Promise(resolve => setTimeout(resolve, 250));
     return sample().some((value, i) => value !== before[i]);
   };
-  if (!await moving()) throw Error('The portrait wave should move without input');
+  const initial = positions();
+  if (!await moving() || positions().some((value, i) => value === initial[i])) throw Error('The wave and all work windows should move without input');
   pause.click();
-  if (await moving()) throw Error('The wave did not pause');
+  await frame(); await frame();
+  const paused = positions();
+  if (await moving() || positions().some((value, i) => value !== paused[i])) throw Error('The wave or a work window did not pause');
   pause.click();
-  if (!await moving()) throw Error('The wave did not resume');
+  if (!await moving() || positions().some((value, i) => value === paused[i])) throw Error('The wave and work windows should resume together');
   if (previews.length !== (innerHeight <= 600 ? 4 : 6)) throw Error('Missing work around the portrait');
   const [film, rohe, poster, game, web, design] = previews.map(link => link.getBoundingClientRect());
   if (film.left < 16 || document.documentElement.clientWidth - rohe.right < 16 ||

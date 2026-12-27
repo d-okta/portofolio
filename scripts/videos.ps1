@@ -33,6 +33,9 @@ foreach ($clip in $clips) {
   Write-Output $slug
 }
 
+ffmpeg -nostdin -v error -y -i "$out\campaign.mp4" -vf "fps=1/2,scale=128:72,tile=4x1:padding=4:color=0x0E0E0E" -frames:v 1 -c:v libwebp -quality 82 "$out\campaign-strip.webp"
+if ($LASTEXITCODE) { throw 'Could not make the campaign filmstrip' }
+
 # Group portrait shots to preserve their framing in the landscape reel.
 $inputs = @()
 $graph = ''

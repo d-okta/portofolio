@@ -287,7 +287,8 @@ for (const canvas of $$<HTMLCanvasElement>('.portrait-orbit')) {
     draw();
   }).observe(canvas);
 
-  const toggle = canvas.parentElement!.querySelector<HTMLButtonElement>('.orbit-toggle');
+  const scene = canvas.parentElement!;
+  const toggle = scene.querySelector<HTMLButtonElement>('.orbit-toggle');
   if (!toggle) continue;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false, frame = 0, last = 0;
@@ -301,13 +302,17 @@ for (const canvas of $$<HTMLCanvasElement>('.portrait-orbit')) {
   const sync = () => {
     toggle.hidden = reduced.matches;
     cancelAnimationFrame(frame);
-    if (visible && !reduced.matches && toggle.getAttribute('aria-pressed') !== 'true') frame = requestAnimationFrame(tick);
+    const running = visible && !reduced.matches && toggle.getAttribute('aria-pressed') !== 'true' &&
+      !document.querySelector('dialog[open], .site-nav.open');
+    scene.classList.toggle('is-orbiting', running);
+    if (running) frame = requestAnimationFrame(tick);
   };
   toggle.addEventListener('click', () => {
     toggle.setAttribute('aria-pressed', String(toggle.getAttribute('aria-pressed') !== 'true'));
     sync();
   });
   reduced.addEventListener('change', sync);
+  for (const event of ['dialogopen', 'dialogclose', 'menuopen', 'menuclose']) window.addEventListener(event, sync);
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .01;
     sync();

@@ -150,28 +150,80 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .profile-portrait img { width: 100%; height: auto; }
 .is-loading .profile-portrait img { mask-image: radial-gradient(ellipse 115% 50% at 55% 0, black 65%, transparent); mask-size: 100% 480%; mask-repeat: no-repeat; }
 .profile-works {
-  --wide: min(16.75cqw, 35cqh);
-  display: grid; align-items: center; gap: 4cqh min(2.2cqw, 5cqh);
-  margin: max(3.6rem, 11cqh) clamp(var(--pad), 50cqw - 112cqh, 11cqw) 0;
+  --wide: min(16.75cqw, 34cqh);
+  display: grid; align-items: center; gap: 6.5cqh min(2.6cqw, 6cqh);
+  margin: max(4rem, 10.5cqh) clamp(var(--pad), 50cqw - 112cqh, 11cqw) 0;
   grid-template-columns: var(--wide) clamp(6.4rem, 8.2cqw, 18cqh) 1fr clamp(4.75rem, 6.5cqw, 14cqh) var(--wide);
   grid-template-areas: 'film poster . game rohe' 'iamta poster . game masnada';
 }
-.profile-work { position: relative; display: grid; min-width: 0; text-decoration: none; }
-.work-face { position: relative; min-width: 0; overflow: clip; outline: 3px solid var(--bg); }
-.profile-work img { width: 100%; height: auto; object-fit: cover; filter: saturate(.62); }
-.profile-work:nth-of-type(1) { grid-area: film; }
-.profile-work:nth-of-type(2) { grid-area: rohe; }
+.profile-work { position: relative; display: grid; min-width: 0; text-decoration: none; perspective: 740px; }
+.work-window {
+  position: relative; container-type: inline-size; width: 100%; min-width: 0;
+  color: var(--ink); background: var(--bg); border: 1px solid rgb(14 14 14 / .55);
+}
+.window-bar {
+  position: relative; display: grid; place-items: center; height: clamp(18px, 11cqw, 26px);
+  font-size: .75rem; font-weight: 500; line-height: 1; white-space: nowrap;
+}
+.window-bar::before {
+  content: ''; position: absolute; left: 6px; width: 27px; height: 7px;
+  background: radial-gradient(circle, currentColor 2.25px, transparent 3px) 0 50% / 9px 7px;
+}
+@container (width < 145px) {
+  .window-bar { font-size: 0; height: clamp(11px, 16cqw, 18px); }
+  .window-bar::before {
+    left: min(4px, 8cqw); width: min(21px, 84cqw);
+    background: radial-gradient(circle, currentColor 39%, transparent 52%) 0 50% / 33.333% min(7px, 28cqw) repeat-x;
+  }
+}
+.work-face { position: relative; display: block; overflow: clip; }
+.profile-work img { width: 100%; height: auto; object-fit: cover; filter: saturate(.72); }
+.profile-work:nth-of-type(1) { grid-area: film; --period: 10s; --phase: -3s; }
+.profile-work:nth-of-type(2) { grid-area: rohe; --period: 12s; --phase: -5s; }
 .profile-work:nth-of-type(2) img { aspect-ratio: 16 / 9; object-position: top; }
-.profile-work:nth-of-type(3) { grid-area: poster; }
-.profile-work:nth-of-type(4) { grid-area: game; }
-.profile-work:nth-of-type(5) { grid-area: iamta; }
-.profile-work:nth-of-type(6) { grid-area: masnada; }
+.profile-work:nth-of-type(3) { grid-area: poster; --period: 9s; --phase: -1s; }
+.profile-work:nth-of-type(4) { grid-area: game; --period: 11s; --phase: -8s; }
+.profile-work:nth-of-type(5) { grid-area: iamta; --period: 13s; --phase: -9s; }
+.profile-work:nth-of-type(6) { grid-area: masnada; --period: 10s; --phase: -2s; }
 .profile-work:nth-of-type(6) img { aspect-ratio: 8 / 5; }
-.profile-work:is(:hover, :focus-visible) { color: var(--accent); }
+.profile-work:is(:hover, :focus-visible) { z-index: 2; }
+.profile-work:is(:hover, :focus-visible) .work-window { color: white; border-color: var(--accent); background: var(--accent); }
 .profile-work:is(:hover, :focus-visible) img { filter: none; }
 .profile-work:focus-visible { outline-color: transparent; }
-.profile-work:focus-visible .work-face::before { content: ''; position: absolute; inset: 0; z-index: 1; border: 2px solid var(--accent); }
+.profile-work:focus-visible .work-window { outline: 2px solid var(--accent); outline-offset: 3px; }
 .profile-work:active img { filter: brightness(.83); }
+.work-note, .work-detail { position: absolute; opacity: 0; pointer-events: none; }
+.work-note {
+  bottom: calc(100% + 8px); left: 0; color: white; background: var(--accent);
+  font-size: .8125rem; font-weight: 500; line-height: 1.25; padding: .23rem .55rem; white-space: nowrap;
+}
+.profile-work:nth-of-type(4) .work-note, .profile-work:nth-of-type(6) .work-note { left: auto; right: 0; }
+.work-detail { bottom: -10px; right: -14px; border: 2px solid var(--bg); }
+.profile-work:nth-of-type(even) .work-detail { right: auto; left: -14px; }
+.clip-strip {
+  width: 72%; aspect-ratio: 4.5; bottom: -3px; rotate: -6deg; border: 3px solid var(--ink);
+  background: url(/video/campaign-strip.webp) center / 100% auto no-repeat,
+    repeating-linear-gradient(90deg, white 0 3px, var(--ink) 3px 6px) var(--ink);
+}
+.mobile-proof { width: 28%; aspect-ratio: 393 / 680; bottom: -5px; background: url(/img/designs/rohe/mobile-home-cover.webp) center / cover; rotate: -7deg; }
+.print-swatches {
+  width: 82%; height: 23px; background: linear-gradient(90deg, #111 25%, #373739 25% 50%, #949494 50% 75%, white 75%);
+  outline: 1px solid var(--ink);
+}
+.game-blocks {
+  width: 48px; height: 32px; border: 0; rotate: 12deg;
+  background: linear-gradient(var(--accent) 0 0) center bottom / 14px 14px no-repeat,
+    repeating-linear-gradient(90deg, var(--accent) 0 14px, transparent 14px 16px) center 2px / 46px 14px no-repeat;
+}
+.engine-view { width: 52%; aspect-ratio: 8 / 5; rotate: 6deg; background: url(/img/iamta-anatomy.webp) center / cover; }
+.type-sample {
+  padding: .15em .3em; font-size: 2rem; line-height: 1; letter-spacing: -.07em; rotate: -7deg;
+  background: #f4f1e9; color: #171717; border: 1px solid currentColor;
+}
+.profile-work:focus-visible :is(.work-note, .work-detail) { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .profile-work:hover :is(.work-note, .work-detail) { opacity: 1; }
+}
 .profile-copy { position: absolute; inset: auto var(--pad) clamp(1.75rem, 6svh, 5rem); display: flex; justify-content: space-between; align-items: end; pointer-events: none; }
 .profile-bio { width: 27%; max-width: 38ch; font-size: clamp(1rem, 1.24vw, 1.375rem); line-height: 1.45; text-wrap: pretty; pointer-events: auto; }
 .profile-bio em { font-weight: 500; font-style: normal; }
@@ -179,23 +231,32 @@ body[data-page="home"] main, body[data-page="home"] .contact { position: relativ
 .profile .hero-status { font-size: .9375rem; margin-bottom: 1rem; }
 .is-choreographed .profile { position: absolute; inset: 0; min-height: 0; }
 html:not(.motion) .hero { scroll-margin-top: 64px; }
-@media (min-width: 1051px) and (min-height: 700px) and (aspect-ratio > 4/3) {
-  .profile-work::after {
-    content: attr(aria-label); opacity: var(--caption-opacity, 1); background: var(--bg); margin-inline: -3px;
-    padding: .4rem 3px .2rem; font-size: clamp(.8125rem, min(1cqw, 2.2cqh), 1rem); line-height: 1.25; font-weight: 500;
+@media (prefers-reduced-motion: no-preference) {
+  .motion .work-window {
+    offset-path: circle(min(1cqw, 1.7cqh) at center); offset-rotate: 0deg;
+    animation: window-orbit var(--period) linear var(--phase) infinite paused;
+  }
+  .profile-work:nth-of-type(even) .work-window { animation-direction: reverse; }
+  .profile-scene.is-orbiting .profile-work:not(:hover, :focus-visible) .work-window { animation-play-state: running; }
+  @keyframes window-orbit {
+    0% { offset-distance: 0%; rotate: y 12deg; }
+    25% { rotate: x -9deg; }
+    50% { rotate: y -12deg; }
+    75% { rotate: x 9deg; }
+    100% { offset-distance: 100%; rotate: y 12deg; }
   }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .profile-work img { transition: transform .55s var(--ease), filter .35s var(--ease); }
-  .profile-work:is(:hover, :focus-visible) img {
-    transform: perspective(1100px) scale(1.1) var(--tilt, rotateX(4deg) rotateY(-6deg));
-  }
-  .profile-work:is(:hover, :focus-visible) .work-face::before {
-    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(112deg, transparent 40%, rgb(255 255 255 / .22), transparent 60%) 0 0 / 400% 100%;
-    animation: work-glint .76s ease-out;
-  }
-  @keyframes work-glint { from { background-position: 100% 0; } }
+  .work-window { transition: transform .5s var(--ease), background-color .2s, color .2s; }
+  .profile-work img { transition: filter .35s var(--ease); }
+  .profile-work:is(:hover, :focus-visible) .work-window { transform: scale(1.075) var(--tilt, rotateX(0deg) rotateY(0deg)); }
+  .work-note, .work-detail { transition: opacity .2s, transform .45s var(--ease); transform: translateY(12px) scale(.8); }
+  .work-detail { transform: translateY(-18px) scale(.6); }
+  .profile-work:is(:hover, :focus-visible) :is(.work-note, .work-detail) { transform: none; }
+}
+@media (min-width: 1051px) and (max-height: 699px) {
+  .profile-works { --wide: min(16cqw, 30cqh); margin-top: 3.75rem; }
+  .profile-bio { font-size: 1rem; }
 }
 @media (max-width: 1050px), (max-aspect-ratio: 4/3) {
   .profile { justify-content: center; }
@@ -206,8 +267,8 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
   .profile-bio { width: auto; }
   .profile-actions { flex: none; }
   .profile-works {
-    --wide: min(14.5cqw, 35cqh); margin: max(3.4rem, 40cqh - var(--wide) * .7) var(--pad) 0;
-    grid-template-columns: var(--wide) 7.5cqw 1fr max(44px, 6cqw) var(--wide); gap: 6cqh 1.8cqw;
+    --wide: min(14cqw, 34cqh); margin: max(3.4rem, 40cqh - var(--wide) * .7) var(--pad) 0;
+    grid-template-columns: var(--wide) 7.5cqw 1fr max(44px, 6cqw) var(--wide); gap: 6cqh 2.4cqw;
   }
 }
 @media (max-width: 700px) {
@@ -216,7 +277,7 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
   .profile-scene { flex-basis: 12rem; max-height: 95vw; }
   .profile-portrait { width: min(80cqh, 70%); }
   .profile-scene .portrait-orbit { width: 119%; max-width: none; left: -9.5%; }
-  .orbit-toggle { top: auto; bottom: .4rem; }
+  .orbit-toggle { top: auto; bottom: 0; }
   .profile-copy { flex-direction: column; text-align: center; gap: 1rem; padding: 1rem var(--pad) 1.4rem; }
   .profile-bio { text-wrap: balance; line-height: 1.35; }
   .profile .hero-status { margin-bottom: .75rem; }
@@ -226,15 +287,18 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
 }
 @media (max-width: 539px), (max-width: 700px) and (min-height: 601px) {
   .profile-works {
-    --wide: min(25.5cqw, 38cqh); margin-top: 14cqh; row-gap: 7cqh;
+    --wide: min(25.5cqw, 38cqh); margin: 11cqh 4cqw 0; row-gap: 5.5cqh;
     grid-template-columns: var(--wide) 1fr var(--wide);
-    grid-template-rows: max(44px, var(--wide) * 9 / 16) auto;
     grid-template-areas: 'film . rohe' 'poster . game';
   }
   .profile-work { min-height: 44px; align-items: center; }
   .profile-work:nth-of-type(3) { place-self: start; width: max(44px, 14cqw); }
   .profile-work:nth-of-type(4) { place-self: start end; min-width: 44px; }
-  .profile-work:nth-of-type(4) .work-face { justify-self: end; width: min(13cqw, 12cqh); }
+  .profile-work:nth-of-type(4) .work-window { justify-self: end; width: min(13cqw, 11cqh); }
+  .profile-work:nth-of-type(2) .work-note { left: auto; right: 0; }
+  .work-note { font-size: .75rem; bottom: calc(100% + 4px); padding: .2rem .35rem; }
+  .profile-work:first-child .work-note span { display: none; }
+  .game-blocks { scale: .65; }
   .profile-work:nth-of-type(n+5) { display: none; }
 }
 @media (max-width: 700px) and (max-height: 660px) {
@@ -253,8 +317,10 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
     grid-template-columns: var(--wide) max(44px, 7cqw) 1fr max(44px, 6cqw) var(--wide);
   }
   .profile-work { min-height: 44px; align-items: center; }
-  .profile-work:nth-of-type(3) .work-face { width: min(100%, 30cqh); }
-  .profile-work:nth-of-type(4) .work-face { justify-self: end; width: min(100%, 20cqh); }
+  .profile-work:nth-of-type(3) .work-window { width: min(100%, 24cqh); }
+  .profile-work:nth-of-type(4) .work-window { justify-self: end; width: min(100%, 15cqh); }
+  .work-note { font-size: .75rem; bottom: calc(100% + 2px); padding: .15rem .35rem; }
+  .work-detail { bottom: -5px; }
   .profile-work:nth-of-type(n+5) { display: none; }
   .profile-copy { flex-direction: row; text-align: left; padding-block: .6rem; gap: 1rem; }
   .profile-bio { font-size: 1rem; line-height: 1.3; }

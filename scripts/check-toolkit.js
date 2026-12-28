@@ -15,7 +15,9 @@
     for (let i = 0; i < count; i++) {
       if (!title.textContent) throw Error('Missing project title');
       seen.add(title.textContent);
-      const image = document.querySelector('.tool-prints > div:first-child img');
+      const active = document.querySelector('.tool-strip [aria-current]');
+      if (active?.getAttribute('aria-label') !== title.textContent) throw Error('Thumbnail and project title differ');
+      const image = document.querySelector('.tool-prints img');
       if (image) await image.decode();
       if (count > 1) controls.lastElementChild.click();
     }
@@ -23,6 +25,8 @@
     if (count > 1) {
       controls.firstElementChild.click();
       if (title.textContent !== [...seen].at(-1)) throw Error('Previous project did not wrap');
+      document.querySelector('.tool-strip button').click();
+      if (title.textContent !== first) throw Error('Thumbnail did not select the first project');
     }
   }
   tools[0].click();

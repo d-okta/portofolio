@@ -168,6 +168,7 @@ for (const b of $$<HTMLButtonElement>('[data-yt]')) {
 const gallery = document.querySelector<HTMLElement>('.tool-gallery');
 if (gallery) {
   const prints = gallery.querySelector('.tool-prints')!;
+  const strip = gallery.querySelector<HTMLElement>('.tool-strip')!;
   const caption = gallery.querySelector('.tool-caption')!;
   const controls = gallery.querySelector<HTMLElement>('.tool-controls')!;
   const tools = $$('.tool').map(tool => {
@@ -188,18 +189,28 @@ if (gallery) {
     caption.firstElementChild!.textContent = `${name} · ${index + 1} / ${works.length}`;
     caption.lastElementChild!.textContent = works[index].textContent;
     controls.hidden = works.length < 2;
-    prints.replaceChildren(...works.slice(0, 3).map((_, i) => {
-      const work = works[(index + i) % works.length];
-      const card = document.createElement('div');
-      if (work.dataset.image) {
-        const image = new Image();
-        image.alt = '';
-        image.loading = 'lazy';
-        image.src = `/img/${work.dataset.image}.webp`;
-        card.append(image);
-      } else card.textContent = work.textContent;
-      return card;
-    }));
+    if (!step) {
+      strip.hidden = controls.hidden;
+      strip.replaceChildren(...works.map((work, i) => {
+        const thumb = document.createElement('button');
+        thumb.type = 'button';
+        thumb.setAttribute('aria-label', work.textContent!);
+        if (work.dataset.image) {
+          const image = new Image();
+          image.alt = '';
+          image.loading = 'lazy';
+          image.src = `/img/${work.dataset.image}.webp`;
+          thumb.append(image);
+        } else thumb.textContent = String(i + 1);
+        thumb.addEventListener('click', () => { if (i !== index) showProject(i - index); });
+        return thumb;
+      }));
+    }
+    const selected = strip.children[index] as HTMLElement;
+    strip.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    selected.setAttribute('aria-current', 'true');
+    strip.scrollLeft = selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2;
+    prints.replaceChildren(selected.firstElementChild?.cloneNode() ?? works[index].textContent!);
   }
   for (const tool of tools) {
     tool.button.addEventListener('click', () => {

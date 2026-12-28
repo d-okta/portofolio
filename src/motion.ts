@@ -47,7 +47,7 @@ export function init() {
     toolkitEntrance();
     timeline();
     // Pin spacers change the document positions after the browser follows a deep link.
-    if (location.hash === '#karya' || location.hash === '#kontak' || (location.hash === '#proyek' && !document.querySelector('.is-choreographed'))) {
+    if (location.hash === '#karya' || location.hash === '#perangkat' || location.hash === '#kontak' || (location.hash === '#proyek' && !document.querySelector('.is-choreographed'))) {
       const target = document.getElementById(location.hash.slice(1))!;
       document.fonts.ready.then(() => requestAnimationFrame(() => {
         ScrollTrigger.refresh();
@@ -110,7 +110,7 @@ function toolkitEntrance() {
       .from('.se-head .section-index', { opacity: 0, y: 12, duration: .4 })
       .from('#stack-title', { yPercent: 70, clipPath: 'inset(0 0 100% 0)', duration: .85, ease, clearProps: 'clipPath,transform' }, .08)
       .from('.se-head .block-sub', { opacity: 0, y: 16, duration: .55 }, .32)
-      .from('.tool-prints', { opacity: 0, rotation: -6, y: 35, duration: .72, clearProps: 'transform,opacity' }, .34);
+      .from('.tool-gallery', { opacity: 0, y: 24, duration: .72, clearProps: 'transform,opacity' }, .14);
 
     const cleanups = $$('.tool-group').map((group, i) => {
       const start = context.conditions!.desktop ? i * .14 : 0;

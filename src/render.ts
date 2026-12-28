@@ -358,11 +358,16 @@ const STACK_GROUPS: { name: L; tools: string[] }[] = [
   { name: { id: 'Desain & video', en: 'Design & video' }, tools: ['Figma', 'Photoshop', 'Lightroom', 'Premiere Pro', 'DaVinci Resolve', 'CapCut'] },
 ];
 function stackExplorer() {
+  const covers = new Set<string>();
   const groups = STACK_GROUPS.map((g) => {
     const items = g.tools.map((tool) => {
-      const used = projects.filter((p) => p.stack.includes(tool)).map((p) => p.title);
+      const used = projects.filter(p => p.stack.includes(tool)).sort((a, b) => Number(!!b.img) - Number(!!a.img));
       if (!used.length) return `<li class="tool-static">${esc(tool)}</li>`;
-      return `<li><details class="tool" name="tool"><summary><span class="tool-name">${esc(tool)}</span><span class="tool-toggle" aria-hidden="true">+</span></summary><p class="tool-use">${esc(used.join(', '))}</p></details></li>`;
+      const first = used.findIndex(p => p.img && !covers.has(p.id));
+      if (first > 0) used.unshift(...used.splice(first, 1));
+      covers.add(used[0].id);
+      const works = used.map(p => `<span data-image="${p.img ?? ''}">${esc(p.title)}</span>`).join(', ');
+      return `<li><details class="tool" name="tool"><summary><span class="tool-name">${esc(tool)}</span><sup>${used.length}</sup></summary><p class="tool-use">${works}</p></details></li>`;
     }).join('');
     return `<div class="tool-group"><h3>${t(g.name)}</h3><ul>${items}</ul></div>`;
   }).join('');

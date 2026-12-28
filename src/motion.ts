@@ -109,7 +109,8 @@ function toolkitEntrance() {
     entrance(document.querySelector('.stack-explorer')!)
       .from('.se-head .section-index', { opacity: 0, y: 12, duration: .4 })
       .from('#stack-title', { yPercent: 70, clipPath: 'inset(0 0 100% 0)', duration: .85, ease, clearProps: 'clipPath,transform' }, .08)
-      .from('.se-head .block-sub', { opacity: 0, y: 16, duration: .55 }, .32);
+      .from('.se-head .block-sub', { opacity: 0, y: 16, duration: .55 }, .32)
+      .from('.tool-prints', { opacity: 0, rotation: -6, y: 35, duration: .72, clearProps: 'transform,opacity' }, .34);
 
     const cleanups = $$('.tool-group').map((group, i) => {
       const start = context.conditions!.desktop ? i * .14 : 0;
@@ -118,8 +119,8 @@ function toolkitEntrance() {
         .from(group.querySelectorAll('li'), {
           y: 18, opacity: 0, duration: .5, stagger: .075, clearProps: 'transform,opacity',
         }, start + .14)
-        .from(group.querySelectorAll('.tool-toggle'), {
-          scale: 0, rotation: -90, duration: .52, stagger: .075, clearProps: 'transform',
+        .from(group.querySelectorAll('sup'), {
+          scale: 0, duration: .4, stagger: .075, clearProps: 'transform',
         }, start + .24);
       const reveal = () => tl.progress(1);
       group.addEventListener('focusin', reveal);

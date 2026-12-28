@@ -165,6 +165,59 @@ for (const b of $$<HTMLButtonElement>('[data-yt]')) {
   });
 }
 
+const gallery = document.querySelector<HTMLElement>('.tool-gallery');
+if (gallery) {
+  const prints = gallery.querySelector('.tool-prints')!;
+  const caption = gallery.querySelector('.tool-caption')!;
+  const controls = gallery.querySelector<HTMLElement>('.tool-controls')!;
+  const tools = $$('.tool').map(tool => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tool-select';
+    button.append(...tool.querySelector('summary')!.children);
+    button.setAttribute('aria-pressed', 'false');
+    tool.replaceWith(button);
+    return { button, works: $$('[data-image]', tool) };
+  });
+  let current = tools[0];
+  let index = 0;
+  function showProject(step = 0) {
+    const { button, works } = current;
+    index = (index + step + works.length) % works.length;
+    const name = button.querySelector('.tool-name')!.textContent;
+    caption.firstElementChild!.textContent = `${name} · ${index + 1} / ${works.length}`;
+    caption.lastElementChild!.textContent = works[index].textContent;
+    controls.hidden = works.length < 2;
+    prints.replaceChildren(...works.slice(0, 3).map((_, i) => {
+      const work = works[(index + i) % works.length];
+      const card = document.createElement('div');
+      if (work.dataset.image) {
+        const image = new Image();
+        image.alt = '';
+        image.loading = 'lazy';
+        image.src = `/img/${work.dataset.image}.webp`;
+        card.append(image);
+      } else card.textContent = work.textContent;
+      return card;
+    }));
+  }
+  for (const tool of tools) {
+    tool.button.addEventListener('click', () => {
+      if (tool === current) return;
+      current.button.setAttribute('aria-pressed', 'false');
+      current = tool;
+      current.button.setAttribute('aria-pressed', 'true');
+      index = 0;
+      showProject();
+    });
+  }
+  controls.firstElementChild!.addEventListener('click', () => showProject(-1));
+  controls.lastElementChild!.addEventListener('click', () => showProject(1));
+  current.button.setAttribute('aria-pressed', 'true');
+  gallery.hidden = false;
+  showProject();
+}
+
 const selectedWork = document.querySelector('.featured-track');
 if (selectedWork) {
   const links = selectedWork.querySelectorAll('.slide-hit');

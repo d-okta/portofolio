@@ -1,14 +1,29 @@
-// Run after the toolkit enters the viewport, with all tools closed.
+// Run on Beranda after the toolkit enters the viewport.
 (async () => {
-  const tools = document.querySelectorAll('.tool');
+  const tools = document.querySelectorAll('.tool-select');
   if (!tools.length) throw Error('Missing toolkit');
+  const controls = document.querySelector('.tool-controls');
+  const title = document.querySelector('.tool-caption strong');
   for (const tool of tools) {
-    const summary = tool.querySelector('summary');
-    summary.focus();
-    summary.click();
-    await new Promise(resolve => requestAnimationFrame(resolve));
-    if (!tool.open || document.querySelectorAll('.tool[open]').length !== 1 || !tool.querySelector('.tool-use').textContent.trim()) throw Error(`Missing projects: ${summary.textContent}`);
-    if (getComputedStyle(tool.parentElement).opacity !== '1') throw Error('Focused tool is hidden');
-    summary.click();
+    tool.focus();
+    tool.click();
+    const count = Number(tool.querySelector('sup').textContent);
+    if (tool.getAttribute('aria-pressed') !== 'true' || document.querySelectorAll('.tool-select[aria-pressed=true]').length !== 1) throw Error('Wrong tool selected');
+    if (controls.hidden !== (count === 1)) throw Error('Wrong gallery controls');
+    const first = title.textContent;
+    const seen = new Set();
+    for (let i = 0; i < count; i++) {
+      if (!title.textContent) throw Error('Missing project title');
+      seen.add(title.textContent);
+      const image = document.querySelector('.tool-prints > div:first-child img');
+      if (image) await image.decode();
+      if (count > 1) controls.lastElementChild.click();
+    }
+    if (seen.size !== count || title.textContent !== first) throw Error(`Incorrect projects: ${tool.textContent}`);
+    if (count > 1) {
+      controls.firstElementChild.click();
+      if (title.textContent !== [...seen].at(-1)) throw Error('Previous project did not wrap');
+    }
   }
+  tools[0].click();
 })();

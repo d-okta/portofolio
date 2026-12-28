@@ -6,6 +6,10 @@
   for (const link of links) {
     link.focus({ preventScroll: true });
     const preview = link.querySelector('.slide-preview');
+    const media = getComputedStyle(preview.querySelector('.slide-media'));
+    if (media.clipPath !== 'none' || Number(media.getPropertyValue('--cover')) || getComputedStyle(link.querySelector('h3')).opacity !== '1') {
+      throw Error(`Keyboard focus must reveal ${link.href} immediately`);
+    }
     const clip = preview.querySelector('video');
     if (!clip?.muted || !clip.loop || !clip.playsInline || !clip.poster || clip.error) throw Error(`Invalid preview: ${link.href}`);
     const visible = links.filter(item => item.querySelector('.slide-preview').offsetWidth);

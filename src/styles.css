@@ -744,12 +744,17 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .featured .section-title { font-size: clamp(2.75rem, 5.6vw, 6rem); margin-bottom: clamp(2rem, 4vh, 4rem); }
 .featured-dot, .slide-num, .slide-hit:hover h3 { color: var(--accent); }
 .featured-track { position: relative; display: grid; gap: 3rem; }
-.slide-hit { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; text-decoration: none; border-top: 1px solid var(--line); padding-top: 1rem; }
+.slide-hit {
+  --rule: 100%; --rule-color: var(--line);
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; text-decoration: none; padding-top: 1rem;
+  background: linear-gradient(var(--rule-color), var(--rule-color)) left top / var(--rule) 1px no-repeat;
+}
 .slide-num, .slide-field { font-size: .875rem; font-variant-numeric: tabular-nums; }
 .slide-field { color: var(--muted); }
 .slide-hit h3 { font-size: clamp(1.35rem, 4vw, 2.5rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
 .slide-preview { grid-column: 1 / -1; }
-.slide-media { display: flex; justify-content: space-between; aspect-ratio: 16 / 10; overflow: clip; }
+.slide-media { --cover: 0; position: relative; display: flex; justify-content: space-between; aspect-ratio: 16 / 10; overflow: clip; }
+.slide-media::after { content: ''; position: absolute; inset: 0; background: var(--accent); transform: scaleX(var(--cover)); transform-origin: right; pointer-events: none; }
 .slide-media :is(img, video) { height: 100%; min-width: 0; width: 100%; object-fit: cover; }
 .slide-media:has(img) > * { width: 28.9%; }
 .preview-toggle { float: right; position: relative; width: 44px; height: 44px; background: transparent; border: 0; cursor: pointer; }
@@ -767,7 +772,7 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
   .slide-num, .slide-field { font-size: clamp(.875rem, 1cqw, 1.125rem); }
   .slide-hit h3 { font-size: clamp(1.32rem, 2.28cqw, 2.6rem); transition: color .25s, translate .45s var(--ease); }
   .slide-hit.is-current h3 { color: var(--accent); translate: .5cqw 0; }
-  .slide-hit.is-current { border-color: var(--accent); }
+  .slide-hit.is-current { --rule-color: var(--accent); }
   .featured-track:has(.is-current) .slide-preview { position: absolute; top: 0; right: 0; width: 52%; display: none; }
   .featured-track:has(.is-current) .is-current .slide-preview { display: block; animation: show-work .45s var(--ease); }
   .slide-preview figcaption { flex-wrap: nowrap; align-items: baseline; font-size: clamp(.9rem, 1cqw, 1.125rem); }

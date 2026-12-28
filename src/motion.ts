@@ -43,6 +43,7 @@ export function init() {
   magnetic();
   if (home) {
     background();
+    featuredEntrance();
     timeline();
     // Pin spacers change the document positions after the browser follows a deep link.
     if (location.hash === '#karya' || location.hash === '#kontak' || (location.hash === '#proyek' && !document.querySelector('.is-choreographed'))) {
@@ -56,6 +57,45 @@ export function init() {
   }
 
   addEventListener('langchange', () => ScrollTrigger.refresh());
+}
+
+function featuredEntrance() {
+  const section = document.querySelector<HTMLElement>('#karya')!;
+  gsap.matchMedia().add({
+    motion: '(prefers-reduced-motion: no-preference)',
+    split: '(min-width: 901px) and (hover: hover) and (pointer: fine)',
+  }, context => {
+    if (!context.conditions!.motion) return;
+    const split = context.conditions!.split;
+    const enter = (trigger: Element) => gsap.timeline({
+      defaults: { ease: 'power3.out' },
+      scrollTrigger: { trigger, start: 'top 95%', toggleActions: 'play none none reset' },
+    });
+    const heading = enter(section.querySelector('.section-index')!)
+      .from('#karya .section-index, #karya .preview-toggle', { opacity: 0, y: 12, duration: .45 })
+      .from('#karya-title', { yPercent: 75, clipPath: 'inset(0 0 100% 0)', duration: .82, ease, clearProps: 'clipPath,transform' }, .06);
+
+    const track = split ? enter(section.querySelector('.featured-track')!) : null;
+    const links = $$('.slide-hit');
+    const rows = links.map((link, i) => {
+      const tl = track ?? enter(link);
+      const at = split ? .2 + i * .075 : 0;
+      const media = link.querySelector('.slide-media');
+      const reveal = split ? .2 : .08;
+      return tl.from(link, { '--rule': '0%', duration: .65 }, at)
+        .from(link.querySelectorAll('.slide-num, h3, .slide-field'), { y: 20, opacity: 0, stagger: .045, duration: .5 }, at + .05)
+        .from(media, { clipPath: 'inset(0 100% 0 0)', duration: .62, ease: 'power3.inOut', clearProps: 'clipPath' }, reveal)
+        .from(media, { '--cover': 1, duration: .65, ease: 'power3.inOut' }, reveal + .18)
+        .from(link.querySelector('figcaption'), { y: 12, opacity: 0, duration: .46 }, reveal + .54);
+    });
+    const focus = (event: FocusEvent) => {
+      heading.progress(1);
+      const link = (event.target as Element).closest<HTMLElement>('.slide-hit');
+      if (link) rows[links.indexOf(link)]?.progress(1);
+    };
+    section.addEventListener('focusin', focus);
+    return () => section.removeEventListener('focusin', focus);
+  });
 }
 
 function designChapters() {

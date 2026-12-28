@@ -329,13 +329,13 @@ const fieldName: Record<Field, L> = {
 
 function slide(p: Project, i: number) {
   const n = String(i + 1).padStart(2, '0');
-  const visual = p.video
-    ? `<video src="/video/${p.video}.mp4" poster="/video/${p.video}.webp" muted loop playsinline preload="none" aria-label="Cuplikan ${esc(p.title)}"></video>`
-    : p.id === 'blockdown'
-      ? ['blockdown-menu', 'blockdown', 'blockdown-modes'].map(name => `<img src="/img/${name}.webp" alt="" loading="lazy" width="739" height="1600">`).join('')
-      : p.img
-        ? `<img src="/img/${p.img}.webp" alt="" loading="lazy" decoding="async" width="1600" height="1000">`
-        : `<div class="card-type" aria-hidden="true">${esc(p.title)}</div>`;
+  const previews: Record<string, string> = { 'iamta-3d': 'iamta', blockdown: 'blockdown', nusacut: 'dcut', 'pintar-calistung': 'calistung' };
+  const clip = p.video ?? previews[p.id];
+  const poster = p.video ? `video/${p.video}` : `img/${p.id === 'nusacut' ? 'dcut-edit' : p.img}`;
+  const video = `<video src="/video/${clip}.mp4" poster="/${poster}.webp" muted loop playsinline preload="none" aria-hidden="true"></video>`;
+  const visual = p.id === 'blockdown'
+    ? `<img src="/img/blockdown-menu.webp" alt="" loading="lazy" width="739" height="1600">${video}<img src="/img/blockdown-modes.webp" alt="" loading="lazy" width="739" height="1600">`
+    : video;
   const open = p.video ? `href="/video/#${p.id}" data-curtain="Video"` : `href="#d-${p.id}" data-open="d-${p.id}" aria-haspopup="dialog"`;
   return `<article class="slide">
   <a class="slide-hit" ${open} data-cursor="${p.video ? 'Tonton|Watch' : 'Buka|Open'}">
@@ -343,7 +343,7 @@ function slide(p: Project, i: number) {
     <h3>${esc(p.title)}</h3>
     <span class="slide-field">${t(fieldName[p.fields[0]])}</span>
     <figure class="slide-preview">
-      <div class="slide-media">${visual}</div>
+      <div class="slide-media${p.video ? ' widescreen' : ''}">${visual}</div>
       <figcaption>${t(p.summary)}<span class="slide-action">${t({ id: p.video ? 'Lihat karya video' : 'Detail proyek', en: p.video ? 'View video work' : 'Project details' })}</span></figcaption>
     </figure>
   </a>

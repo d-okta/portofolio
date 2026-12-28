@@ -183,13 +183,38 @@ if (selectedWork) {
 }
 
 // ---------- Video preview: putar saat terlihat ----------
-const videos = $$<HTMLVideoElement>('.slide-media video, .showreel video');
+const previewToggle = document.querySelector<HTMLButtonElement>('.preview-toggle');
+if (previewToggle) {
+  const clips = $$<HTMLVideoElement>('.slide-media video');
+  const visible = new Set<HTMLVideoElement>();
+  let paused = !motion;
+  const sync = () => {
+    previewToggle.setAttribute('aria-pressed', String(paused));
+    for (const clip of clips) {
+      if (paused || !visible.has(clip) || document.querySelector('dialog[open], .menu-open')) clip.pause();
+      else clip.play().catch(() => {});
+    }
+  };
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const clip = entry.target as HTMLVideoElement;
+      if (entry.intersectionRatio >= .35) visible.add(clip);
+      else visible.delete(clip);
+    }
+    sync();
+  }, { threshold: .35 });
+  clips.forEach(clip => observer.observe(clip));
+  previewToggle.hidden = false;
+  previewToggle.addEventListener('click', () => { paused = !paused; sync(); });
+  for (const event of ['dialogopen', 'dialogclose', 'menuopen', 'menuclose']) window.addEventListener(event, sync);
+}
+const videos = $$<HTMLVideoElement>('.showreel video');
 if (motion) {
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) {
       const v = en.target as HTMLVideoElement;
       if (en.intersectionRatio < .35) v.pause();
-      else if (!v.closest('.showreel') || !$$<HTMLVideoElement>('.video-card video').some(clip => !clip.paused)) {
+      else if (!$$<HTMLVideoElement>('.video-card video').some(clip => !clip.paused)) {
         v.play().catch(() => {});
       }
     }

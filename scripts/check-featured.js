@@ -6,6 +6,8 @@
   for (const link of links) {
     link.focus({ preventScroll: true });
     const preview = link.querySelector('.slide-preview');
+    const clip = preview.querySelector('video');
+    if (!clip?.muted || !clip.loop || !clip.playsInline || !clip.poster || clip.error) throw Error(`Invalid preview: ${link.href}`);
     const visible = links.filter(item => item.querySelector('.slide-preview').offsetWidth);
     if (!visible.includes(link) || visible.length !== (split ? 1 : links.length)) throw Error('Wrong preview on focus');
     if (split && link.getBoundingClientRect().right >= preview.getBoundingClientRect().left) throw Error('Preview covers the index');

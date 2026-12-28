@@ -406,11 +406,16 @@ function introSequence(lenis: Lenis) {
     link.addEventListener('pointerleave', () => link.style.removeProperty('--tilt'));
   }
   let shuffle: ReturnType<typeof introShuffle> | undefined;
+  const lines = '.manifesto-text > [lang] > span';
   const filmStage = sequence.querySelector<HTMLElement>('.film-stage')!;
   const posters = sequence.querySelector<HTMLElement>('.poster-stage')!;
   const compact = gsap.matchMedia();
   const flow = '(prefers-reduced-motion: no-preference) and ((max-width: 900px) or (max-height: 699px))';
   compact.add(flow, () => {
+    gsap.from(lines, {
+      y: 24, opacity: 0, stagger: i => i % 2 * .15,
+      scrollTrigger: { trigger: '.manifesto-text', start: 'top 95%', end: 'center 60%', scrub: true },
+    });
     gsap.timeline({ scrollTrigger: { trigger: '.hero-preview', start: 'top bottom', end: 'center 80%', scrub: true } })
       .from('.hero-preview', { yPercent: 12, duration: .86, ease: 'power2.out' })
       .from('.hero-preview > :is(a, .hero-film)', { opacity: 0, stagger: .12, ease: 'power2.out' }, 0);
@@ -441,7 +446,7 @@ function introSequence(lenis: Lenis) {
     const media = fields.map((f) => f.querySelector<HTMLElement>('.field-media')!);
     const copy = fields.map((f) => [...f.querySelectorAll('.field-num, .field-copy')]);
     gsap.set(copy.flat(), { autoAlpha: 0, y: 24 });
-    gsap.set('.manifesto', { autoAlpha: 0, y: 40 });
+    gsap.set('.manifesto', { autoAlpha: 0 });
     const deckAt = 1.65;
     const sectionAt = [5.05, 6.2, 7.35, 8.65].map(t => t + deckAt);
     const filmStart = deckAt + 9.55;
@@ -459,6 +464,7 @@ function introSequence(lenis: Lenis) {
       const stacked = time >= deckAt - .2 && time < deckAt + .25;
       if (!stacked && sequence.classList.contains('is-stacked')) shuffle?.reset();
       sequence.classList.toggle('is-stacked', stacked);
+      sequence.classList.toggle('is-spread', time >= deckAt + 1.12 && time < deckAt + 2.32);
       fields[0].classList.toggle('is-presenting', time >= deckAt + 2.9);
       fields[1].classList.toggle('is-presenting', time >= deckAt + 4.62);
       const current = sectionAt.reduce((index, at, i) => time >= at - .25 ? i : index, 0);
@@ -490,7 +496,8 @@ function introSequence(lenis: Lenis) {
       const offset = i - (media.length - 1) / 2;
       const tilt = [8, -4, 3, -6][i];
       const shift = [.012, -.035, .03, -.008][i];
-      const [spreadX, spreadY] = [[.20, .20], [.78, .18], [.24, .77], [.81, .75]][i];
+      const [spreadX, spreadY] = [[.20, .20], [.78, .18], [.24, .76], [.81, .755]][i];
+      gsap.set(fields[i], { '--card-center': `${spreadX * 100}% ${spreadY * 100}%`, '--untilt': `${-tilt * .6}deg` });
       tl.fromTo(m, {
         x: () => stage.clientWidth * .75 - m.offsetLeft - m.offsetWidth / 2,
         y: () => stage.clientHeight * .5 - m.offsetTop - m.offsetHeight / 2, scale: .16, rotation: 0, autoAlpha: 0,
@@ -501,11 +508,14 @@ function introSequence(lenis: Lenis) {
       }, .81 + i * .04).to(m, {
         x: () => stage.clientWidth * spreadX - m.offsetLeft - m.offsetWidth / 2,
         y: () => stage.clientHeight * spreadY - m.offsetTop - m.offsetHeight / 2,
-        scale: () => Math.min(.38, 1.1 * stage.clientHeight / stage.clientWidth), rotation: tilt * .6, duration: 1.2,
-      }, deckAt + .25);
+        scale: () => Math.min(.38, stage.clientHeight / 1820, 1.1 * stage.clientHeight / stage.clientWidth), rotation: tilt * .6, duration: 1.14, ease: 'sine.inOut',
+      }, deckAt + .25 + i * .045);
     });
     tl.to('.hero-text', { y: -60, autoAlpha: 0, duration: .6 }, deckAt + .25)
-      .to('.manifesto', { autoAlpha: 1, y: 0, duration: .48 }, deckAt + .99)
+      .set('.manifesto', { autoAlpha: 1 }, deckAt + 1.03)
+      .from(lines, { y: 32, opacity: 0, duration: .47, stagger: i => i % 2 * .1, ease: 'power2.out' }, deckAt + 1.03)
+      .fromTo(sequence, { '--drift': '0px' }, { '--drift': '10px', duration: .4 }, deckAt + 1.12)
+      .to(sequence, { '--drift': '0px', duration: .32 }, deckAt + 2)
       .to('.manifesto', { autoAlpha: 0, y: -40, duration: .55 }, deckAt + 2)
       .to(media.slice(1), { x: () => innerWidth * .6, autoAlpha: 0, duration: .7, stagger: .1 }, deckAt + 2.1)
       .to(media[0], { autoAlpha: 0, duration: .42 }, deckAt + 2.1)
@@ -606,7 +616,7 @@ function introSequence(lenis: Lenis) {
     };
     document.addEventListener('click', anchor, true);
     return () => {
-      sequence.classList.remove('is-choreographed', 'is-stacked');
+      sequence.classList.remove('is-choreographed', 'is-stacked', 'is-spread');
       resetFilms();
       posters.classList.remove('is-revealing');
       fields.forEach(field => field.classList.remove('is-presenting'));

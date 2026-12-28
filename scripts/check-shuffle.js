@@ -139,6 +139,14 @@
           Math.max(a.bottom, b.bottom) >= title.top || Math.min(c.top, d.top) <= title.bottom || a.right >= b.left || c.right >= d.left) {
         throw Error('Manifesto needs a centered heading between two separated pairs of cards');
       }
+      const drift = faces.map(face => face.getAnimations().find(a => a.animationName === 'corner-drift'));
+      if (drift.some(a => a?.playState !== 'running')) throw Error('All four corners should drift independently');
+      for (const face of faces) {
+        const r = face.getBoundingClientRect();
+        const link = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('a');
+        if (!link || !face.contains(link)) throw Error(`Unreachable corner: ${face.dataset.caption}`);
+      }
+      if (Math.max(c.bottom, d.bottom) >= stage.querySelector('.intro-guide').getBoundingClientRect().top) throw Error('Lower cards overlap the progress line');
       scrollTo(0, deckY + innerHeight * 1.97);
       await frame(); await frame();
       const choices = [...stage.querySelectorAll('.program-choice')];

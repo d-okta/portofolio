@@ -440,6 +440,22 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .is-choreographed .field:focus-visible { outline: none; }
 .is-choreographed .field:focus-visible .field-media, .is-choreographed .field-film:has(.field-film-link:focus-visible) .field-media { outline: 3px solid var(--accent); outline-offset: 4px; }
 
+@keyframes deck-lift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 clamp(-12px, -1.3vh, -6px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-stacked .field-media, .hero-preview:not(.shuffle-deck) > :is(a, .hero-film), .hero-preview.shuffle-deck {
+    animation: deck-lift 5.2s ease-in-out infinite;
+  }
+  .field:nth-child(2) .field-media, .hero-preview > a:nth-of-type(2) { animation-delay: .45s; }
+  .field:nth-child(3) .field-media, .hero-preview > .hero-film { animation-delay: .9s; }
+  .field:nth-child(4) .field-media, .hero-preview > a:last-child { animation-delay: 1.35s; }
+  .is-shuffling .field-media, .hero-preview.is-shuffling, .hero-preview:focus-within > *,
+  body:has(.orbit-toggle[aria-pressed="true"], dialog[open]) :is(.field-media, .hero-preview, .hero-preview > *) {
+    animation-play-state: paused;
+  }
+}
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .is-stacked .field { z-index: 0; transform-origin: 72% 47%; }
 

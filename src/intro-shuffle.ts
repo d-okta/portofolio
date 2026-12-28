@@ -13,6 +13,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
 
   function reset() {
     motion?.revert();
+    deck.classList.remove('is-shuffling');
     motion = undefined;
     home = undefined;
     active = -1;
@@ -21,7 +22,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
   function sync(requested?: number) {
     if (!enabled() || motion?.reversed()) return;
     const hit = pointer ? document.elementFromPoint(pointer.x, pointer.y) : deck.querySelector(':focus-visible');
-    const next = requested ?? faces.findIndex(face => face.contains(hit));
+    const next = requested ?? faces.findIndex((face, i) => face.contains(hit) || (!pointer && layers[i].contains(hit)));
     if (next === active) return;
     if (motion) {
       // The card briefly leaves the pointer as it clears the stack. Keep its resting hit area during the draw.
@@ -39,6 +40,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
     if (next < 0) return;
 
     active = next;
+    deck.classList.add('is-shuffling');
     const card = layers[next];
     home = faces[next].getBoundingClientRect();
     motion = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
@@ -49,8 +51,8 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
     const focusY = area.top + area.height / 2;
     if (nested) motion.set(card, { transformOrigin: `${cx - area.left}px ${cy - area.top}px` }, 0);
     const covers = layers.slice(next + 1);
-    const draw = covers.length ? .42 : .30;
-    const settle = .46;
+    const draw = covers.length ? .48 : .32;
+    const settle = .52;
     const gap = 16;
     const headroom = Math.max(0, home.top - 64 - gap);
     let lift = Math.min(headroom, home.height * .27);
@@ -73,11 +75,7 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
         slide = -Math.max(travel * .5, travel - rightRoom);
         motion.to(covers, { x: travel + slide, duration: draw }, 0);
       }
-      const timeline = motion;
-      // Paint the separated cards before settling, even when a slow frame skips over the apex.
-      timeline.set(card, { zIndex: 1 }, draw).addPause(draw, () => {
-        requestAnimationFrame(() => { if (motion === timeline) timeline.resume(); });
-      });
+      motion.set(card, { zIndex: 1 }, draw);
     }
     // Tall decks tilt the nested face; short decks tilt the card itself.
     const rotation = card === faces[next] ? 0 : -Number(gsap.getProperty(faces[next], 'rotation'));

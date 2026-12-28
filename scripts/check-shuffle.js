@@ -71,6 +71,10 @@
   const faces = cards.map(card => card.querySelector('.field-media') || card);
   const bounds = () => faces.map(face => face.getBoundingClientRect());
   const stack = bounds();
+  const lifts = (stage ? faces : [deck]).map(face => face.getAnimations().find(a => a.animationName === 'deck-lift'));
+  const times = lifts.map(a => a?.currentTime);
+  await frame(); await frame();
+  if (lifts.some((a, i) => !a || a.currentTime <= times[i])) throw Error('Every idle card should lift');
   if (Math.max(...stack.map(r => r.left)) >= Math.min(...stack.map(r => r.right)) ||
       Math.max(...stack.map(r => r.top)) >= Math.min(...stack.map(r => r.bottom))) throw Error('The opening cards no longer overlap at a common point');
   const move = (x, y) => document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse' }));
@@ -99,6 +103,7 @@
     let layer = getComputedStyle(card).zIndex;
     for (const entering of [true, false]) {
       move(entering ? x : 0, entering ? y : 0);
+      if (entering && lifts.some(a => a.playState !== 'paused')) throw Error('Idle motion continued during the shuffle');
       const start = performance.now();
       let lifted = false;
       do {

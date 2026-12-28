@@ -327,25 +327,25 @@ const fieldName: Record<Field, L> = {
   uiux: { id: 'UI/UX', en: 'UI/UX' }, video: { id: 'Video', en: 'Video' },
 };
 
-// Karya pilihan sebagai panel horizontal (di-pin & digeser saat scroll di desktop, daftar biasa di mobile).
 function slide(p: Project, i: number) {
   const n = String(i + 1).padStart(2, '0');
   const visual = p.video
     ? `<video src="/video/${p.video}.mp4" poster="/video/${p.video}.webp" muted loop playsinline preload="none" aria-label="Cuplikan ${esc(p.title)}"></video>`
-    : p.img
-      ? `<img src="/img/${p.img}.webp" alt="" loading="lazy" decoding="async" width="1600" height="1000"${p.tall ? ' data-tall' : ''}>`
-      : `<div class="card-type" aria-hidden="true">${esc(p.title)}</div>`;
+    : p.id === 'blockdown'
+      ? ['blockdown-menu', 'blockdown', 'blockdown-modes'].map(name => `<img src="/img/${name}.webp" alt="" loading="lazy" width="739" height="1600">`).join('')
+      : p.img
+        ? `<img src="/img/${p.img}.webp" alt="" loading="lazy" decoding="async" width="1600" height="1000">`
+        : `<div class="card-type" aria-hidden="true">${esc(p.title)}</div>`;
   const open = p.video ? `href="/video/#${p.id}" data-curtain="Video"` : `href="#d-${p.id}" data-open="d-${p.id}" aria-haspopup="dialog"`;
   return `<article class="slide">
   <a class="slide-hit" ${open} data-cursor="${p.video ? 'Tonton|Watch' : 'Buka|Open'}">
     <span class="slide-num" aria-hidden="true">${n}</span>
-    <figure class="slide-media">${visual}</figure>
-    <div class="slide-body">
-      <p class="slide-field">${t(fieldName[p.fields[0]])}</p>
-      <h3>${esc(p.title)}</h3>
-      <p>${t(p.summary)}</p>
-      <span class="slide-action">${t({ id: p.video ? 'Lihat karya video' : 'Detail proyek', en: p.video ? 'View video work' : 'Project details' })}</span>
-    </div>
+    <h3>${esc(p.title)}</h3>
+    <span class="slide-field">${t(fieldName[p.fields[0]])}</span>
+    <figure class="slide-preview">
+      <div class="slide-media">${visual}</div>
+      <figcaption>${t(p.summary)}<span class="slide-action">${t({ id: p.video ? 'Lihat karya video' : 'Detail proyek', en: p.video ? 'View video work' : 'Project details' })}</span></figcaption>
+    </figure>
   </a>
   ${p.video ? '' : dialog(p)}
 </article>`;

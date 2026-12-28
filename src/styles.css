@@ -409,8 +409,8 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
 .home-graphics-prints { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2%; height: 100%; min-height: 0; background: #E5E5E1; }
 .hero-preview .home-graphics-prints { aspect-ratio: 4/3; height: auto; }
 .home-graphics-prints img { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; object-fit: contain; object-position: center; }
-.field-media, .slide-media, .card-media { transition: transform .8s var(--ease); }
-.field:hover .field-media, .slide-hit:hover .slide-media, .card-hit:is(:hover, :focus-visible) .card-media { transform: scale(1.04); }
+.field-media, .card-media { transition: transform .8s var(--ease); }
+.field:hover .field-media, .card-hit:is(:hover, :focus-visible) .card-media { transform: scale(1.04); }
 
 /* Satu panggung menjaga identitas media dari hero sampai bidang. */
 .is-choreographed .intro-stage { position: relative; height: calc(100dvh - 64px); overflow: hidden; }
@@ -739,37 +739,40 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 }
 .video-card .btn { margin-top: 1rem; }
 
-/* ---------- Karya pilihan: panel horizontal ---------- */
-.featured { padding: clamp(4rem, 9vw, 8rem) 0 0; }
-.featured-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; padding: 0 var(--pad); }
-.featured-head .section-title { font-size: clamp(3rem, 6vw, 6rem); }
-.featured-progress { display: none; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
-.is-pinned .featured-progress { display: block; }
-.fp-now { color: var(--accent); }
-.featured-track { display: grid; gap: clamp(3rem, 6vw, 5rem); padding: 0 var(--pad); }
-.slide-hit { display: grid; grid-template-columns: auto 1fr; gap: 0 1.25rem; text-decoration: none; }
-.slide-num { grid-row: span 2; font-weight: 600; font-size: clamp(1rem, 1.4vw, 1.25rem); color: var(--accent); font-variant-numeric: tabular-nums; }
-.slide-media { overflow: hidden; aspect-ratio: 16 / 10; background: #E5E5E1; }
-.slide-media img, .slide-media video { width: 100%; height: 100%; object-fit: contain; transition: transform 1s var(--ease); }
-.slide-media img[data-tall] { object-fit: contain; }
-
-.slide-body { padding-top: 1rem; }
-.slide-body > p:not(.slide-field) { color: var(--muted); max-width: 52ch; font-size: .9375rem; }
-.slide-action { display: inline-block; margin-top: .9rem; border-bottom: 1px solid currentColor; font-size: .875rem; font-weight: 500; }
-.slide-field { font-size: .875rem; color: var(--muted); }
-.slide-body h3 { font-size: clamp(1.5rem, 2.6vw, 2.5rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; margin: .25rem 0 .4rem; }
-.slide-hit:hover h3 { color: var(--accent); }
-
-/* Desktop + motion: track di-pin dan digeser horizontal */
-.featured-pin.is-pinned { height: calc(100dvh - 64px); display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; overflow: hidden; }
-.featured-pin.is-pinned .featured-head { align-items: center; }
-.featured-pin.is-pinned .featured-head .section-title { font-size: clamp(2.5rem, 4vw, 4rem); }
-.featured-pin.is-pinned .featured-head br { display: none; }
-.featured-pin.is-pinned .section-index { margin-bottom: .5rem; }
-.featured-pin.is-pinned .featured-track { display: flex; gap: clamp(2rem, 4vw, 4rem); width: max-content; }
-.featured-pin.is-pinned .slide { width: min(52vw, 760px); }
-.featured-pin.is-pinned .slide-media { aspect-ratio: auto; height: 38dvh; }
-.featured-pin.is-pinned .featured-head .section-title { margin-bottom: 0; }
+/* ---------- Karya pilihan ---------- */
+.featured { max-width: 120rem; margin-inline: auto; padding: clamp(3rem, 6vh, 6rem) var(--pad) 0; }
+.featured .section-title { font-size: clamp(2.75rem, 5.6vw, 6rem); margin-bottom: clamp(2rem, 4vh, 4rem); }
+.featured-dot, .slide-num, .slide-hit:hover h3 { color: var(--accent); }
+.featured-track { position: relative; display: grid; gap: 3rem; }
+.slide-hit { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; text-decoration: none; border-top: 1px solid var(--line); padding-top: 1rem; }
+.slide-num, .slide-field { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.slide-field { color: var(--muted); }
+.slide-hit h3 { font-size: clamp(1.35rem, 4vw, 2.5rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
+.slide-preview { grid-column: 1 / -1; }
+.slide-media { display: flex; justify-content: space-between; aspect-ratio: 16 / 10; overflow: clip; }
+.slide-media :is(img, video) { height: 100%; min-width: 0; width: 100%; object-fit: cover; }
+.slide-media:has(img + img) img { width: auto; }
+.slide-preview figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1rem; margin-top: 1rem; font-size: .9375rem; }
+.slide-action { color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: .25em; }
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .featured { padding-top: 4vh; }
+  .featured .section-index { margin-bottom: .65rem; }
+  .featured .section-title { margin-bottom: 3.5vh; }
+  .featured-track:has(.is-current) { container-type: inline-size; grid-template-columns: 43% 52%; justify-content: space-between; grid-template-rows: repeat(6, 1fr); gap: 0; }
+  .featured-track:has(.is-current)::before { content: ''; grid-area: 1 / 2 / -1; height: calc(32.5cqw + 3rem); pointer-events: none; }
+  .slide:last-child { border-bottom: 1px solid var(--line); }
+  .featured-track:has(.is-current) .slide { grid-column: 1; }
+  .slide-hit { height: 100%; padding: .65rem 0; gap: 1.5cqw; }
+  .slide-num, .slide-field { font-size: clamp(.875rem, 1cqw, 1.125rem); }
+  .slide-hit h3 { font-size: clamp(1.32rem, 2.28cqw, 2.6rem); transition: color .25s, translate .45s var(--ease); }
+  .slide-hit.is-current h3 { color: var(--accent); translate: .5cqw 0; }
+  .slide-hit.is-current { border-color: var(--accent); }
+  .featured-track:has(.is-current) .slide-preview { position: absolute; top: 0; right: 0; width: 52%; display: none; }
+  .featured-track:has(.is-current) .is-current .slide-preview { display: block; animation: show-work .45s var(--ease); }
+  .slide-preview figcaption { flex-wrap: nowrap; align-items: baseline; font-size: clamp(.9rem, 1cqw, 1.125rem); }
+  .slide-action { flex: none; }
+}
+@keyframes show-work { from { opacity: .35; transform: translateY(10px); } }
 
 /* ---------- Penjelajah stack ---------- */
 .stack-explorer { margin-top: clamp(5rem, 10vw, 9rem); padding: clamp(3rem, 6vw, 6rem) var(--pad) 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: .8fr 1.4fr; gap: clamp(2rem, 5vw, 5rem); }

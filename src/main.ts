@@ -165,6 +165,23 @@ for (const b of $$<HTMLButtonElement>('[data-yt]')) {
   });
 }
 
+const selectedWork = document.querySelector('.featured-track');
+if (selectedWork) {
+  const links = selectedWork.querySelectorAll('.slide-hit');
+  let active = links[0];
+  active.classList.add('is-current');
+  for (const link of links) {
+    const select = () => {
+      if (active === link) return;
+      active.classList.remove('is-current');
+      link.classList.add('is-current');
+      active = link;
+    };
+    link.addEventListener('pointerenter', select);
+    link.addEventListener('focus', select);
+  }
+}
+
 // ---------- Video preview: putar saat terlihat ----------
 const videos = $$<HTMLVideoElement>('.slide-media video, .showreel video');
 if (motion) {

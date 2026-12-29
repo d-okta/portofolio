@@ -781,28 +781,25 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 @keyframes show-work { from { opacity: .35; transform: translateY(10px); } }
 
 /* ---------- Penjelajah stack ---------- */
-.stack-explorer { max-width: 108rem; margin: clamp(5rem, 10vw, 9rem) auto 0; padding: clamp(2rem, 4vw, 4rem) var(--pad) 0; border-top: 1px solid var(--line); }
+.stack-explorer { max-width: 120rem; margin: clamp(5rem, 10vw, 9rem) auto 0; padding: clamp(2rem, 4vw, 4rem) var(--pad) 0; border-top: 1px solid var(--line); }
 .se-head .section-title { font-size: clamp(1.75rem, 2.65vw, 3rem); margin: 0; }
 .se-head .section-index { margin-bottom: .9rem; }
-.tool-drawer { --inset: clamp(1rem, 2.8vw, 3rem); margin-top: 2rem; background: linear-gradient(#e2e7ff 0 0) bottom / 100% calc(100% - 54px) no-repeat; }
-.tool-folders:not([hidden]) { display: flex; isolation: isolate; overflow: clip; }
-.tool-folders button { position: relative; min-height: 54px; width: clamp(13rem, 20vw, 21rem); padding: 0 1.8rem; border: 0; background: transparent; cursor: pointer; font-size: 1rem; font-weight: 500; text-align: left; outline-offset: -5px; }
-.tool-folders button::before { content: ''; position: absolute; inset: 0 -2rem 0 0; z-index: -1; background: #bdc8ff; clip-path: polygon(0 0,calc(100% - 2rem) 0,100% 100%,0 100%); transform: translateY(9px); transition: transform .36s var(--ease); }
-.tool-folders button:nth-child(2)::before { background: #aabaff; }
-.tool-folders button[aria-pressed=true] { color: white; z-index: 1; }
-.tool-folders button:is(:hover,:focus-visible)::before { transform: translateY(3px); }
-.tool-folders button[aria-pressed=true]::before { background: var(--accent); transform: none; }
-.tool-folders small { margin-right: 1.1rem; font-variant-numeric: tabular-nums; }
-.tool-pocket { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 76px; margin-top: -1.65rem; padding: .9rem var(--inset) .5rem; color: white; background: var(--accent); clip-path: polygon(0 0,34% 0,calc(34% + 1rem) 12px,calc(66% - 1rem) 12px,66% 0,100% 0,100% 100%,0 100%); }
+.tool-drawer { --inset: clamp(1rem, 2.4vw, 2.75rem); --edge: 1px solid #0e0e0e66; margin-top: 2rem; }
+.tool-folders:not([hidden]) { display: flex; overflow: clip; gap: .35rem; margin-bottom: -1px; }
+.tool-folders button { position: relative; min-height: 54px; width: clamp(12rem, 17vw, 18rem); padding: 0 1.4rem; border: var(--edge); border-bottom: none; background: var(--bg); cursor: pointer; font-size: 1rem; font-weight: 500; text-align: left; outline-offset: -5px; translate: 0 9px; transition: translate .38s var(--ease), color .25s; }
+.tool-folders button:is(:hover,:focus-visible) { translate: 0 4px; color: var(--accent); }
+.tool-folders button[aria-pressed=true] { color: var(--accent); background: white; translate: none; z-index: 1; }
+.tool-folders small { margin-right: 1rem; font-variant-numeric: tabular-nums; }
+.tool-pocket { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 72px; margin-top: -1.65rem; padding: .6rem var(--inset); background: white; border: var(--edge); }
 .tool-position { font-size: .9375rem; font-variant-numeric: tabular-nums; }
 .tool-controls { display: flex; gap: .5rem; }
 .tool-controls[hidden], .tool-menu[hidden], .tool-project[hidden] { display: none; }
 .tool-controls button { width: 44px; height: 44px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; background: transparent; cursor: pointer; }
 .tool-controls button::after { content: ''; width: 10px; height: 10px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; rotate: 45deg; translate: -2px; }
 .tool-controls button:first-child::after { rotate: -135deg; translate: 2px; }
-.tool-controls button:enabled:hover { color: var(--accent); background: white; }
+.tool-controls button:enabled:hover { color: var(--accent); }
 .tool-controls button:disabled { opacity: .34; cursor: default; }
-.tool-menu { padding: .4rem var(--inset) 0; border-top: 7px solid var(--accent); background: #e2e7ff; }
+.tool-menu { position: relative; padding: .4rem var(--inset) 0; border: var(--edge); border-bottom: none; background: white; }
 .tool-set:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(1.2rem, 2.4vw, 3rem); border-bottom: 1px solid var(--line); }
 .tool-static { color: var(--muted); font-size: .9375rem; }
 .tool-select { cursor: pointer; min-height: 54px; padding: 0; border: 0; font-size: clamp(1rem, 1.1vw, 1.125rem); font-weight: 500; background: linear-gradient(currentColor,currentColor) left bottom / 0 2px no-repeat; transition: color .25s, background-size .35s var(--ease); }
@@ -810,7 +807,7 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .tool-select:is(:hover, :focus-visible, [aria-pressed=true]) { color: var(--accent); }
 .tool-select[aria-pressed=true] { background-size: 100% 2px; }
 .tool-project p { display: none; }
-.tool-gallery { --gap: clamp(1rem, 1.7vw, 2rem); display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * var(--gap)) / 3); gap: var(--gap); padding: 2.7rem 0 0; margin-inline: var(--inset); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.tool-gallery { --gap: calc(var(--inset) + .5rem); display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * var(--gap)) / 3); gap: var(--gap); padding: 2.7rem var(--inset) 0; scroll-padding-inline: var(--inset); border-inline: var(--edge); background: linear-gradient(white, var(--bg)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 @media (min-width: 1001px) { .tool-gallery[data-count="2"] { grid-auto-columns: calc((100% - var(--gap)) / 2); } }
 @media (min-width: 641px) {
   .tool-gallery[data-count="1"] { grid-auto-columns: 100%; }
@@ -818,10 +815,15 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
   .tool-gallery[data-count="1"] .tool-image { grid-area: 1 / 1 / 3; }
   .tool-gallery[data-count="1"] p { display: block; align-self: start; color: var(--muted); }
 }
-.tool-project { scroll-snap-align: start; text-decoration: none; outline-offset: -3px; background: white; padding: .8rem .8rem 2.8rem; display: flex; flex-direction: column; border: 1px solid #abb5df; animation: tool-in .65s var(--ease) backwards; transition: translate .42s var(--ease); }
+.tool-project { scroll-snap-align: start; text-decoration: none; outline-offset: -3px; background: white; padding: .8rem .8rem 2.8rem; display: flex; flex-direction: column; border: var(--edge); animation: tool-in .65s var(--ease) backwards; transition: translate .42s var(--ease), rotate .42s var(--ease); }
+@media (min-width: 1001px) {
+  .tool-gallery:not([data-count="1"]) .tool-project:nth-child(3n + 1 of :not([hidden])) { rotate: -1.5deg; }
+  .tool-project:nth-child(3n + 2 of :not([hidden])) { rotate: 1deg; }
+  .tool-project:nth-child(3n of :not([hidden])) { rotate: -1deg; }
+}
 .tool-project:nth-child(3n + 2 of :not([hidden])) { animation-delay: .07s; }
 .tool-project:nth-child(3n of :not([hidden])) { animation-delay: .14s; }
-.tool-project:is(:hover,:focus-visible) { translate: 0 -1rem; }
+.tool-gallery .tool-project:not([hidden]):is(:hover,:focus-visible) { translate: 0 -1rem; rotate: 0deg; }
 @keyframes tool-in { from { opacity: .15; transform: translateY(40%) rotate(3deg); } }
 .tool-image { position: relative; display: grid; width: 100%; place-items: center; aspect-ratio: 1.6; max-height: 31svh; background: white; overflow: clip; }
 .tool-image img { position: absolute; width: 100%; height: 100%; object-fit: contain; transition: transform .6s var(--ease); }
@@ -833,7 +835,6 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 @media (max-width: 1000px) { .tool-gallery { grid-auto-columns: calc((100% - var(--gap)) / 2); } }
 @media (max-width: 640px) {
   .tool-folders button { padding: 0 .3rem; text-align: center; font-size: .8125rem; line-height: 1.16; }
-  .tool-folders button::before { inset-inline-end: -.6rem; clip-path: polygon(0 0,calc(100% - .6rem) 0,100% 100%,0 100%); }
   .tool-folders small { display: none; }
   .tool-set:not([hidden]) { gap: 0 .85rem; padding-block: .25rem; }
   .tool-gallery { grid-auto-columns: 100%; padding-top: 1.5rem; }

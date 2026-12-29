@@ -924,20 +924,32 @@ html:not(.motion) :is(.timeline, .tl-list li) { scroll-margin-top: 80px; }
   .journal-games { aspect-ratio: 1.2; }
 }
 
-/* ---------- Tentang ---------- */
-.about { padding: clamp(5rem, 10vw, 9rem) var(--pad) 0; display: grid; grid-template-columns: minmax(240px, .8fr) 1.6fr; gap: clamp(2rem, 5vw, 5rem); align-items: end; }
-.about-portrait img { width: 100%; height: auto; aspect-ratio: 1122 / 1402; object-fit: cover; background: #E5E5E1; }
-.about-portrait figcaption { font-size: .8125rem; color: var(--muted); border-bottom: 1px solid var(--line); padding: .9rem 0; }
-.about-copy .section-title { font-size: clamp(3rem, 6vw, 6rem); }
-.about-lead { font-size: clamp(1.25rem, 2.4vw, 2rem); line-height: 1.25; letter-spacing: -.02em; font-weight: 500; margin-bottom: 2rem; }
-.about-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-.about-facts div { padding-top: 1rem; border-top: 1px solid var(--line); }
-.about-facts dt { color: var(--muted); font-size: .875rem; }
-.about-facts dd { font-weight: 500; }
-@media (max-width: 900px) {
-  .about { grid-template-columns: 1fr; }
-  .about-portrait { max-width: 360px; }
-  .about-facts { grid-template-columns: 1fr; }
+/* ---------- Di balik layar ---------- */
+.backstage { position: relative; margin: clamp(4rem, 7vw, 8rem) auto 0; border-top: 1px solid var(--line); padding: clamp(2rem, 4vw, 4rem) var(--pad) 0; text-align: center; }
+.backstage .section-index { margin-bottom: .8rem; }
+.backstage h2 { position: relative; width: fit-content; margin: auto; font-size: clamp(1.8rem, 2.65vw, 3rem); }
+.backstage h2 svg { position: absolute; top: 100%; left: 0; width: 100%; color: var(--accent); }
+.photo-reset { position: absolute; right: var(--pad); top: 3rem; min-height: 44px; border: 0; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: .25em; }
+.photo-board { position: relative; isolation: isolate; max-width: clamp(52rem, 123svh, 90rem); aspect-ratio: 1.71; margin: 2rem auto 0; container-type: inline-size; }
+.photo-print { position: absolute; padding: .65cqw; background: white; border: 1px solid #0e0e0e77; text-decoration: none; user-select: none; cursor: grab; transition: rotate .4s var(--ease), scale .4s var(--ease); }
+.photo-print img { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; }
+.photo-print:nth-child(even) img { aspect-ratio: 2/3; }
+.photo-print .graphic-name { display: block; padding: .7em 0 .25em; font-size: clamp(.8rem, 1.1cqw, 1rem); line-height: 1.25; }
+.photo-print:nth-child(1) { left: 3%; top: 7%; width: 31%; rotate: -6deg; }
+.photo-print:nth-child(2) { left: 35%; top: 3%; width: 16%; rotate: 4deg; }
+.photo-print:nth-child(3) { left: 54%; top: 9%; width: 26%; rotate: -4deg; }
+.photo-print:nth-child(4) { left: 14%; top: 49%; width: 16%; rotate: 5deg; }
+.photo-print:nth-child(5) { left: 34%; top: 51%; width: 34%; rotate: -3deg; }
+.photo-print:nth-child(6) { left: 75%; top: 34%; width: 19%; rotate: 7deg; }
+.photo-print:is(:first-child,:nth-child(5),:last-child)::after { content: ''; position: absolute; top: 0; left: 35%; width: 30%; height: clamp(12px, 1.7cqw, 24px); background: var(--accent); opacity: .82; translate: 0 -45%; rotate: -4deg; }
+.photo-print:is(:hover,:focus-visible,.dragging) { rotate: 0deg; scale: 1.04; color: var(--accent); }
+.photo-print.dragging { cursor: grabbing; }
+@media (max-width: 900px), (pointer: coarse) {
+  .photo-board { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 1.6rem 5%; aspect-ratio: auto; padding: 1rem 3%; }
+  .photo-print:nth-child(n) { position: relative; inset: auto; width: 100%; padding: .35rem; rotate: -3deg; cursor: zoom-in; }
+  .photo-print:nth-child(even) { rotate: 3deg; }
+  .photo-print:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .photo-reset { display: none; }
 }
 
 /* ---------- Halaman bidang ---------- */

@@ -114,6 +114,62 @@ if (viewer) {
   }
 }
 
+const board = document.querySelector<HTMLElement>('.photo-board');
+if (board) {
+  const reset = document.querySelector<HTMLButtonElement>('.photo-reset')!;
+  const photos = $$<HTMLAnchorElement>('.photo-print', board);
+  const movable = matchMedia('(min-width: 901px) and (pointer: fine)');
+  let layer = 0;
+  const restore = () => {
+    photos.forEach(photo => photo.removeAttribute('style'));
+    reset.hidden = true;
+  };
+  reset.addEventListener('click', restore);
+  window.addEventListener('resize', restore);
+  for (const photo of photos) {
+    let x = 0, y = 0, dragged = false;
+    const front = () => { photo.style.zIndex = String(++layer); };
+    const move = (dx: number, dy: number) => {
+      const left = Math.max(0, Math.min(board.clientWidth - photo.offsetWidth, photo.offsetLeft + dx));
+      const top = Math.max(0, Math.min(board.clientHeight - photo.offsetHeight, photo.offsetTop + dy));
+      photo.style.left = `${left}px`;
+      photo.style.top = `${top}px`;
+      reset.hidden = false;
+    };
+    photo.addEventListener('focus', front);
+    photo.addEventListener('keydown', event => {
+      if (!movable.matches || event.altKey || event.ctrlKey || event.metaKey) return;
+      const dx = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft');
+      const dy = Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp');
+      if (!dx && !dy) return;
+      event.preventDefault();
+      move(dx * 16, dy * 16);
+    });
+    photo.addEventListener('pointerdown', event => {
+      dragged = false;
+      if (!movable.matches || event.pointerType === 'touch' || event.button !== 0) return;
+      x = event.clientX;
+      y = event.clientY;
+      front();
+      photo.setPointerCapture(event.pointerId);
+    });
+    photo.addEventListener('pointermove', event => {
+      if (!photo.hasPointerCapture(event.pointerId) || event.pointerType === 'touch') return;
+      const dx = event.clientX - x, dy = event.clientY - y;
+      if (!dragged && Math.hypot(dx, dy) < 5) return;
+      dragged = true;
+      photo.classList.add('dragging');
+      move(dx, dy);
+      x = event.clientX;
+      y = event.clientY;
+    });
+    photo.addEventListener('lostpointercapture', () => photo.classList.remove('dragging'));
+    photo.addEventListener('click', event => {
+      if (dragged && event.detail) { event.preventDefault(); event.stopImmediatePropagation(); }
+    });
+  }
+}
+
 const graphicViewer = document.querySelector<HTMLDialogElement>('.graphic-viewer');
 if (graphicViewer) {
   const title = graphicViewer.querySelector('#graphic-title')!;

@@ -527,6 +527,17 @@ export const blocks: Record<string, () => string> = {
   'video:selection': videoSelection,
   featured: () => [...featured, 'v-campaign', 'v-soc'].map((id, i) => slide(byId(id), i)).join('\n'),
   stack: stackExplorer,
+  backstage: () => [
+    ['camera', 'Mengecek kamera', 'Checking the camera'],
+    ['event', 'Dokumentasi acara', 'Covering an event'],
+    ['set', 'Cahaya di ruang piano', 'Lighting in the piano room'],
+    ['crew', 'Di halaman sekolah', 'In the schoolyard'],
+    ['boom', 'Mikrofon boom di peron', 'Boom mic on the platform'],
+    ['light', 'Di sela pengambilan gambar', 'Between takes'],
+  ].map(([file, id, en]) => `<a class="photo-print" data-graphic href="/img/behind/${file}.webp" target="_blank" rel="noopener" draggable="false">
+    <img src="/img/behind/${file}-small.webp" alt="" loading="lazy" decoding="async" draggable="false">
+    <span class="graphic-name">${t({ id, en })}</span>
+  </a>`).join(''),
   'programming:index': programmingIndex,
   'design:study': designStudy,
   'design:viewer': designViewer,

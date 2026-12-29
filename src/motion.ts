@@ -48,7 +48,7 @@ export function init() {
     timeline();
     // Pin spacers change the document positions after the browser follows a deep link.
     const yearLink = $$<HTMLAnchorElement>('.timeline-head a').some(link => link.hash === location.hash);
-    if (['#karya', '#perangkat', '#perjalanan', '#kontak'].includes(location.hash) || yearLink || (location.hash === '#proyek' && !document.querySelector('.is-choreographed'))) {
+    if (['#karya', '#perangkat', '#perjalanan', '#di-balik-layar', '#kontak'].includes(location.hash) || yearLink || (location.hash === '#proyek' && !document.querySelector('.is-choreographed'))) {
       const target = document.getElementById(location.hash.slice(1))!;
       document.fonts.ready.then(() => requestAnimationFrame(() => {
         ScrollTrigger.refresh();

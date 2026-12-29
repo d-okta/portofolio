@@ -10,6 +10,11 @@
     const top = entry.getBoundingClientRect().top;
     if (top < 63 || top > 100) throw Error(`${link.hash} at ${top}`);
     await Promise.all([...entry.querySelectorAll('img')].map(img => img.decode()));
+    const year = entry.querySelector('time').getBoundingClientRect();
+    const center = document.documentElement.clientWidth / 2;
+    if (Math.abs(year.left + year.width / 2 - center) > 1) throw Error(`Off-center year: ${link.hash}`);
+    const art = entry.querySelector('.journal-art')?.getBoundingClientRect();
+    if (art && innerWidth > 800 && (link.textContent === '2025' ? art.right > center : art.left < center)) throw Error('Artwork crossed the timeline');
     if (document.documentElement.scrollWidth > innerWidth) throw Error('Journal overflow');
   }
 })();

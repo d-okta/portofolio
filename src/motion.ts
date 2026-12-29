@@ -233,9 +233,9 @@ function preloader(lenis: Lenis): Promise<void> {
 function timeline() {
   const list = document.querySelector<HTMLElement>('.tl-list');
   if (!list) return;
-  gsap.fromTo(list, { '--tl': 0 }, { '--tl': 1, ease: 'none', scrollTrigger: { trigger: list, start: 'top 70%', end: 'bottom 70%', scrub: true } });
   const links = $$('.timeline-head a');
   for (const [i, li] of [...list.children].entries()) {
+    gsap.fromTo(li, { '--tl': '0%' }, { '--tl': '100%', ease: 'none', scrollTrigger: { trigger: li, start: 'top 70%', end: 'bottom 70%', scrub: true } });
     ScrollTrigger.create({ trigger: li, start: 'top 96px', end: 'bottom 96px', onToggle: self => {
       if (self.isActive) links[i].setAttribute('aria-current', 'location');
       else links[i].removeAttribute('aria-current');

@@ -258,18 +258,20 @@ if (gallery) {
   const projects = $$('.tool-project', gallery);
   let visible = projects;
   const sync = () => {
-    const end = gallery.scrollWidth - gallery.clientWidth;
-    controls.hidden = end < 2;
-    prev.disabled = gallery.scrollLeft < 1;
-    next.disabled = gallery.scrollLeft >= end - 1;
-    const step = visible.length > 1 ? visible[1].offsetLeft - visible[0].offsetLeft : gallery.clientWidth;
+    const { scrollWidth, clientWidth, scrollLeft } = gallery;
+    const end = scrollWidth - clientWidth;
+    const step = visible.length > 1 ? visible[1].offsetLeft - visible[0].offsetLeft : clientWidth;
     if (!step) return;
-    const first = Math.round(gallery.scrollLeft / step) + 1;
-    const last = Math.min(visible.length, first + Math.round(gallery.clientWidth / step) - 1);
+    const first = Math.round(scrollLeft / step) + 1;
+    const last = Math.min(visible.length, first + Math.round(clientWidth / step) - 1);
+    controls.hidden = end < 2;
+    prev.disabled = scrollLeft < 1;
+    next.disabled = scrollLeft >= end - 1;
     const label = `${first === last ? first : `${first}–${last}`} / ${visible.length}`;
     if (position.textContent !== label) position.textContent = label;
   };
-  const select = (tool: HTMLElement) => {
+  const select = (tool: HTMLElement, initial = false) => {
+    if (!initial) gallery.scrollLeft = 0;
     const group = sets.indexOf(tool.parentElement!);
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(group === i)));
     sets.forEach((set, i) => set.hidden = group !== i);
@@ -277,8 +279,7 @@ if (gallery) {
     tools.forEach(item => item.setAttribute('aria-pressed', String(item === tool)));
     for (const project of projects) project.hidden = !project.dataset.tools!.split('|').includes(tool.dataset.tool!);
     visible = projects.filter(project => !project.hidden);
-    gallery.scrollLeft = 0;
-    sync();
+    if (!initial) requestAnimationFrame(sync);
   };
   menu.hidden = false;
   folders.hidden = false;
@@ -290,7 +291,7 @@ if (gallery) {
   }));
   gallery.addEventListener('scroll', sync);
   new ResizeObserver(sync).observe(gallery);
-  select(tools[0]);
+  select(tools[0], true);
 }
 
 const selectedWork = document.querySelector<HTMLElement>('.featured-track');
@@ -459,7 +460,7 @@ for (const canvas of $$<HTMLCanvasElement>('.portrait-orbit')) {
   new ResizeObserver(([{ contentRect }], observer) => {
     if (!canvas.isConnected) return observer.disconnect();
     if (!contentRect.width || !contentRect.height) return;
-    const dpr = Math.min(devicePixelRatio, 2);
+    const dpr = Math.min(devicePixelRatio, 2, 1920 / contentRect.width);
     canvas.width = Math.round(contentRect.width * dpr);
     canvas.height = Math.round(contentRect.height * dpr);
     ctx.scale(canvas.width / 1440, canvas.height / 664);
@@ -481,12 +482,13 @@ for (const canvas of $$<HTMLCanvasElement>('.portrait-orbit')) {
   };
   const sync = () => {
     cancelAnimationFrame(frame);
-    const running = visible && !reduced.matches &&
+    const running = visible && !document.hidden && !reduced.matches &&
       !document.querySelector('dialog[open], .site-nav.open');
     scene.classList.toggle('is-orbiting', running);
     if (running) frame = requestAnimationFrame(tick);
   };
   reduced.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
   for (const event of ['dialogopen', 'dialogclose', 'menuopen', 'menuclose']) window.addEventListener(event, sync);
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .01;

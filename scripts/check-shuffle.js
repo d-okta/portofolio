@@ -173,7 +173,7 @@
                 view.labels[0].click();
                 const shots = [...sheet.querySelectorAll('.program-shot')].filter(el => el.getClientRects().length);
                 const shot = shots[0];
-                if (shots.length !== 1 || shot.id !== view.getAttribute('aria-controls') || shot.href !== view.labels[0].querySelector('img').src) {
+                if (shots.length !== 1 || shot.id !== view.getAttribute('aria-controls') || !shot.href.endsWith(`/img/${shot.id}.webp`) || !view.labels[0].querySelector('img').src.endsWith(`/preview/${shot.id}.webp`)) {
                   throw Error(`Wrong preview for ${view.getAttribute('aria-controls')}`);
                 }
                 await shot.querySelector('img').decode();

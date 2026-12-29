@@ -35,18 +35,24 @@ export function init() {
   const home = document.body.dataset.page === 'home';
   const intro = home ? preloader(lenis) : Promise.resolve();
   if (!home) curtainIn();
-  intro.then(() => { revealTitles(); revealClips(); });
+  intro.then(() => {
+    revealTitles();
+    revealClips();
+    contactDesk();
+    if (home) {
+      featuredEntrance();
+      toolkitEntrance();
+      timeline();
+    }
+  });
   parallax();
   introSequence(lenis);
   if (document.body.dataset.page === 'uiux') designChapters();
   pageLinks(lenis);
-  contactDesk();
   magnetic();
   if (home) {
-    background();
-    featuredEntrance();
-    toolkitEntrance();
-    timeline();
+    if ('requestIdleCallback' in window) requestIdleCallback(background, { timeout: 1400 });
+    else requestAnimationFrame(background);
     // Pin spacers change the document positions after the browser follows a deep link.
     const yearLink = $$<HTMLAnchorElement>('.timeline-head a').some(link => link.hash === location.hash);
     if (['#karya', '#perangkat', '#perjalanan', '#di-balik-layar', '#kontak'].includes(location.hash) || yearLink || (location.hash === '#proyek' && !document.querySelector('.is-choreographed'))) {
@@ -357,7 +363,7 @@ function filmSequence(stage: HTMLElement, lenis: Lenis, desktop?: { timeline: gs
     clips[playing]?.forEach(clip => clip.pause());
     playing = active;
     clips[active]?.forEach(clip => {
-      if (!clip.hasAttribute('src')) clip.src = `/video/${clip.parentElement!.dataset.film}.mp4`;
+      if (!clip.hasAttribute('src')) clip.src = `/preview/${clip.parentElement!.dataset.film}.mp4`;
       clip.play().catch(() => {});
     });
   };
@@ -515,7 +521,16 @@ function introSequence(lenis: Lenis) {
     const projects = [...gallery.querySelectorAll<HTMLInputElement>('[name="study-project"]')];
     const sections = [...gallery.querySelectorAll<HTMLElement>('.study-steps')].map(group => [...group.querySelectorAll('input')]);
     let active = projects.findIndex(project => project.checked);
+    let loadedStage = 0;
     const syncSection = (time: number) => {
+      if (loadedStage < 1 && time >= deckAt + 1) {
+        gallery.classList.add('load-study');
+        loadedStage = 1;
+      }
+      if (loadedStage < 2 && time >= filmEnd - filmBeat * 2) {
+        posters.classList.add('load-prints');
+        loadedStage = 2;
+      }
       const stacked = time >= deckAt - .2 && time < deckAt + .25;
       if (!stacked && sequence.classList.contains('is-stacked')) shuffle?.reset();
       sequence.classList.toggle('is-stacked', stacked);

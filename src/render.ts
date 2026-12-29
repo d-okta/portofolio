@@ -55,7 +55,7 @@ function videoCard(p: Project) {
     ? `<button class="btn btn-ghost" type="button" data-yt="${esc(p.youtube)}" data-yt-title="${esc(p.title)}">${t({ id: 'Tonton versi penuh', en: 'Watch full film' })}</button>`
     : '';
   return `<article class="video-card" id="${p.id}">
-  <video src="/video/${p.video}.mp4" poster="/video/${p.video}.webp" muted controls playsinline preload="none" aria-label="${esc(p.title)}"></video>
+  <video src="/video/${p.video}.mp4" poster="/preview/${p.video}.webp" muted controls playsinline preload="none" aria-label="${esc(p.title)}"></video>
   <div class="card-body">
     <h3>${esc(p.title)}</h3>
     <p>${t(p.summary)}</p>
@@ -85,7 +85,7 @@ function videoSelection() {
   const shot = (slug: string) => {
     const { id, title, tall } = byId(`v-${slug}`);
     return `<a class="film-shot" href="/video/#${id}" data-film="${slug}" ${tall ? 'data-tall' : ''}>
-      <video poster="/video/${slug}.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
+      <video poster="/preview/${slug}.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
       <span><small aria-hidden="true">${String(++number).padStart(2, '0')}</small><strong>${esc(title)}</strong></span>
     </a>`;
   };
@@ -106,7 +106,7 @@ function blockdownPreview() {
   return `<div class="program-preview">
     <div class="program-frame game-spread">${screens.map(([file, id, en]) => `
       <a class="game-shot" href="/img/blockdown-${file}.webp" target="_blank" rel="noopener">
-        <img src="/img/blockdown-${file}.webp" alt="" width="739" height="1600" decoding="async">
+        <img src="/img/blockdown-${file}.webp" alt="" width="739" height="1600" loading="lazy" decoding="async">
         <span class="sr-only">${t({ id: `Perbesar: ${id}`, en: `Enlarge: ${en}` })}</span>
       </a>`).join('')}
     </div>
@@ -145,8 +145,8 @@ function programmingIndex() {
       ${category === 'game' ? blockdownPreview() : `<div class="program-preview">${views.map(({ file, id, en }) => `
         <a class="program-shot" id="${file}" href="/img/${file}.webp" target="_blank" rel="noopener">
           <span class="program-frame"><span class="shot-image">
-            <img src="/img/${file}.webp" alt="" width="1440" height="900" decoding="async">
-            ${file === 'iamta-front' || file === 'dcut-edit' ? `<img class="shot-layer" src="/img/${file}.webp" alt="" width="1440" height="900" decoding="async">` : ''}
+            <img src="/img/${file}.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+            ${file === 'iamta-front' || file === 'dcut-edit' ? `<img class="shot-layer" src="/img/${file}.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">` : ''}
           </span></span>
           <span class="program-enlarge">${t({ id: 'Perbesar gambar', en: 'Enlarge image' })}<span class="sr-only">: ${esc(project.title)}, ${t({id, en})}</span></span>
         </a>`).join('')}</div>`}
@@ -157,7 +157,7 @@ function programmingIndex() {
         ${views.length ? `<fieldset class="program-views"><legend class="sr-only">${t({ id: 'Pilih tampilan', en: 'Choose a view' })}: ${esc(project.title)}</legend>
           ${views.map(({ file, id, en }, i) => `<label class="program-view">
             <input type="radio" class="sr-only" name="view-${category}" value="${i}" aria-controls="${file}" ${i === 0 ? 'checked' : ''}>
-            <img src="/img/${file}.webp" alt="" width="1440" height="900" decoding="async">${t({id, en})}
+            <img src="/preview/${file}.webp" alt="" width="560" height="350" loading="lazy" decoding="async">${t({id, en})}
           </label>`).join('')}
         </fieldset>` : ''}
         <a class="program-archive" href="/programming/#${category}" data-curtain="${label}" data-curtain-en="${english}">${t({ id: `Lihat ${count} proyek ${label.toLowerCase()}`, en: `View ${count} ${category} projects` })}</a>
@@ -222,7 +222,7 @@ function designStudy() {
       const phone = file === 'mobile-home';
       const label = phone ? {id: 'Ponsel', en: 'Mobile'} : designPages[file] ?? {id: 'Desktop', en: 'Desktop'};
       const path = base + file;
-      const strip = `<img src="${path}-strip.webp" width="${phone ? 393 : 1728}" height="${h}" loading="lazy" decoding="async" alt="">`;
+      const strip = `<img src="${path}-strip.webp" ${phone ? '' : `srcset="/preview/${id}-${file}-strip.webp 528w, ${path}-strip.webp 896w" sizes="(max-width: 640px) 50vw, 896px"`} width="${phone ? 393 : 1728}" height="${h}" loading="lazy" decoding="async" alt="">`;
       return `<a class="study-view" href="${path}.webp" data-screen target="_blank" rel="noopener"
         style="--sheet-w:${phone ? 393 : 1728};--sheet-h:${h};--opening:${opening};--y2:${y2};--h2:${h2};--y3:${y3};--h3:${h3}">
         <span class="study-frame"><span class="study-crop">${strip}</span><span class="study-detail">${strip}</span></span>
@@ -234,7 +234,7 @@ function designStudy() {
     const shortcuts = pages.filter(page => page === 'products' || page === 'detail' || page === 'contact');
     return `<label class="study-project">
         <input type="radio" name="study-project" class="sr-only" value="${id}" aria-controls="study-${id}" ${index ? '' : 'checked'}>
-        <img src="${base}${sheets[0][0]}-cover.webp" alt="" width="960" height="622" loading="lazy">${esc(name)}
+        <img src="/preview/${id}.webp" alt="" width="480" height="311" loading="lazy">${esc(name)}
       </label>
       <article class="study-panel" id="study-${id}" data-project="${esc(name)}" aria-label="${esc(name)}">
         <fieldset class="study-steps"><legend class="sr-only">${t({id:`Bagian beranda ${name}`, en:`${name} home page sections`})}</legend>${tabs}</fieldset>
@@ -269,10 +269,9 @@ function designViewer() {
 function designArchive() {
   const sheets: string[] = [];
   const total = designs.reduce((n, p) => n + p.pages.length * (p.mobile ? 2 : 1), 0);
-  const index = designs.map(({ name, pages }, i) => {
+  const index = designs.map(({ name }, i) => {
     const id = designId(name);
-    const first = pages[0] === 'primary' ? 'primary' : 'desktop-home';
-    return `<a href="#${id}"><span class="plate-window"><img src="/img/designs/${id}/${first}-proof.webp" alt="" decoding="async"></span><span class="plate-caption"><small>0${i + 1}</small>${esc(name)}</span></a>`;
+    return `<a href="#${id}"><span class="plate-window"><img src="/preview/${id}-index.webp" alt="" decoding="async"></span><span class="plate-caption"><small>0${i + 1}</small>${esc(name)}</span></a>`;
   }).join('');
   const panels = designs.map(({ name, pages, mobile, note, focus }, i) => {
     const id = designId(name);
@@ -286,17 +285,17 @@ function designArchive() {
     sheets.push(`<article class="proof-set" id="pages-${id}" data-project="${esc(name)}" aria-labelledby="proof-${id}"><header><small>0${i + 1} / 0${designs.length}</small><h3 id="proof-${id}">${esc(name)}</h3><a href="#${id}">${t({id:'Lihat presentasi', en:'View presentation'})}</a></header><dl>${groups}</dl></article>`);
     const compare = pages.includes('alternative');
     let desktopSize = 'min(100vw, 1040px)';
-    if (mobile) desktopSize = '(max-width: 650px) 70vw, 79vw';
+    if (mobile) desktopSize = '(max-width: 650px) 58vw, 72vw';
     if (compare) desktopSize = '48vw';
     const cover = (device: string, page = pages[0]) => {
       const path = file(device, page);
       const caption = `caption-${id}-${device}-${page}`;
       const phone = device === 'mobile';
       const sizes = phone ? '(max-width: 650px) 30vw, 21vw' : desktopSize;
-      const sources = `src="${path}-strip.webp" srcset="${path}-strip.webp ${phone ? 256 : 896}w, ${path}.webp ${phone ? 393 : 1728}w" sizes="${sizes}"`;
+      const sources = `src="${path}-strip.webp" srcset="${phone ? '' : `/preview/${id}-${designFile(device, page)}-strip.webp 528w, `}${path}-strip.webp ${phone ? 256 : 896}w, ${path}.webp ${phone ? 393 : 1728}w" sizes="${sizes}"`;
       return `<div class="design-sample"><a class="design-cover" href="${path}.webp" data-screen target="_blank" rel="noopener">
         <span class="screen-window ${device}"><span class="screen-spread" aria-hidden="true">
-          <span class="screen-lens"><img class="screen-strip" ${sources} alt="" loading="lazy" decoding="async"></span>
+          <span class="screen-lens"><img class="screen-strip" ${sources} alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></span>
           <img class="screen-enlargement" ${sources} alt="" loading="lazy" decoding="async">
         </span></span><span class="cover-caption" id="${caption}">${device === 'mobile' ? t({id: 'Ponsel', en: 'Mobile'}) : 'Desktop'} / ${t(designPages[page])}</span></a>
         <span class="area-map" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${focus}" aria-labelledby="area-label-${id} title-${id} ${caption}"></span></div>`;
@@ -330,8 +329,8 @@ function slide(p: Project, i: number) {
   const n = String(i + 1).padStart(2, '0');
   const previews: Record<string, string> = { 'iamta-3d': 'iamta', blockdown: 'blockdown', nusacut: 'dcut', 'pintar-calistung': 'calistung' };
   const clip = p.video ?? previews[p.id];
-  const poster = p.video ? `video/${p.video}` : `img/${p.id === 'nusacut' ? 'dcut-edit' : p.img}`;
-  const video = `<video src="/video/${clip}.mp4" poster="/${poster}.webp" muted loop playsinline preload="none" aria-hidden="true"></video>`;
+  const poster = p.video ? `preview/${p.video}` : p.id === 'nusacut' ? 'preview/dcut-edit' : `img/${p.img}`;
+  const video = `<video src="/preview/${clip}.mp4" poster="/${poster}.webp" muted loop playsinline preload="none" aria-hidden="true"></video>`;
   const visual = p.id === 'blockdown'
     ? `<img src="/img/blockdown-menu.webp" alt="" loading="lazy" width="739" height="1600">${video}<img src="/img/blockdown-modes.webp" alt="" loading="lazy" width="739" height="1600">`
     : video;
@@ -428,12 +427,13 @@ function printSize(print: Print) {
   return [smekten.includes(print) || file === 'tahun-baru' ? 540 : 509, 720];
 }
 
-function graphicPrint(print: Print, featured = false) {
+function graphicPrint(print: Print, featured = false, wall = false) {
   const [file, id, en] = print;
   const [width, height] = printSize(print);
   const path = `/img/graphics/${file}`;
+  const small = wall && file !== 'black-broadcast' && file !== 'smekten-16' ? `/preview/${file}` : `${path}-small`;
   return `<a class="graphic-print" href="${path}.webp" target="_blank" rel="noopener" data-graphic${width > height ? ' data-wide' : ''}>
-    <span class="graphic-mount"><img src="${path}-small.webp" alt="" width="${width}" height="${height}" ${featured ? `srcset="${path}-small.webp 720w, ${path}.webp 2400w" sizes="(min-width: 48rem) 54vw, 100vw" fetchpriority="high"` : 'loading="lazy"'} decoding="async"></span>
+    <span class="graphic-mount"${wall ? ` style="aspect-ratio:${width}/${height}"` : ''}><img src="${small}.webp" alt="" width="${width}" height="${height}" ${featured ? `srcset="${path}-small.webp 720w, /preview/panorama.webp 1080w, ${path}.webp 2400w" sizes="(min-width: 48rem) 54vw, calc(100vw - 2.5rem)" fetchpriority="high"` : 'loading="lazy"'} decoding="async"></span>
     <span class="graphic-caption"><span class="graphic-name">${t({ id, en })}</span></span></a>`;
 }
 
@@ -454,7 +454,7 @@ function posterWall() {
     return `<div class="poster-column" style="--ratio:${ratio.toFixed(5)};--gaps:${files.length - 1}">${content}</div>`;
   };
   return columns.map(pair => stack(pair.flat(), pair.map(files =>
-    stack(files, files.map(file => graphicPrint(prints.get(file)!)).join(''))
+    stack(files, files.map(file => graphicPrint(prints.get(file)!, false, true)).join(''))
   ).join(''))).join('\n');
 }
 

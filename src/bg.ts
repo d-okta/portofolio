@@ -36,29 +36,33 @@ export function start(canvas: HTMLCanvasElement) {
   gl.useProgram(p);
   const u = (k: string) => gl.getUniformLocation(p, k);
 
-  // Gradien lembut: DPR 1 cukup dan hemat GPU.
-  const dpr = 1;
+  const resolution = u('uRes'), time = u('uTime'), position = u('uScroll'), pointer = u('uMouse');
+  let range = 1;
   const resize = () => {
-    canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+    // The mesh has no sharp edges; cap its longest side at 960 pixels.
+    const scale = Math.min(.75, 960 / Math.max(innerWidth, innerHeight));
+    canvas.width = Math.round(innerWidth * scale); canvas.height = Math.round(innerHeight * scale);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(u('uRes'), canvas.width, canvas.height);
+    gl.uniform2f(resolution, canvas.width, canvas.height);
   };
   resize(); addEventListener('resize', resize);
+  new ResizeObserver(() => { range = Math.max(1, document.documentElement.scrollHeight - innerHeight); }).observe(document.body);
 
   const mouse = { x: .5, y: .5, tx: .5, ty: .5 };
   addEventListener('pointermove', (e) => { mouse.tx = e.clientX / innerWidth; mouse.ty = 1 - e.clientY / innerHeight; }, { passive: true });
   let scroll = 0;
   const t0 = performance.now();
-  const frame = () => {
+  let last = 0;
+  const frame = (now: number) => {
     requestAnimationFrame(frame);
-    if (document.hidden) return;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    scroll += ((max > 0 ? scrollY / max : 0) - scroll) * .08;
-    mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
-    gl.uniform1f(u('uTime'), (performance.now() - t0) / 1000);
-    gl.uniform1f(u('uScroll'), scroll);
-    gl.uniform2f(u('uMouse'), mouse.x, mouse.y);
+    if (document.hidden || now - last < 32) return;
+    last = now;
+    scroll += (scrollY / range - scroll) * .15;
+    mouse.x += (mouse.tx - mouse.x) * .12; mouse.y += (mouse.ty - mouse.y) * .12;
+    gl.uniform1f(time, (now - t0) / 1000);
+    gl.uniform1f(position, scroll);
+    gl.uniform2f(pointer, mouse.x, mouse.y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  frame();
+  requestAnimationFrame(frame);
 }

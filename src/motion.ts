@@ -12,15 +12,15 @@ export function init() {
   // Smooth scroll, disinkronkan ke ScrollTrigger lewat ticker GSAP (tanpa listener scroll manual).
   const lenis = new Lenis({ anchors: { offset: -64 } });
   document.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href="#karya"], a[href="#kontak"]');
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href="#karya"], a[href="#kontak"], .timeline-head a');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const target = document.querySelector<HTMLElement>(a.hash);
     if (!target) return;
     e.preventDefault();
     e.stopPropagation();
-    const distance = Math.abs(target.getBoundingClientRect().top - 80);
-    lenis.scrollTo(target, {
-      offset: -80, duration: Math.min(4.8, Math.max(1.4, distance / 2200)),
+    const delta = target.getBoundingClientRect().top - 80;
+    lenis.scrollTo(window.scrollY + delta, {
+      duration: a.closest('.timeline-head') ? .8 : Math.min(4.8, Math.max(1.4, Math.abs(delta) / 2200)),
       easing: (t: number) => (1 - Math.cos(Math.PI * t)) / 2,
     });
   });
@@ -47,7 +47,8 @@ export function init() {
     toolkitEntrance();
     timeline();
     // Pin spacers change the document positions after the browser follows a deep link.
-    if (location.hash === '#karya' || location.hash === '#perangkat' || location.hash === '#kontak' || (location.hash === '#proyek' && !document.querySelector('.is-choreographed'))) {
+    const yearLink = $$<HTMLAnchorElement>('.timeline-head a').some(link => link.hash === location.hash);
+    if (['#karya', '#perangkat', '#perjalanan', '#kontak'].includes(location.hash) || yearLink || (location.hash === '#proyek' && !document.querySelector('.is-choreographed'))) {
       const target = document.getElementById(location.hash.slice(1))!;
       document.fonts.ready.then(() => requestAnimationFrame(() => {
         ScrollTrigger.refresh();
@@ -233,8 +234,16 @@ function timeline() {
   const list = document.querySelector<HTMLElement>('.tl-list');
   if (!list) return;
   gsap.fromTo(list, { '--tl': 0 }, { '--tl': 1, ease: 'none', scrollTrigger: { trigger: list, start: 'top 70%', end: 'bottom 70%', scrub: true } });
-  for (const li of list.children) {
-    gsap.from(li, { x: -24, opacity: 0, duration: 1, ease, scrollTrigger: { trigger: li, start: 'top 85%', once: true } });
+  const links = $$('.timeline-head a');
+  for (const [i, li] of [...list.children].entries()) {
+    ScrollTrigger.create({ trigger: li, start: 'top 96px', end: 'bottom 96px', onToggle: self => {
+      if (self.isActive) links[i].setAttribute('aria-current', 'location');
+      else links[i].removeAttribute('aria-current');
+    } });
+    const entry = gsap.timeline({ scrollTrigger: { trigger: li, start: 'top 93%', once: true } });
+    entry.from(li.querySelectorAll('h3, p'), { y: 16, opacity: 0, stagger: .055, duration: .65, ease });
+    const prints = li.querySelectorAll('img');
+    if (prints.length) entry.from(prints, { y: 36, opacity: 0, duration: .8, stagger: .09, ease }, .12);
   }
 }
 

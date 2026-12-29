@@ -216,15 +216,40 @@
     </div>
   </section>
 
-  <section class="timeline" aria-labelledby="tl-title">
-    <div class="timeline-head"><p class="section-index">07 / <span lang="id">Catatan perjalanan</span><span lang="en">Along the way</span></p><h2 id="tl-title" class="section-title" data-reveal><span lang="id">Belajar.<br>Mengerjakan.</span><span lang="en">Learning.<br>Making.</span></h2></div>
+  <section class="timeline" id="perjalanan" aria-labelledby="tl-title">
+    <div class="timeline-head">
+      <div><p class="section-index">07 / <span lang="id">Catatan perjalanan</span><span lang="en">Along the way</span></p>
+        <h2 id="tl-title" class="section-title" data-reveal><span lang="id">Belajar. Mengerjakan.</span><span lang="en">Learning. Making.</span></h2>
+      </div>
+      <nav aria-labelledby="tl-title"><a href="#tahun-2024">2024</a><a href="#tahun-2025">2025</a><a href="#tahun-2026">2026</a><a href="#tahun-2027">2027</a></nav>
+    </div>
     <ol class="tl-list">
-      <li><time>2024</time><div><h3><span lang="id">Masuk SMK Negeri 10 Surabaya</span><span lang="en">Started at SMK Negeri 10 Surabaya</span></h3><p><span lang="id">Jurusan Rekayasa Perangkat Lunak.</span><span lang="en">Software Engineering program.</span></p></div></li>
-      <li><time>2025</time><div><h3>Black Broadcast, Pekan Picture, Japan Sekai</h3><p><span lang="id">Koordinator tim kreatif, editor video, dan tim dokumentasi.</span><span lang="en">Creative team coordinator, video editor, and documentation team.</span></p></div></li>
-      <li><time>2026</time><div><h3><span lang="id">Magang UI/UX di PT. Lain Group Digital</span><span lang="en">UI/UX internship at PT. Lain Group Digital</span></h3><p><span lang="id">Februari sampai April. Wireframe sampai prototipe di Figma.</span><span lang="en">February to April. Wireframes to Figma prototypes.</span></p></div></li>
-      <li><time>2026</time><div><h3><span lang="id">Editor utama Series Wani Piro</span><span lang="en">Lead editor, Series Wani Piro</span></h3><p><span lang="id">Mulai Maret, memegang seluruh alur editing.</span><span lang="en">Since March, owning the whole editing pipeline.</span></p></div></li>
-      <li><time>2026</time><div><h3><span lang="id">Game dan aplikasi rilis di Google Play</span><span lang="en">Games and apps released on Google Play</span></h3><p><span lang="id">WarungKu POS dan variannya, Jinn Chase, Momentum, Serangan Fajar 1947, Balung Wesi.</span><span lang="en">WarungKu POS and its variants, Jinn Chase, Momentum, Serangan Fajar 1947, Balung Wesi.</span></p></div></li>
-      <li class="tl-next"><time>2027</time><div><h3><span lang="id">Lulus, terbuka untuk proyek</span><span lang="en">Graduating, open for projects</span></h3><p><span lang="id">Sementara itu, saya menerima pekerjaan freelance.</span><span lang="en">Meanwhile, I take freelance work.</span></p></div></li>
+      <li id="tahun-2024"><time>2024</time><div><h3><span lang="id">Masuk SMK Negeri 10 Surabaya</span><span lang="en">Started at SMK Negeri 10 Surabaya</span></h3><p><span lang="id">Jurusan Rekayasa Perangkat Lunak.</span><span lang="en">Software Engineering program.</span></p></div></li>
+      <li id="tahun-2025"><time>2025</time>
+        <div><h3>Black Broadcast, Pekan Picture, Japan Sekai</h3><p><span lang="id">Saya mengoordinasikan tim kreatif, mengedit video, dan ikut mendokumentasikan kegiatan.</span><span lang="en">I coordinated the creative team, edited videos and helped document events.</span></p></div>
+        <a class="journal-art journal-posters" href="/desain-grafis/" data-curtain="Desain Grafis" data-curtain-en="Graphic Design">
+          <img src="/img/graphics/bc-pengurus-small.webp" width="324" height="720" alt="" loading="lazy">
+          <img src="/img/graphics/black-broadcast-small.webp" width="509" height="720" alt="" loading="lazy">
+          <img src="/img/graphics/media-crew-small.webp" width="454" height="720" alt="" loading="lazy">
+          <span lang="id">Lihat desain grafis</span><span lang="en">View graphic design</span>
+        </a>
+      </li>
+      <li id="tahun-2026"><time>2026</time>
+        <div>
+          <h3><span lang="id">Magang UI/UX di PT. Lain Group Digital</span><span lang="en">UI/UX internship at PT. Lain Group Digital</span></h3><p><span lang="id">Februari sampai April. Saya membuat wireframe dan prototipe di Figma.</span><span lang="en">February to April. I created wireframes and prototypes in Figma.</span></p>
+          <h3><span lang="id">Editor utama Series Wani Piro</span><span lang="en">Lead editor, Series Wani Piro</span></h3><p><span lang="id">Sejak Maret, saya menangani seluruh proses editing.</span><span lang="en">Since March, I’ve handled the full editing process.</span></p>
+          <h3><span lang="id">Game dan aplikasi rilis di Google Play</span><span lang="en">Games and apps released on Google Play</span></h3><p><span lang="id">WarungKu POS dan variannya, Jinn Chase, Momentum, Serangan Fajar 1947, dan Balung Wesi.</span><span lang="en">WarungKu POS and its variants, Jinn Chase, Momentum, Serangan Fajar 1947 and Balung Wesi.</span></p>
+        </div>
+        <a class="journal-art journal-games" href="/programming/#game" data-curtain="Game" data-curtain-en="Games">
+          <img src="/img/jinn-chase.webp" width="1600" height="720" alt="Jinn Chase" loading="lazy">
+          <img src="/img/balung-wesi.webp" width="1600" height="800" alt="Balung Wesi" loading="lazy">
+          <img src="/img/momentum.webp" width="900" height="1600" alt="Momentum" loading="lazy">
+          <span lang="id">Lihat game</span><span lang="en">View games</span>
+        </a>
+      </li>
+      <li class="tl-next" id="tahun-2027"><time>2027</time><div><h3><span lang="id">Target kelulusan</span><span lang="en">Planned graduation</span></h3><p><span lang="id">Terbuka untuk freelance.</span><span lang="en">Available for freelance work.</span></p></div>
+        <a href="#kontak"><span lang="id">Hubungi saya</span><span lang="en">Contact me</span></a>
+      </li>
     </ol>
   </section>
 

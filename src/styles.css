@@ -788,16 +788,20 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
 .tool-folders:not([hidden]) { display: flex; overflow: clip; gap: .35rem; margin-bottom: -1px; }
 .tool-folders button { position: relative; min-height: 54px; width: clamp(12rem, 17vw, 18rem); padding: 0 1.4rem; border: var(--edge); border-bottom: none; background: var(--bg); cursor: pointer; font-size: 1rem; font-weight: 500; text-align: left; outline-offset: -5px; translate: 0 9px; transition: translate .38s var(--ease), color .25s; }
 .tool-folders button:is(:hover,:focus-visible) { translate: 0 4px; color: var(--accent); }
-.tool-folders button[aria-pressed=true] { color: var(--accent); background: white; translate: none; z-index: 1; }
+.tool-folders button[aria-pressed=true] { color: white; background: var(--accent); border-color: var(--accent); translate: none; z-index: 1; }
+.tool-folders button[aria-pressed=true]:focus-visible, .tool-controls button:focus-visible { outline-color: white; }
 .tool-folders small { margin-right: 1rem; font-variant-numeric: tabular-nums; }
-.tool-pocket { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 72px; margin-top: -1.65rem; padding: .6rem var(--inset); background: white; border: var(--edge); }
+.tool-pocket { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 64px; margin-top: -.6rem; padding: .3rem var(--inset) .6rem; color: white; background: var(--accent); overflow-x: clip; }
+.pocket-wave { position: absolute; bottom: calc(100% - 1px); left: 0; width: 200%; height: clamp(1.2rem, 2vw, 2.25rem); color: var(--accent); pointer-events: none; transition: translate .85s var(--ease); }
+.tool-drawer:has(.tool-folders button:nth-child(2)[aria-pressed=true]) .pocket-wave { translate: -16% 0; }
+.tool-drawer:has(.tool-folders button:nth-child(3)[aria-pressed=true]) .pocket-wave { translate: -42% 0; }
 .tool-position { font-size: .9375rem; font-variant-numeric: tabular-nums; }
 .tool-controls { display: flex; gap: .5rem; }
 .tool-controls[hidden], .tool-menu[hidden], .tool-project[hidden] { display: none; }
 .tool-controls button { width: 44px; height: 44px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; background: transparent; cursor: pointer; }
 .tool-controls button::after { content: ''; width: 10px; height: 10px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; rotate: 45deg; translate: -2px; }
 .tool-controls button:first-child::after { rotate: -135deg; translate: 2px; }
-.tool-controls button:enabled:hover { color: var(--accent); }
+.tool-controls button:enabled:hover { color: var(--accent); background: white; }
 .tool-controls button:disabled { opacity: .34; cursor: default; }
 .tool-menu { position: relative; padding: .4rem var(--inset) 0; border: var(--edge); border-bottom: none; background: white; }
 .tool-set:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(1.2rem, 2.4vw, 3rem); border-bottom: 1px solid var(--line); }

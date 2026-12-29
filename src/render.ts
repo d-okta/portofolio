@@ -352,26 +352,24 @@ function slide(p: Project, i: number) {
 }
 
 // Stack: nama alat -> proyek yang memakainya (dihitung dari data, bukan angka karangan).
-const STACK_GROUPS: { name: L; tools: string[] }[] = [
-  { name: { id: 'Web', en: 'Web' }, tools: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Node.js'] },
-  { name: { id: 'Aplikasi & game', en: 'Apps & games' }, tools: ['Flutter', 'Kotlin', 'Java', 'Godot', 'Python'] },
-  { name: { id: 'Desain & video', en: 'Design & video' }, tools: ['Figma', 'Photoshop', 'Lightroom', 'Premiere Pro', 'DaVinci Resolve', 'CapCut'] },
-];
 function stackExplorer() {
-  const covers = new Set<string>();
-  const groups = STACK_GROUPS.map((g) => {
-    const items = g.tools.map((tool) => {
-      const used = projects.filter(p => p.stack.includes(tool)).sort((a, b) => Number(!!b.img) - Number(!!a.img));
-      if (!used.length) return `<li class="tool-static">${esc(tool)}</li>`;
-      const first = used.findIndex(p => p.img && !covers.has(p.id));
-      if (first > 0) used.unshift(...used.splice(first, 1));
-      covers.add(used[0].id);
-      const works = used.map(p => `<span data-image="${p.img ?? ''}">${esc(p.title)}</span>`).join(', ');
-      return `<li><details class="tool" name="tool"><summary><span class="tool-name">${esc(tool)}</span><sup>${used.length}</sup></summary><p class="tool-use">${works}</p></details></li>`;
-    }).join('');
-    return `<div class="tool-group"><h3>${t(g.name)}</h3><ul>${items}</ul></div>`;
+  const tools = ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Node.js', 'Flutter', 'Kotlin', 'Java', 'Godot', 'Python', 'Figma', 'Photoshop', 'Lightroom', 'Premiere Pro', 'DaVinci Resolve', 'CapCut'];
+  const works = projects.filter(p => p.stack.some(s => tools.includes(s))).sort((a,b) => Number(!!b.img) - Number(!!a.img));
+  const other: string[] = [];
+  const filters = tools.map(tool => {
+    const count = works.filter(p => p.stack.includes(tool)).length;
+    if (!count) { other.push(tool); return ''; }
+    return `<button class="tool-select" type="button" data-tool="${tool}" aria-pressed="false">${tool}<sup>${count}</sup></button>`;
   }).join('');
-  return groups;
+  const items = works.map(p => `<a class="tool-project" data-tools="${esc(p.stack.join('|'))}" href="#d-${p.id}" data-open="d-${p.id}" aria-haspopup="dialog">
+    <div class="tool-image">${p.img ? media(p) : t(p.summary)}</div>
+    <div class="tool-label"><strong>${esc(p.title)}</strong>${t(fieldName[p.fields[0]])}</div>
+    <p>${t(p.summary)}</p>
+  </a>`).join('');
+  return `<div class="tool-menu" hidden>${filters}</div>
+    <div class="tool-gallery" data-lenis-prevent-horizontal>${items}</div>
+    <p class="tool-other">${t({ id: 'Alat lainnya', en: 'Other tools' })} <span>${other.join(' · ')}</span></p>
+    ${works.filter(p => !featured.includes(p.id)).map(dialog).join('')}`;
 }
 
 const EMAIL = 'diandra.oktansyah.s.m@gmail.com';

@@ -167,66 +167,39 @@ for (const b of $$<HTMLButtonElement>('[data-yt]')) {
 
 const gallery = document.querySelector<HTMLElement>('.tool-gallery');
 if (gallery) {
-  const prints = gallery.querySelector('.tool-prints')!;
-  const strip = gallery.querySelector<HTMLElement>('.tool-strip')!;
-  const caption = gallery.querySelector('.tool-caption')!;
-  const controls = gallery.querySelector<HTMLElement>('.tool-controls')!;
-  const tools = $$('.tool').map(tool => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'tool-select';
-    button.append(...tool.querySelector('summary')!.children);
-    button.setAttribute('aria-pressed', 'false');
-    tool.replaceWith(button);
-    return { button, works: $$('[data-image]', tool) };
-  });
-  let current = tools[0];
-  let index = 0;
-  function showProject(step = 0) {
-    const { button, works } = current;
-    index = (index + step + works.length) % works.length;
-    const name = button.querySelector('.tool-name')!.textContent;
-    caption.firstElementChild!.textContent = `${name} · ${index + 1} / ${works.length}`;
-    caption.lastElementChild!.textContent = works[index].textContent;
-    controls.hidden = works.length < 2;
-    if (!step) {
-      strip.hidden = controls.hidden;
-      strip.replaceChildren(...works.map((work, i) => {
-        const thumb = document.createElement('button');
-        thumb.type = 'button';
-        thumb.setAttribute('aria-label', work.textContent!);
-        if (work.dataset.image) {
-          const image = new Image();
-          image.alt = '';
-          image.loading = 'lazy';
-          image.src = `/img/${work.dataset.image}.webp`;
-          thumb.append(image);
-        } else thumb.textContent = String(i + 1);
-        thumb.addEventListener('click', () => { if (i !== index) showProject(i - index); });
-        return thumb;
-      }));
-    }
-    const selected = strip.children[index] as HTMLElement;
-    strip.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    selected.setAttribute('aria-current', 'true');
-    strip.scrollLeft = selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2;
-    prints.replaceChildren(selected.firstElementChild?.cloneNode() ?? works[index].textContent!);
-  }
-  for (const tool of tools) {
-    tool.button.addEventListener('click', () => {
-      if (tool === current) return;
-      current.button.setAttribute('aria-pressed', 'false');
-      current = tool;
-      current.button.setAttribute('aria-pressed', 'true');
-      index = 0;
-      showProject();
-    });
-  }
-  controls.firstElementChild!.addEventListener('click', () => showProject(-1));
-  controls.lastElementChild!.addEventListener('click', () => showProject(1));
-  current.button.setAttribute('aria-pressed', 'true');
-  gallery.hidden = false;
-  showProject();
+  const menu = document.querySelector<HTMLElement>('.tool-menu')!;
+  const controls = document.querySelector<HTMLElement>('.tool-controls')!;
+  const [prev, next] = $$<HTMLButtonElement>('button', controls);
+  const tools = $$('.tool-select', menu);
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-labelledby', 'stack-title');
+  tools.forEach(tool => picker.add(new Option(`${tool.dataset.tool} (${tool.querySelector('sup')!.textContent})`)));
+  menu.prepend(picker);
+  const projects = $$('.tool-project', gallery);
+  const sync = () => {
+    const end = gallery.scrollWidth - gallery.clientWidth;
+    controls.hidden = end < 2;
+    prev.disabled = gallery.scrollLeft < 1;
+    next.disabled = gallery.scrollLeft >= end - 1;
+  };
+  const select = (tool: HTMLElement) => {
+    picker.selectedIndex = tools.indexOf(tool);
+    gallery.dataset.count = tool.querySelector('sup')!.textContent!;
+    tools.forEach(item => item.setAttribute('aria-pressed', String(item === tool)));
+    for (const project of projects) project.hidden = !project.dataset.tools!.split('|').includes(tool.dataset.tool!);
+    gallery.scrollLeft = 0;
+    sync();
+  };
+  menu.hidden = false;
+  picker.addEventListener('change', () => select(tools[picker.selectedIndex]));
+  tools.forEach(tool => tool.addEventListener('click', () => select(tool)));
+  [prev, next].forEach((button, i) => button.addEventListener('click', () => {
+    const [a, b] = projects.filter(project => !project.hidden);
+    gallery.scrollBy({ left: (b.offsetLeft - a.offsetLeft) * (i ? 1 : -1), behavior: motion ? 'smooth' : 'instant' });
+  }));
+  gallery.addEventListener('scroll', sync);
+  new ResizeObserver(sync).observe(gallery);
+  select(tools[0]);
 }
 
 const selectedWork = document.querySelector('.featured-track');

@@ -100,33 +100,19 @@ function featuredEntrance() {
 }
 
 function toolkitEntrance() {
-  gsap.matchMedia().add({ motion: '(prefers-reduced-motion: no-preference)', desktop: '(min-width: 901px)' }, context => {
-    if (!context.conditions!.motion) return;
-    const entrance = (trigger: Element) => gsap.timeline({
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const trigger = document.querySelector('.stack-explorer')!;
+    const entrance = gsap.timeline({
       defaults: { ease: 'power3.out' },
       scrollTrigger: { trigger, start: 'top 96%', toggleActions: 'play none none reset' },
-    });
-    entrance(document.querySelector('.stack-explorer')!)
+    })
       .from('.se-head .section-index', { opacity: 0, y: 12, duration: .4 })
       .from('#stack-title', { yPercent: 70, clipPath: 'inset(0 0 100% 0)', duration: .85, ease, clearProps: 'clipPath,transform' }, .08)
-      .from('.se-head .block-sub', { opacity: 0, y: 16, duration: .55 }, .32)
-      .from('.tool-gallery', { opacity: 0, y: 24, duration: .72, clearProps: 'transform,opacity' }, .14);
-
-    const cleanups = $$('.tool-group').map((group, i) => {
-      const start = context.conditions!.desktop ? i * .14 : 0;
-      const tl = entrance(group)
-        .from(group.querySelector('h3'), { '--rule': '0%', opacity: 0, duration: .7, ease: 'power2.inOut' }, start)
-        .from(group.querySelectorAll('li'), {
-          y: 18, opacity: 0, duration: .5, stagger: .075, clearProps: 'transform,opacity',
-        }, start + .14)
-        .from(group.querySelectorAll('sup'), {
-          scale: 0, duration: .4, stagger: .075, clearProps: 'transform',
-        }, start + .24);
-      const reveal = () => tl.progress(1);
-      group.addEventListener('focusin', reveal);
-      return () => group.removeEventListener('focusin', reveal);
-    });
-    return () => cleanups.forEach(remove => remove());
+      .from('.tool-select', { opacity: 0, y: 12, stagger: .035, duration: .4 }, .2)
+      .from('.tool-gallery', { opacity: 0, y: 24, duration: .72, clearProps: 'transform,opacity' }, .36);
+    const reveal = () => entrance.progress(1);
+    trigger.addEventListener('focusin', reveal);
+    return () => trigger.removeEventListener('focusin', reveal);
   });
 }
 

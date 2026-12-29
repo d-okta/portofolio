@@ -930,7 +930,7 @@ html:not(.motion) :is(.timeline, .tl-list li) { scroll-margin-top: 80px; }
 .backstage h2 { position: relative; width: fit-content; margin: auto; font-size: clamp(1.8rem, 2.65vw, 3rem); }
 .backstage h2 svg { position: absolute; top: 100%; left: 0; width: 100%; color: var(--accent); }
 .photo-reset { position: absolute; right: var(--pad); top: 3rem; min-height: 44px; border: 0; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: .25em; }
-.photo-board { position: relative; isolation: isolate; max-width: clamp(52rem, 123svh, 90rem); aspect-ratio: 1.71; margin: 2rem auto 0; container-type: inline-size; }
+.photo-board { position: relative; isolation: isolate; max-width: clamp(56rem, 134svh, 98rem); aspect-ratio: 1.71; margin: 2rem auto 0; container-type: inline-size; }
 .photo-print { position: absolute; padding: .65cqw; background: white; border: 1px solid #0e0e0e77; text-decoration: none; user-select: none; cursor: grab; transition: rotate .4s var(--ease), scale .4s var(--ease); }
 .photo-print img { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; }
 .photo-print:nth-child(even) img { aspect-ratio: 2/3; }
@@ -945,7 +945,7 @@ html:not(.motion) :is(.timeline, .tl-list li) { scroll-margin-top: 80px; }
 .photo-print:is(:hover,:focus-visible,.dragging) { rotate: 0deg; scale: 1.04; color: var(--accent); }
 .photo-print.dragging { cursor: grabbing; }
 @media (max-width: 900px), (pointer: coarse) {
-  .photo-board { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 1.6rem 5%; aspect-ratio: auto; padding: 1rem 3%; }
+  .photo-board { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 1.6rem 3%; aspect-ratio: auto; padding: 1rem 0; }
   .photo-print:nth-child(n) { position: relative; inset: auto; width: 100%; padding: .35rem; rotate: -3deg; cursor: zoom-in; }
   .photo-print:nth-child(even) { rotate: 3deg; }
   .photo-print:nth-child(3) { grid-column: 2; grid-row: 2; }

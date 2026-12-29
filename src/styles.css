@@ -887,7 +887,7 @@ html:not(.motion) :is(.timeline, .tl-list li) { scroll-margin-top: 80px; }
 .tl-list p { color: var(--muted); margin-top: .5rem; max-width: 54ch; }
 .tl-list p + h3 { margin-top: 1.6rem; }
 .tl-list a { font-size: .9375rem; font-weight: 500; text-decoration: none; }
-.tl-list a > span { text-decoration: underline; text-underline-offset: .3em; }
+.tl-list a > span[lang] { text-decoration: underline; text-underline-offset: .3em; }
 .tl-list a:is(:hover,:focus-visible) { color: var(--accent); }
 .journal-art { position: relative; display: flex; justify-content: center; align-self: center; justify-self: center; width: min(100%, 32rem); padding-bottom: 2.5rem; }
 .journal-art span { position: absolute; bottom: 0; }
@@ -902,7 +902,17 @@ html:not(.motion) :is(.timeline, .tl-list li) { scroll-margin-top: 80px; }
 .journal-games img:nth-child(3) { right: 3%; top: 6%; width: 27%; rotate: 5deg; }
 .journal-art:is(:hover,:focus-visible) img { translate: 0 -5%; rotate: 0deg; }
 .journal-art:is(:hover,:focus-visible) img:nth-child(2) { translate: 0 -10%; }
-.tl-next a { justify-self: end; display: grid; min-height: 44px; align-items: center; }
+.journal-book { grid-area: 1 / 3; justify-self: center; width: min(90%, 26rem); color: var(--accent); rotate: 4deg; }
+.journal-contact { justify-self: center; display: grid; justify-items: center; width: min(82%, 21rem); gap: 1.8rem; padding-top: 5rem; }
+.journal-envelope { position: relative; width: 100%; aspect-ratio: 2; background: #1a34ce; rotate: -5deg; isolation: isolate; transition: rotate .55s var(--ease); }
+.journal-envelope::before, .journal-envelope::after { content: ''; position: absolute; inset: 0; background: var(--accent); }
+.journal-envelope::before { clip-path: polygon(0 0, 50% 74%, 100% 0); transform-origin: top; transform: scaleY(-.22); transition: transform .55s var(--ease); }
+.journal-envelope::after { clip-path: polygon(0 0, 50% 61%, 100% 0, 100% 100%, 0 100%); }
+.journal-letter { position: absolute; inset: -30% 7% 8%; background: white; border: 1px solid var(--ink); padding-top: 8%; color: var(--ink); font-size: clamp(1rem, 1.45vw, 1.4rem); text-align: center; transition: translate .6s var(--ease); }
+.journal-fold { position: absolute; inset: 51% 0 0; background: #4963ff; clip-path: polygon(0 100%, 50% 0, 100% 100%); z-index: 1; }
+.journal-contact:is(:hover,:focus-visible) .journal-envelope { rotate: 0deg; }
+.journal-contact:is(:hover,:focus-visible) .journal-envelope::before { transform: scaleY(-1); }
+.journal-contact:is(:hover,:focus-visible) .journal-letter { translate: 0 -22%; }
 @media (max-width: 800px) {
   .tl-list li { display: flex; flex-direction: column; gap: 1rem; padding-block: 0 1.5rem; }
   .tl-list time { display: grid; justify-items: center; gap: .75rem; padding: 0; background: none; }

@@ -13,8 +13,8 @@
     const year = entry.querySelector('time').getBoundingClientRect();
     const center = document.documentElement.clientWidth / 2;
     if (Math.abs(year.left + year.width / 2 - center) > 1) throw Error(`Off-center year: ${link.hash}`);
-    const art = entry.querySelector('.journal-art')?.getBoundingClientRect();
-    if (art && innerWidth > 800 && (link.textContent === '2025' ? art.right > center : art.left < center)) throw Error('Artwork crossed the timeline');
+    const art = entry.querySelector('.journal-art, .journal-book, .journal-contact').getBoundingClientRect();
+    if (innerWidth > 800 && (Number(link.textContent) % 2 ? art.right > center : art.left < center)) throw Error('Artwork crossed the timeline');
     if (document.documentElement.scrollWidth > innerWidth) throw Error('Journal overflow');
   }
 })();

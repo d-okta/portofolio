@@ -244,6 +244,11 @@ function timeline() {
     entry.from(li.querySelectorAll('h3, p'), { y: 16, opacity: 0, stagger: .055, duration: .65, ease });
     const prints = li.querySelectorAll('img');
     if (prints.length) entry.from(prints, { y: 36, opacity: 0, duration: .8, stagger: .09, ease }, .12);
+    const hello = li.querySelector('.journal-hello');
+    if (hello) gsap.fromTo(hello, { clipPath: 'inset(0 100% 0 0) fill-box' }, {
+      clipPath: 'inset(0 0% 0 0) fill-box', duration: 1.3, ease: 'steps(13)',
+      scrollTrigger: { trigger: hello, start: 'top 88%', toggleActions: 'play none none reset' },
+    });
   }
 }
 

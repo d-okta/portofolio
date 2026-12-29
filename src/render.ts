@@ -85,7 +85,7 @@ function videoSelection() {
   const shot = (slug: string) => {
     const { id, title, tall } = byId(`v-${slug}`);
     return `<a class="film-shot" href="/video/#${id}" data-film="${slug}" ${tall ? 'data-tall' : ''}>
-      <video poster="/preview/${slug}.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
+      <video poster="/preview/${slug}.webp" loading="lazy" muted playsinline loop preload="none" aria-hidden="true"></video>
       <span><small aria-hidden="true">${String(++number).padStart(2, '0')}</small><strong>${esc(title)}</strong></span>
     </a>`;
   };
@@ -330,7 +330,7 @@ function slide(p: Project, i: number) {
   const previews: Record<string, string> = { 'iamta-3d': 'iamta', blockdown: 'blockdown', nusacut: 'dcut', 'pintar-calistung': 'calistung' };
   const clip = p.video ?? previews[p.id];
   const poster = p.video ? `preview/${p.video}` : p.id === 'nusacut' ? 'preview/dcut-edit' : `img/${p.img}`;
-  const video = `<video src="/preview/${clip}.mp4" poster="/${poster}.webp" muted loop playsinline preload="none" aria-hidden="true"></video>`;
+  const video = `<video src="/preview/${clip}.mp4" poster="/${poster}.webp" loading="lazy" muted loop playsinline preload="none" aria-hidden="true"></video>`;
   const visual = p.id === 'blockdown'
     ? `<img src="/img/blockdown-menu.webp" alt="" loading="lazy" width="739" height="1600">${video}<img src="/img/blockdown-modes.webp" alt="" loading="lazy" width="739" height="1600">`
     : video;

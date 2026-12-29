@@ -5,15 +5,13 @@
   d.classList.add('js');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
   if (d.classList.contains('motion') && !location.hash && /^\/(index\.html)?$/.test(location.pathname)) {
-    const navigation = performance.getEntriesByType('navigation')[0]?.type;
     try {
-      if (navigation !== 'back_forward' && !sessionStorage.getItem('curtain') && (!sessionStorage.getItem('seen') || navigation === 'reload')) {
+      if (!sessionStorage.getItem('curtain') && !sessionStorage.getItem('seen')) {
+        sessionStorage.setItem('seen', '1');
         d.classList.add('is-loading');
-        if (navigation === 'reload') history.scrollRestoration = 'manual';
         setTimeout(function () {
           if (!d.classList.contains('lenis')) {
             d.classList.remove('is-loading', 'motion');
-            history.scrollRestoration = 'auto';
           }
         }, 5000);
       }

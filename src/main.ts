@@ -248,7 +248,7 @@ if (gallery) {
     drawer.classList.toggle('in-view', entry.isIntersecting);
   }).observe(drawer);
   const menu = document.querySelector<HTMLElement>('.tool-menu')!;
-  const controls = document.querySelector<HTMLElement>('.tool-controls')!;
+  const controls = drawer.querySelector<HTMLElement>('.tool-controls')!;
   const [prev, next] = $$<HTMLButtonElement>('button', controls);
   const tools = $$('.tool-select', menu);
   const folders = document.querySelector<HTMLElement>('.tool-folders')!;
@@ -293,8 +293,24 @@ if (gallery) {
   select(tools[0]);
 }
 
-const selectedWork = document.querySelector('.featured-track');
+const selectedWork = document.querySelector<HTMLElement>('.featured-track');
 if (selectedWork) {
+  const controls = document.querySelector('.tool-pocket .tool-controls')!.cloneNode(true) as HTMLElement;
+  controls.classList.add('featured-controls');
+  controls.hidden = false;
+  selectedWork.after(controls);
+  const [prev, next] = $$<HTMLButtonElement>('button', controls);
+  const slides = $$(':scope > .slide', selectedWork);
+  const syncArrows = () => {
+    prev.disabled = selectedWork.scrollLeft < 1;
+    next.disabled = selectedWork.scrollLeft + selectedWork.clientWidth >= selectedWork.scrollWidth - 1;
+  };
+  [prev, next].forEach((button, i) => button.addEventListener('click', () => {
+    const step = slides[1].offsetLeft - slides[0].offsetLeft;
+    selectedWork.scrollBy({ left: (i ? 1 : -1) * step, behavior: motion ? 'smooth' : 'instant' });
+  }));
+  selectedWork.addEventListener('scroll', syncArrows);
+  new ResizeObserver(syncArrows).observe(selectedWork);
   const links = selectedWork.querySelectorAll('.slide-hit');
   let active = links[0];
   active.classList.add('is-current');

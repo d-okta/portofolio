@@ -132,7 +132,8 @@
   console.log(`All ${cards.length} previews shuffle and return. Layer changes occur only at clearance.`);
   if (stage) {
     try {
-      scrollTo(0, deckY + innerHeight * .98);
+      const seek = time => scrollTo(0, deckY + innerHeight * .305 * time);
+      seek(1.65);
       await frame(); await frame();
       const title = document.querySelector('.manifesto-text').getBoundingClientRect(), area = stage.getBoundingClientRect();
       const [a, b, c, d] = bounds();
@@ -148,7 +149,7 @@
         if (!link || !face.contains(link)) throw Error(`Unreachable corner: ${face.dataset.caption}`);
       }
       if (Math.max(c.bottom, d.bottom) >= stage.querySelector('.intro-guide').getBoundingClientRect().top) throw Error('Lower cards overlap the progress line');
-      scrollTo(0, deckY + innerHeight * 1.97);
+      seek(3.25);
       await frame(); await frame();
       const choices = [...stage.querySelectorAll('.program-choice')];
       const initialChoice = choices.find(choice => choice.checked);
@@ -189,7 +190,7 @@
       const designs = [...stage.querySelectorAll('[name="study-project"]')];
       const original = designs.find(input => input.checked);
       if (designs.length !== 5) throw Error('Five website designs expected');
-      scrollTo(0, deckY + innerHeight * 3.14);
+      seek(5.1);
       await frame(); await frame();
       try {
         for (const design of designs) {
@@ -226,7 +227,7 @@
       const groups = [...film.querySelectorAll('.film-set')];
       if (groups.length !== 5 || film.querySelectorAll('.film-shot').length !== 14) throw Error('Missing film previews');
       for (const i of [0, 1, 2, 3, 4, 3, 2, 1, 0]) {
-        scrollTo(0, deckY + innerHeight * .608 * (10.63 + i * 1.95));
+        seek(9.08 + i * 1.95);
         await frame(); await frame();
         const title = film.querySelector('h3').getBoundingClientRect();
         const area = film.getBoundingClientRect();
@@ -241,8 +242,8 @@
         }
       }
       const prints = [...stage.querySelectorAll('.poster-wall a')];
-      for (const [time, count] of [[20.5, 2], [22.1, null], [23.6, 36], [20.5, 2]]) {
-        scrollTo(0, deckY + innerHeight * .608 * time);
+      for (const [time, count] of [[19, 2], [20.55, null], [22.05, 36], [19, 2]]) {
+        seek(time);
         await frame(); await frame();
         for (const el of stage.querySelectorAll('.poster-wall :is(.graphic-print, .graphic-mount, img)')) {
           const style = getComputedStyle(el);

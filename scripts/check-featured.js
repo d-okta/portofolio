@@ -3,6 +3,18 @@
   const links = [...document.querySelectorAll('.slide-hit')];
   const split = matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches;
   if (links.length !== 6) throw Error('Missing selected projects');
+  if (!split) {
+    const track = document.querySelector('.featured-track');
+    const [prev, next] = document.querySelectorAll('.featured-controls button');
+    track.scrollLeft = 0;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    for (const button of [next, prev]) {
+      button.click();
+      await new Promise(resolve => setTimeout(resolve, 700));
+      const active = links[button === next ? 1 : 0].getBoundingClientRect();
+      if (Math.abs(active.left - track.getBoundingClientRect().left) > 1) throw Error('Wrong mobile project');
+    }
+  }
   for (const link of links) {
     link.focus({ preventScroll: true });
     const preview = link.querySelector('.slide-preview');

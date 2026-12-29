@@ -197,7 +197,6 @@ function preloader(lenis: Lenis): Promise<void> {
     curtainIn();
     return Promise.resolve();
   }
-  try { sessionStorage.setItem('seen', '1'); } catch {}
   lenis.scrollTo(0, { immediate: true });
   lenis.stop();
   const content = $$('.skip, .site-header, main, footer');
@@ -215,7 +214,6 @@ function preloader(lenis: Lenis): Promise<void> {
       events.abort();
       clearTimeout(timeout);
       tl.progress(1, true).kill();
-      history.scrollRestoration = 'auto';
       root.classList.remove('is-loading');
       el.remove();
       content.forEach(node => node.inert = false);
@@ -337,7 +335,7 @@ function filmSequence(stage: HTMLElement, lenis: Lenis, desktop?: { timeline: gs
   stage.classList.add('in-motion');
   const duration = sets.length * filmBeat;
   const start = desktop?.start ?? 0;
-  if (!desktop) field.style.height = `${100 + duration * 54}svh`;
+  if (!desktop) field.style.height = `${100 + sets.length * 32}svh`;
   const tl = desktop ? gsap.timeline() : gsap.timeline({ scrollTrigger: {
     trigger: field, start: 'top 64px', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
   } });
@@ -505,10 +503,10 @@ function introSequence(lenis: Lenis) {
     gsap.set(copy.flat(), { autoAlpha: 0, y: 24 });
     gsap.set('.manifesto', { autoAlpha: 0 });
     const deckAt = 1.65;
-    const sectionAt = [5.05, 6.2, 7.35, 8.65].map(t => t + deckAt);
-    const filmStart = deckAt + 9.55;
+    const sectionAt = [5.05, 5.7, 6.35, 7.1].map(t => t + deckAt);
+    const filmStart = deckAt + 8;
     const filmEnd = filmStart + filmStage.querySelectorAll('.film-set').length * filmBeat;
-    const fieldAt = [deckAt + 4, deckAt + 9.1, filmEnd];
+    const fieldAt = [deckAt + 4, filmStart - .45, filmEnd];
     const reveal = posterSequence(posters);
     const posterStart = filmEnd + .3;
     const readAt = [deckAt + 3.2, sectionAt[0], filmStart + filmFocus, posterStart + reveal.duration()];
@@ -530,7 +528,7 @@ function introSequence(lenis: Lenis) {
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut' },
       onUpdate() { syncSection(this.time()); },
-      scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * .608 * introDuration}`, pin: stage, scrub: true, invalidateOnRefresh: true,
+      scrollTrigger: { id: 'intro', trigger: sequence, start: 'top 64px', end: () => `+=${innerHeight * .305 * introDuration}`, pin: stage, scrub: true, invalidateOnRefresh: true,
         onRefresh: st => syncSection(st.animation!.time()),
       },
     });
@@ -587,7 +585,7 @@ function introSequence(lenis: Lenis) {
     });
     tl.add(reveal, posterStart);
     sectionAt.slice(1).forEach((at, i) => {
-      const duration = i === 2 ? .75 : .45;
+      const duration = i === 2 ? .45 : .32;
       const part = `--part${i + 1}`;
       tl.fromTo(gallery, { [part]: 0 }, { [part]: 1, duration }, at - duration);
     });

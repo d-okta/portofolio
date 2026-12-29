@@ -353,14 +353,14 @@ function slide(p: Project, i: number) {
 
 // Stack: nama alat -> proyek yang memakainya (dihitung dari data, bukan angka karangan).
 function stackExplorer() {
-  const tools = ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Node.js', 'Flutter', 'Kotlin', 'Java', 'Godot', 'Python', 'Figma', 'Photoshop', 'Lightroom', 'Premiere Pro', 'DaVinci Resolve', 'CapCut'];
+  const groups = [['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Node.js'], ['Flutter', 'Kotlin', 'Java', 'Godot', 'Python'], ['Figma', 'Photoshop', 'Lightroom', 'Premiere Pro', 'DaVinci Resolve', 'CapCut']];
+  const tools = groups.flat();
   const works = projects.filter(p => p.stack.some(s => tools.includes(s))).sort((a,b) => Number(!!b.img) - Number(!!a.img));
-  const other: string[] = [];
-  const filters = tools.map(tool => {
+  const filters = groups.map(group => `<div class="tool-set">${group.map(tool => {
     const count = works.filter(p => p.stack.includes(tool)).length;
-    if (!count) { other.push(tool); return ''; }
+    if (!count) return `<span class="tool-static">${tool}</span>`;
     return `<button class="tool-select" type="button" data-tool="${tool}" aria-pressed="false">${tool}<sup>${count}</sup></button>`;
-  }).join('');
+  }).join('')}</div>`).join('');
   const items = works.map(p => `<a class="tool-project" data-tools="${esc(p.stack.join('|'))}" href="#d-${p.id}" data-open="d-${p.id}" aria-haspopup="dialog">
     <div class="tool-image">${p.img ? media(p) : t(p.summary)}</div>
     <div class="tool-label"><strong>${esc(p.title)}</strong>${t(fieldName[p.fields[0]])}</div>
@@ -368,7 +368,6 @@ function stackExplorer() {
   </a>`).join('');
   return `<div class="tool-menu" hidden>${filters}</div>
     <div class="tool-gallery" data-lenis-prevent-horizontal>${items}</div>
-    <p class="tool-other">${t({ id: 'Alat lainnya', en: 'Other tools' })} <span>${other.join(' · ')}</span></p>
     ${works.filter(p => !featured.includes(p.id)).map(dialog).join('')}`;
 }
 

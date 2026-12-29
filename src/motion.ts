@@ -108,8 +108,9 @@ function toolkitEntrance() {
     })
       .from('.se-head .section-index', { opacity: 0, y: 12, duration: .4 })
       .from('#stack-title', { yPercent: 70, clipPath: 'inset(0 0 100% 0)', duration: .85, ease, clearProps: 'clipPath,transform' }, .08)
-      .from('.tool-select', { opacity: 0, y: 12, stagger: .035, duration: .4 }, .2)
-      .from('.tool-gallery', { opacity: 0, y: 24, duration: .72, clearProps: 'transform,opacity' }, .36);
+      .from('.tool-folders button', { yPercent: 100, stagger: .07, duration: .5 }, .14)
+      .from('.tool-menu', { opacity: 0, duration: .4 }, .3)
+      .from('.tool-gallery', { clipPath: 'inset(100% 0 0 0)', duration: .8, clearProps: 'clipPath' }, .36);
     const reveal = () => entrance.progress(1);
     trigger.addEventListener('focusin', reveal);
     return () => trigger.removeEventListener('focusin', reveal);

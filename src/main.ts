@@ -171,30 +171,41 @@ if (gallery) {
   const controls = document.querySelector<HTMLElement>('.tool-controls')!;
   const [prev, next] = $$<HTMLButtonElement>('button', controls);
   const tools = $$('.tool-select', menu);
-  const picker = document.createElement('select');
-  picker.setAttribute('aria-labelledby', 'stack-title');
-  tools.forEach(tool => picker.add(new Option(`${tool.dataset.tool} (${tool.querySelector('sup')!.textContent})`)));
-  menu.prepend(picker);
+  const folders = document.querySelector<HTMLElement>('.tool-folders')!;
+  const tabs = $$('button', folders);
+  const sets = $$('.tool-set', menu);
+  const position = document.querySelector('.tool-position')!;
   const projects = $$('.tool-project', gallery);
+  let visible = projects;
   const sync = () => {
     const end = gallery.scrollWidth - gallery.clientWidth;
     controls.hidden = end < 2;
     prev.disabled = gallery.scrollLeft < 1;
     next.disabled = gallery.scrollLeft >= end - 1;
+    const step = visible.length > 1 ? visible[1].offsetLeft - visible[0].offsetLeft : gallery.clientWidth;
+    if (!step) return;
+    const first = Math.round(gallery.scrollLeft / step) + 1;
+    const last = Math.min(visible.length, first + Math.round(gallery.clientWidth / step) - 1);
+    const label = `${first === last ? first : `${first}–${last}`} / ${visible.length}`;
+    if (position.textContent !== label) position.textContent = label;
   };
   const select = (tool: HTMLElement) => {
-    picker.selectedIndex = tools.indexOf(tool);
+    const group = sets.indexOf(tool.parentElement!);
+    tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(group === i)));
+    sets.forEach((set, i) => set.hidden = group !== i);
     gallery.dataset.count = tool.querySelector('sup')!.textContent!;
     tools.forEach(item => item.setAttribute('aria-pressed', String(item === tool)));
     for (const project of projects) project.hidden = !project.dataset.tools!.split('|').includes(tool.dataset.tool!);
+    visible = projects.filter(project => !project.hidden);
     gallery.scrollLeft = 0;
     sync();
   };
   menu.hidden = false;
-  picker.addEventListener('change', () => select(tools[picker.selectedIndex]));
+  folders.hidden = false;
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => select(sets[i].querySelector<HTMLElement>('button')!)));
   tools.forEach(tool => tool.addEventListener('click', () => select(tool)));
   [prev, next].forEach((button, i) => button.addEventListener('click', () => {
-    const [a, b] = projects.filter(project => !project.hidden);
+    const [a, b] = visible;
     gallery.scrollBy({ left: (b.offsetLeft - a.offsetLeft) * (i ? 1 : -1), behavior: motion ? 'smooth' : 'instant' });
   }));
   gallery.addEventListener('scroll', sync);

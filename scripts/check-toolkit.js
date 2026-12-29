@@ -1,16 +1,16 @@
 // Run at /#perangkat after the gallery appears.
 (async () => {
   const tools = [...document.querySelectorAll('.tool-select')];
-  const picker = document.querySelector('.tool-menu select');
+  const tabs = [...document.querySelectorAll('.tool-folders button')];
   const gallery = document.querySelector('.tool-gallery');
-  if (!tools.length || picker.options.length !== tools.length) throw Error('Missing tools');
-  for (const [i, tool] of tools.entries()) {
-    if (picker.offsetWidth) {
-      picker.selectedIndex = i;
-      picker.dispatchEvent(new Event('change'));
-    } else tool.click();
+  if (!tools.length || tabs.length !== 3) throw Error('Missing tools');
+  for (const tool of tools) {
+    const tab = tabs[[...document.querySelectorAll('.tool-set')].indexOf(tool.parentElement)];
+    tab.click();
+    if (!tool.offsetWidth || tab.getAttribute('aria-pressed') !== 'true') throw Error('Wrong folder');
+    tool.click();
     const works = [...gallery.querySelectorAll('.tool-project:not([hidden])')];
-    if (works.length !== Number(tool.querySelector('sup').textContent) || picker.selectedIndex !== i) throw Error(tool.textContent);
+    if (works.length !== Number(tool.querySelector('sup').textContent) || tool.getAttribute('aria-pressed') !== 'true') throw Error(tool.textContent);
     for (const work of works) {
       if (!work.dataset.tools.split('|').includes(tool.dataset.tool)) throw Error('Wrong project');
       work.click();

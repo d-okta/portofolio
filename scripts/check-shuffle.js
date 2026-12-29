@@ -13,7 +13,7 @@
   const photo = portrait.getBoundingClientRect();
   if (!photo.width || Math.abs(photo.left + photo.right - document.documentElement.clientWidth) > 2 || photo.top < 63) throw Error('The opening portrait must be centered');
   if (!orbit.width || !orbit.height || getComputedStyle(orbit).pointerEvents !== 'none') throw Error('The backdrop must sit behind the clickable previews');
-  const pause = profile.querySelector('.orbit-toggle');
+  if (document.querySelector('.orbit-toggle, .preview-toggle, .film-pause, .loader-skip')) throw Error('Unexpected animation control');
   const windows = previews.map(link => link.querySelector('.work-window'));
   const positions = () => windows.map(el => getComputedStyle(el).offsetDistance);
   const sample = () => orbit.getContext('2d').getImageData(orbit.width * .3, 0, 2, orbit.height).data;
@@ -24,11 +24,12 @@
   };
   const initial = positions();
   if (!await moving() || positions().some((value, i) => value === initial[i])) throw Error('The wave and all work windows should move without input');
-  pause.click();
+  const menu = document.querySelector('.menu-btn');
+  menu.click();
   await frame(); await frame();
   const paused = positions();
   if (await moving() || positions().some((value, i) => value !== paused[i])) throw Error('The wave or a work window did not pause');
-  pause.click();
+  menu.click();
   if (!await moving() || positions().some((value, i) => value === paused[i])) throw Error('The wave and work windows should resume together');
   if (previews.length !== (innerHeight <= 600 ? 4 : 6)) throw Error('Missing work around the portrait');
   const [film, rohe, poster, game, web, design] = previews.map(link => link.getBoundingClientRect());

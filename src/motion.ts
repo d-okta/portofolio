@@ -101,7 +101,7 @@ function featuredEntrance() {
       scrollTrigger: { trigger, start: 'top 95%', toggleActions: 'play none none reset' },
     });
     const heading = enter(section.querySelector('.section-index')!)
-      .from('#karya .section-index, #karya .preview-toggle', { opacity: 0, y: 12, duration: .45 })
+      .from('#karya .section-index', { opacity: 0, y: 12, duration: .45 })
       .from('#karya-title', { yPercent: 75, clipPath: 'inset(0 0 100% 0)', duration: .82, ease, clearProps: 'clipPath,transform' }, .06);
 
     const track = split ? enter(section.querySelector('.featured-track')!) : null;
@@ -205,7 +205,6 @@ function preloader(lenis: Lenis): Promise<void> {
   const portrait = document.querySelector<HTMLImageElement>('.profile-portrait img')!;
   const value = el.querySelector('.loader-value')!;
   const bar = el.querySelector('.loader-bar span')!;
-  const skip = el.querySelector<HTMLButtonElement>('.loader-skip')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   return new Promise(resolve => {
     const events = new AbortController();
@@ -224,8 +223,6 @@ function preloader(lenis: Lenis): Promise<void> {
       resolve();
     };
     const timeout = window.setTimeout(finish, 5000);
-    skip.addEventListener('click', finish, options);
-    window.addEventListener('keydown', e => { if (e.key === 'Escape') finish(); }, options);
     reduced.addEventListener('change', finish, options);
     tl.fromTo('.loader-word > span', { y: 0, yPercent: 110 }, { yPercent: 0, duration: .72, ease }, 0)
       .from('.loader-greeting .portrait-orbit', { scale: .65, rotation: -18, opacity: 0, duration: 1.1, ease: 'power3.out' }, 0);
@@ -242,7 +239,7 @@ function preloader(lenis: Lenis): Promise<void> {
       if (events.signal.aborted) return;
       const exit = Math.max(1.12, tl.duration());
       tl.to('.loader-word > span', { yPercent: -115, duration: .47, ease: 'power2.in' }, exit)
-        .to('.loader-footer, .loader-skip', { autoAlpha: 0, duration: .25 }, exit)
+        .to('.loader-footer', { autoAlpha: 0, duration: .25 }, exit)
         .to('.loader-panels i', { scaleY: 0, duration: .84, ease: 'power3.inOut', stagger: { each: .045, from: 'center' } }, exit + .06)
         .to('.loader-greeting .portrait-orbit', { rotation: 10, scale: 1.12, opacity: 0, duration: .55, ease: 'power2.inOut' }, exit)
         .from('.profile-scene .portrait-orbit', { scale: .74, rotation: -9, duration: .82, ease }, exit + .34)
@@ -250,7 +247,7 @@ function preloader(lenis: Lenis): Promise<void> {
         .fromTo(portrait, { maskPosition: '50% 100%' }, { maskPosition: '50% 0%', duration: .78, ease: 'power2.out' }, exit + .36)
         .from('.profile-title > span > span', { yPercent: 118, stagger: .07, duration: .65, ease }, exit + .42)
         .from(previews, { clipPath: 'inset(-24px -24px 100% -24px)', stagger: { each: .04, from: 'center' }, duration: .55, ease, clearProps: 'clipPath' }, exit + .36)
-        .from('.profile-bio, .profile-actions, .orbit-toggle', { opacity: 0, y: 18, stagger: .06, duration: .5, ease }, exit + .27)
+        .from('.profile-bio, .profile-actions', { opacity: 0, y: 18, stagger: .06, duration: .5, ease }, exit + .27)
         .eventCallback('onComplete', finish);
     });
   });
@@ -336,10 +333,8 @@ const filmFocus = 1.08;
 
 function filmSequence(stage: HTMLElement, lenis: Lenis, desktop?: { timeline: gsap.core.Timeline; start: number }) {
   const sets = [...stage.querySelectorAll<HTMLElement>('.film-set')];
-  const pause = stage.querySelector<HTMLButtonElement>('.film-pause')!;
   const field = stage.parentElement!;
   stage.classList.add('in-motion');
-  pause.hidden = false;
   const duration = sets.length * filmBeat;
   const start = desktop?.start ?? 0;
   if (!desktop) field.style.height = `${100 + duration * 54}svh`;
@@ -358,7 +353,7 @@ function filmSequence(stage: HTMLElement, lenis: Lenis, desktop?: { timeline: gs
   const sync = () => {
     const time = tl.time();
     const group = Math.floor(time / filmBeat);
-    const active = time > .24 && time < duration - .16 && pause.getAttribute('aria-pressed') !== 'true' &&
+    const active = time > .24 && time < duration - .16 &&
       !document.querySelector('dialog[open], .site-nav.open') && !document.hidden ? group : -1;
     if (playing === active) return;
     clips[playing]?.forEach(clip => clip.pause());
@@ -373,10 +368,6 @@ function filmSequence(stage: HTMLElement, lenis: Lenis, desktop?: { timeline: gs
   for (const event of ['dialogopen', 'dialogclose', 'menuopen', 'menuclose', 'visibilitychange']) {
     window.addEventListener(event, sync, options);
   }
-  pause.addEventListener('click', () => {
-    pause.setAttribute('aria-pressed', String(pause.getAttribute('aria-pressed') !== 'true'));
-    sync();
-  }, options);
   const head = stage.querySelector('.film-head')!;
   head.addEventListener('focusin', event => {
     if (event.target instanceof Element && event.target.matches(':focus-visible') && (tl.time() < .6 || tl.time() > duration - .45)) seek(filmFocus);
@@ -415,7 +406,6 @@ function filmSequence(stage: HTMLElement, lenis: Lenis, desktop?: { timeline: gs
     ScrollTrigger.removeEventListener('refresh', sync);
     clips.flat().forEach(clip => clip.pause());
     stage.classList.remove('in-motion');
-    pause.hidden = true;
     if (!desktop) field.style.removeProperty('height');
   };
 }
@@ -547,7 +537,7 @@ function introSequence(lenis: Lenis) {
     const scene = stage.querySelector<HTMLElement>('.profile-scene')!;
     const works = scene.querySelectorAll('.profile-work');
     tl.to('.profile-title', { yPercent: -75, autoAlpha: 0, duration: .57 }, 0)
-      .to('.profile-copy, .orbit-toggle', { y: 40, autoAlpha: 0, duration: .48 }, 0)
+      .to('.profile-copy', { y: 40, autoAlpha: 0, duration: .48 }, 0)
       .to('.profile-scene .portrait-orbit', { xPercent: 25, scale: .18, rotation: 18, autoAlpha: 0, duration: .86 }, .02)
       .set('.profile-scene .portrait-orbit', { display: 'none' }, .9)
       .to('.profile-portrait', { transformOrigin: '50% 100%', scale: .8, yPercent: 35, autoAlpha: 0, duration: .65 }, 0)

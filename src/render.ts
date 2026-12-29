@@ -94,7 +94,6 @@ function videoSelection() {
   return `<div class="film-head">
       <h3 id="field-film-title"><small aria-hidden="true">03</small>Video</h3>
       <a href="/video/" class="program-archive" data-curtain="Video">${t({ id: `Lihat ${number} video`, en: `View all ${number} videos` })}</a>
-      <button class="film-pause" type="button" hidden><span>${t({ id: 'Jeda', en: 'Pause' })}</span><span>${t({ id: 'Putar', en: 'Play' })}</span></button>
     </div>${frames}`;
 }
 

@@ -244,11 +244,6 @@ for (const b of $$<HTMLButtonElement>('[data-yt]')) {
 const gallery = document.querySelector<HTMLElement>('.tool-gallery');
 if (gallery) {
   const drawer = gallery.closest<HTMLElement>('.tool-drawer')!;
-  const pause = document.querySelector<HTMLButtonElement>('#perangkat .preview-toggle')!;
-  pause.hidden = false;
-  pause.addEventListener('click', () => {
-    pause.setAttribute('aria-pressed', String(pause.getAttribute('aria-pressed') !== 'true'));
-  });
   new IntersectionObserver(([entry]) => {
     drawer.classList.toggle('in-view', entry.isIntersecting);
   }).observe(drawer);
@@ -313,18 +308,14 @@ if (selectedWork) {
     link.addEventListener('pointerenter', select);
     link.addEventListener('focus', select);
   }
-}
 
-// ---------- Video preview: putar saat terlihat ----------
-const previewToggle = document.querySelector<HTMLButtonElement>('.featured .preview-toggle');
-if (previewToggle) {
-  const clips = $$<HTMLVideoElement>('.slide-media video');
+  const clips = $$<HTMLVideoElement>('.slide-media video', selectedWork);
   const visible = new Set<HTMLVideoElement>();
-  let paused = !motion;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const sync = () => {
-    previewToggle.setAttribute('aria-pressed', String(paused));
+    const paused = reduced.matches || !!document.querySelector('dialog[open], .menu-open');
     for (const clip of clips) {
-      if (paused || !visible.has(clip) || document.querySelector('dialog[open], .menu-open')) clip.pause();
+      if (paused || !visible.has(clip)) clip.pause();
       else clip.play().catch(() => {});
     }
   };
@@ -337,8 +328,7 @@ if (previewToggle) {
     sync();
   }, { threshold: .35 });
   clips.forEach(clip => observer.observe(clip));
-  previewToggle.hidden = false;
-  previewToggle.addEventListener('click', () => { paused = !paused; sync(); });
+  reduced.addEventListener('change', sync);
   for (const event of ['dialogopen', 'dialogclose', 'menuopen', 'menuclose']) window.addEventListener(event, sync);
 }
 const videos = $$<HTMLVideoElement>('.showreel video');
@@ -463,8 +453,7 @@ for (const canvas of $$<HTMLCanvasElement>('.portrait-orbit')) {
   }).observe(canvas);
 
   const scene = canvas.parentElement!;
-  const toggle = scene.querySelector<HTMLButtonElement>('.orbit-toggle');
-  if (!toggle) continue;
+  if (!scene.classList.contains('profile-scene')) continue;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false, frame = 0, last = 0;
   const tick = (now: number) => {
@@ -475,17 +464,12 @@ for (const canvas of $$<HTMLCanvasElement>('.portrait-orbit')) {
     draw();
   };
   const sync = () => {
-    toggle.hidden = reduced.matches;
     cancelAnimationFrame(frame);
-    const running = visible && !reduced.matches && toggle.getAttribute('aria-pressed') !== 'true' &&
+    const running = visible && !reduced.matches &&
       !document.querySelector('dialog[open], .site-nav.open');
     scene.classList.toggle('is-orbiting', running);
     if (running) frame = requestAnimationFrame(tick);
   };
-  toggle.addEventListener('click', () => {
-    toggle.setAttribute('aria-pressed', String(toggle.getAttribute('aria-pressed') !== 'true'));
-    sync();
-  });
   reduced.addEventListener('change', sync);
   for (const event of ['dialogopen', 'dialogclose', 'menuopen', 'menuclose']) window.addEventListener(event, sync);
   new IntersectionObserver(([entry]) => {

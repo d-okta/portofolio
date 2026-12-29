@@ -825,8 +825,22 @@ html[lang="en"] .is-choreographed [data-caption-en]::before { content: attr(data
   .tool-project:nth-child(3n + 2 of :not([hidden])) { rotate: 1deg; }
   .tool-project:nth-child(3n of :not([hidden])) { rotate: -1deg; }
 }
-.tool-project:nth-child(3n + 2 of :not([hidden])) { animation-delay: .07s; }
-.tool-project:nth-child(3n of :not([hidden])) { animation-delay: .14s; }
+.tool-project:nth-child(3n + 2 of :not([hidden])) { --order: 1; }
+.tool-project:nth-child(3n of :not([hidden])) { --order: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .tool-drawer { --idle: paused; }
+  body:not(.menu-open):not(:has(dialog[open])) .stack-explorer:has(.preview-toggle[aria-pressed="false"]) .tool-drawer.in-view { --idle: running; }
+  .pocket-wave { transform-origin: center bottom; animation: archive-wave 6s ease-in-out infinite alternate var(--idle); }
+  .tool-project {
+    animation: tool-in .65s var(--ease) calc(var(--order, 0) * .07s) backwards,
+      archive-lift 5.4s ease-in-out calc(1s + var(--order, 0) * .7s) infinite var(--idle);
+  }
+  .tool-gallery:has(:is(:focus-visible, :active)) .tool-project { --idle: paused; }
+}
+@media (hover: hover) { .tool-project:hover { --idle: paused; } }
+@media (prefers-reduced-motion: reduce) { .se-head .preview-toggle { display: none; } }
+@keyframes archive-wave { to { transform: translateX(-7%) scaleY(.7); } }
+@keyframes archive-lift { 50% { transform: translateY(-8px); } }
 .tool-gallery .tool-project:not([hidden]):is(:hover,:focus-visible) { translate: 0 -1rem; rotate: 0deg; }
 @keyframes tool-in { from { opacity: .15; transform: translateY(40%) rotate(3deg); } }
 .tool-image { position: relative; display: grid; width: 100%; place-items: center; aspect-ratio: 1.6; max-height: 31svh; background: white; overflow: clip; }

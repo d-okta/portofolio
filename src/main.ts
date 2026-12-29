@@ -167,6 +167,15 @@ for (const b of $$<HTMLButtonElement>('[data-yt]')) {
 
 const gallery = document.querySelector<HTMLElement>('.tool-gallery');
 if (gallery) {
+  const drawer = gallery.closest<HTMLElement>('.tool-drawer')!;
+  const pause = document.querySelector<HTMLButtonElement>('#perangkat .preview-toggle')!;
+  pause.hidden = false;
+  pause.addEventListener('click', () => {
+    pause.setAttribute('aria-pressed', String(pause.getAttribute('aria-pressed') !== 'true'));
+  });
+  new IntersectionObserver(([entry]) => {
+    drawer.classList.toggle('in-view', entry.isIntersecting);
+  }).observe(drawer);
   const menu = document.querySelector<HTMLElement>('.tool-menu')!;
   const controls = document.querySelector<HTMLElement>('.tool-controls')!;
   const [prev, next] = $$<HTMLButtonElement>('button', controls);
@@ -231,7 +240,7 @@ if (selectedWork) {
 }
 
 // ---------- Video preview: putar saat terlihat ----------
-const previewToggle = document.querySelector<HTMLButtonElement>('.preview-toggle');
+const previewToggle = document.querySelector<HTMLButtonElement>('.featured .preview-toggle');
 if (previewToggle) {
   const clips = $$<HTMLVideoElement>('.slide-media video');
   const visible = new Set<HTMLVideoElement>();

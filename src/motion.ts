@@ -40,6 +40,7 @@ export function init() {
   introSequence(lenis);
   if (document.body.dataset.page === 'uiux') designChapters();
   pageLinks(lenis);
+  contactDesk();
   magnetic();
   if (home) {
     background();
@@ -59,6 +60,32 @@ export function init() {
   }
 
   addEventListener('langchange', () => ScrollTrigger.refresh());
+}
+
+function contactDesk() {
+  const desk = document.querySelector<HTMLElement>('.desk');
+  if (!desk) return;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.from('.desk-photos, .contact-note, .desk-sketch, .desk-arrow', {
+      y: 36, opacity: 0, duration: .8, stagger: .09, ease, clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: desk, start: 'top 88%', once: true },
+    });
+  });
+  gsap.matchMedia().add('(min-width: 801px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    const move = (event: PointerEvent) => {
+      const rect = desk.getBoundingClientRect();
+      desk.style.setProperty('--dx', `${20 * ((event.clientX - rect.left) / rect.width - .5)}px`);
+      desk.style.setProperty('--dy', `${16 * ((event.clientY - rect.top) / rect.height - .5)}px`);
+    };
+    const reset = () => { desk.style.removeProperty('--dx'); desk.style.removeProperty('--dy'); };
+    desk.addEventListener('pointermove', move);
+    desk.addEventListener('pointerleave', reset);
+    return () => {
+      reset();
+      desk.removeEventListener('pointermove', move);
+      desk.removeEventListener('pointerleave', reset);
+    };
+  });
 }
 
 function featuredEntrance() {

@@ -5,6 +5,26 @@ const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document
 const root = document.documentElement;
 const motion = root.classList.contains('motion');
 
+const copyMail = document.querySelector<HTMLButtonElement>('.copy-mail');
+if (copyMail && navigator.clipboard?.writeText) {
+  const mail = document.querySelector<HTMLAnchorElement>('.contact-mail')!;
+  const status = document.querySelector('.copy-status')!;
+  let timer: number;
+  copyMail.hidden = false;
+  copyMail.addEventListener('click', async () => {
+    const english = root.lang === 'en';
+    try {
+      await navigator.clipboard.writeText(mail.textContent!.trim());
+      status.textContent = english ? 'Email copied' : 'Email tersalin';
+    } catch {
+      window.getSelection()?.selectAllChildren(mail);
+      status.textContent = english ? 'Copy the selected address manually.' : 'Salin alamat yang disorot secara manual.';
+    }
+    clearTimeout(timer);
+    timer = window.setTimeout(() => status.textContent = '', 3500);
+  });
+}
+
 // ---------- Bahasa ----------
 const langBtn = document.querySelector<HTMLButtonElement>('[data-lang-toggle]');
 const syncLang = () => langBtn?.setAttribute('aria-label', root.lang === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia');

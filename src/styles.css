@@ -1340,15 +1340,45 @@ html:not(.motion) :is(.timeline, .tl-list li) { scroll-margin-top: 80px; }
 .yt-frame iframe { width: 100%; height: 100%; border: 0; }
 
 /* ---------- Kontak / footer ---------- */
-.contact { margin-top: clamp(5rem, 10vw, 9rem); padding: clamp(4rem, 8vw, 7rem) var(--pad) 2rem; background: var(--accent); color: var(--on-accent); }
-.contact-kicker { font-weight: 500; }
-.contact-title { font-size: clamp(2.5rem, 7vw, 6.5rem); line-height: .95; letter-spacing: -.045em; font-weight: 600; margin: 1rem 0 2rem; max-width: 14ch; }
-.contact-mail { font-size: clamp(1.125rem, 2.6vw, 2rem); font-weight: 500; text-underline-offset: .2em; overflow-wrap: anywhere; display: inline-block; min-height: 44px; }
-.contact-mail:hover { text-decoration-thickness: 3px; }
-.contact-links { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 2.5rem; }
-.contact-links a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 500; }
-.contact-foot { margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, .35); font-size: .875rem; }
+.contact { position: relative; margin-top: clamp(5rem, 10vw, 9rem); padding: clamp(3.5rem, 6vw, 6rem) var(--pad) 1rem; background: var(--accent); color: var(--on-accent); }
+.desk-wave { position: absolute; bottom: calc(100% - 1px); left: 0; width: 100%; height: clamp(2rem, 5vw, 6rem); color: var(--accent); pointer-events: none; }
+.desk { max-width: 86rem; margin: auto; position: relative; isolation: isolate; }
+.contact-note { position: relative; width: 49%; margin: auto; background: var(--bg); color: var(--ink); text-align: center; padding: clamp(2rem, 3.4vw, 3.5rem) 1rem 2.5rem; rotate: -1.5deg; }
+.contact-note::before, .desk-photos::after, .desk-sketch::after { content: ''; position: absolute; width: 26%; height: clamp(1rem, 1.8vw, 1.75rem); top: 0; left: 37%; translate: 0 -50%; rotate: 4deg; background: rgb(198 209 255 / .82); }
+.contact-kicker { color: var(--accent); font-weight: 500; font-size: clamp(.875rem, 1.2vw, 1.125rem); }
+.contact-title { font-size: clamp(2.5rem, 5vw, 5rem); line-height: 1; letter-spacing: -.045em; font-weight: 600; margin-top: 1.25rem; }
+.desk-underline { display: block; width: 62%; margin: 0 auto 1.4rem; color: var(--accent); }
+.contact-mail { display: block; width: fit-content; max-width: 100%; margin: auto; font-size: clamp(1rem, 1.6vw, 1.45rem); font-weight: 500; text-underline-offset: .22em; overflow-wrap: anywhere; min-height: 44px; }
+.contact-mail:hover { color: var(--accent); }
+.copy-mail { min-height: 44px; padding: .5rem 1.45rem; border: 1px solid var(--accent); background: var(--accent); color: white; border-radius: 999px; font-size: .95rem; cursor: pointer; transition: color .25s, background .25s; }
+.copy-mail:hover { background: transparent; color: var(--accent); }
+.copy-status { position: absolute; bottom: .6rem; left: 0; width: 100%; font-size: .82rem; }
+.desk-photos, .desk-sketch, .desk-arrow { position: absolute; transition: translate .55s var(--ease); pointer-events: none; }
+.desk-photos { width: 23%; top: 31%; left: 0; rotate: -10deg; translate: var(--dx,0) var(--dy,0); }
+.desk-photos img { width: 100%; height: auto; padding: 3% 3% 10%; background: white; border: 1px solid var(--ink); }
+.desk-photos img:first-child { position: absolute; z-index: -1; top: -37%; left: 8%; rotate: 20deg; }
+.desk-photos::after { rotate: -7deg; width: 40%; left: 30%; }
+.desk-sketch { width: 20%; top: 8%; right: 2%; background: repeating-linear-gradient(white 0 23px, #d6dffc 23px 24px); color: var(--accent); rotate: 10deg; translate: calc(-1 * var(--dx,0px)) calc(-1 * var(--dy,0px)); }
+.desk-sketch svg { display: block; width: 100%; }
+.desk-sketch::after { width: 40%; left: 30%; rotate: -15deg; }
+.desk-arrow { width: 17%; right: 6%; bottom: 9%; translate: var(--dx,0) 0; }
+.contact-links { display: flex; justify-content: center; gap: clamp(1rem, 3vw, 3rem); margin: 2.5rem 0; }
+.contact a { text-underline-offset: .25em; }
+.contact-links a, .contact-foot a { min-height: 44px; display: inline-flex; align-items: center; gap: .5rem; font-weight: 500; }
+.contact-links a:hover, .contact-foot a:hover { text-decoration-thickness: 2px; }
+.contact-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / .45); font-size: .875rem; }
 .contact :focus-visible { outline-color: var(--on-accent); }
+.contact-note :focus-visible { outline-color: var(--accent); }
+@media (max-width: 800px) {
+  .desk { max-width: 31rem; padding-top: min(23vw, 7rem); }
+  .desk-photos { width: 36%; top: 9%; left: 4%; z-index: -1; }
+  .desk-sketch { width: 34%; top: 0; right: 6%; z-index: -1; }
+  .desk-arrow { display: none; }
+  .contact-note { width: 100%; padding-inline: .5rem; }
+  .contact-mail { font-size: clamp(.875rem, 4.1vw, 1.1rem); }
+  .contact-links { margin: 1.5rem 0; font-size: 1rem; }
+  .contact-foot { flex-direction: column; gap: .2rem; }
+}
 
 /* ---------- Tirai transisi ---------- */
 .curtain {

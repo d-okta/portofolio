@@ -487,16 +487,38 @@ function header(current: string) {
 
 function footer() {
   const subject = encodeURIComponent('Proyek freelance');
-  return `<footer class="contact" id="kontak">
-  <p class="contact-kicker">${t({ id: 'Terbuka untuk freelance', en: 'Available for freelance' })}</p>
-  <h2 class="contact-title">${t({ id: 'Ada proyek? Tulis ke saya.', en: 'Got a project? Write to me.' })}</h2>
-  <a class="contact-mail" href="mailto:${EMAIL}?subject=${subject}">${EMAIL}</a>
+  return `<footer class="contact" id="kontak" aria-labelledby="contact-title">
+  <svg class="desk-wave" aria-hidden="true" viewBox="0 0 1200 60" preserveAspectRatio="none"><path fill="currentColor" d="M0 34Q150 -16 360 24T790 26T1200 22V60H0Z"/></svg>
+  <div class="desk">
+    <div class="desk-photos" aria-hidden="true">
+      <img src="/img/behind/boom-small.webp" alt="" width="800" height="533" loading="lazy">
+      <img src="/img/behind/camera-small.webp" alt="" width="800" height="533" loading="lazy">
+    </div>
+    <div class="contact-note">
+      <p class="contact-kicker">${t({ id: 'Terbuka untuk freelance', en: 'Available for freelance' })}</p>
+      <h2 class="contact-title" id="contact-title"><span lang="id">Ada proyek?<br>Tulis ke saya.</span><span lang="en">Got a project?<br>Write to me.</span></h2>
+      <svg class="desk-underline" aria-hidden="true" viewBox="0 0 300 16" fill="none"><path d="M4 12Q104 -3 297 6Q198 4 77 14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <a class="contact-mail" href="mailto:${EMAIL}?subject=${subject}">${EMAIL}</a>
+      <button type="button" class="copy-mail" hidden>${t({id: 'Salin email', en: 'Copy email'})}</button>
+      <p class="copy-status" role="status"></p>
+    </div>
+    <div class="desk-sketch" aria-hidden="true">
+      <svg viewBox="0 0 224 182" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M29 124L31 61L64 59L79 39L127 41L144 60L190 63L193 140L31 137L29 121M41 59L41 50L57 49L57 59M81 53L121 54M168 73L180 74L180 81L168 81Z"/>
+        <path d="M112 63C164 66 157 136 108 132C60 130 68 60 113 63M112 74C145 76 142 124 109 122C76 119 82 71 114 74M94 96Q96 84 107 83M38 84L66 83M39 90L62 90M43 119L44 129L54 129M52 117L53 128M61 116V128"/>
+        <path d="M159 47L169 23M173 51L193 36M183 56L207 54M46 153Q100 144 179 156L111 158"/>
+      </svg>
+    </div>
+    <svg class="desk-arrow" aria-hidden="true" viewBox="0 0 220 106" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M210 6C204 91 96 87 113 45C128 10 182 94 12 85M34 65L10 85L41 99"/>
+    </svg>
+  </div>
   <ul class="contact-links">
     <li><a href="https://instagram.com/diandra.osm" target="_blank" rel="noopener">Instagram</a></li>
     <li><a href="https://github.com/d-okta" target="_blank" rel="noopener">GitHub</a></li>
     <li><a href="https://discord.com/users/1152814653680914484" target="_blank" rel="noopener">Discord</a></li>
   </ul>
-  <p class="contact-foot">Diandra Oktansyah Satria Mandala, Surabaya</p>
+  <div class="contact-foot"><span>Diandra Oktansyah Satria Mandala</span><span>Surabaya, Indonesia</span><a href="#main">${t({id: 'Kembali ke atas', en: 'Back to top'})} <span aria-hidden="true">↑</span></a></div>
 </footer>
 <div class="curtain" aria-hidden="true"><span class="curtain-label"></span></div>`;
 }

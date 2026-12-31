@@ -22,6 +22,7 @@ function dialog(p: Project) {
   const solo = p.solo ? `<p class="meta">${t({ id: 'Dikerjakan sendiri', en: 'Solo build' })}</p>` : '';
   const img = p.img ? `<img src="/img/${p.img}.webp" alt="${esc(p.title)}" loading="lazy" decoding="async"${p.tall ? ' data-tall' : ''}>` : '';
   return `<dialog class="detail" id="d-${p.id}" aria-labelledby="t-${p.id}" data-lenis-prevent>
+  <template>
   <div class="detail-inner">
     <button class="detail-close" type="button" data-close aria-label="Tutup">${t({ id: 'Tutup', en: 'Close' })}</button>
     ${img ? `<figure class="detail-media">${img}</figure>` : ''}
@@ -33,6 +34,7 @@ function dialog(p: Project) {
       ${links ? `<div class="detail-links">${links}</div>` : ''}
     </div>
   </div>
+  </template>
 </dialog>`;
 }
 

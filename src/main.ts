@@ -214,6 +214,8 @@ for (const a of $$<HTMLAnchorElement>('[data-open]')) {
     const d = document.getElementById(a.dataset.open!) as HTMLDialogElement | null;
     if (!d) return;
     e.preventDefault();
+    const template = d.querySelector('template');
+    if (template) template.replaceWith(template.content);
     d.showModal();
     window.dispatchEvent(new Event('dialogopen'));
   });

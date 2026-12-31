@@ -37,10 +37,12 @@ export function start(canvas: HTMLCanvasElement) {
   const u = (k: string) => gl.getUniformLocation(p, k);
 
   const resolution = u('uRes'), time = u('uTime'), position = u('uScroll'), pointer = u('uMouse');
+  const touch = matchMedia('(pointer: coarse)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let range = 1;
   const resize = () => {
     // The mesh has no sharp edges; cap its longest side at 960 pixels.
-    const scale = Math.min(.75, 960 / Math.max(innerWidth, innerHeight));
+    const scale = Math.min(touch.matches ? .5 : .75, 960 / Math.max(innerWidth, innerHeight));
     canvas.width = Math.round(innerWidth * scale); canvas.height = Math.round(innerHeight * scale);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(resolution, canvas.width, canvas.height);
@@ -53,12 +55,20 @@ export function start(canvas: HTMLCanvasElement) {
   let scroll = 0;
   const t0 = performance.now();
   let last = 0;
+  let previousY = scrollY;
   const frame = (now: number) => {
     requestAnimationFrame(frame);
-    if (document.hidden || now - last < 32) return;
+    if (document.hidden || reduced.matches || now - last < (touch.matches ? 48 : 32)) return;
+    const elapsed = Math.min(100, now - last);
     last = now;
-    scroll += (scrollY / range - scroll) * .15;
-    mouse.x += (mouse.tx - mouse.x) * .12; mouse.y += (mouse.ty - mouse.y) * .12;
+    const y = scrollY;
+    // Keep the last mesh frame during fast touch scrolls, then ease to the new position.
+    const speed = Math.abs(y - previousY) / elapsed;
+    previousY = y;
+    if (touch.matches && speed > .35) return;
+    scroll += (y / range - scroll) * (1 - Math.exp(-elapsed / 200));
+    const follow = 1 - Math.exp(-elapsed / 260);
+    mouse.x += (mouse.tx - mouse.x) * follow; mouse.y += (mouse.ty - mouse.y) * follow;
     gl.uniform1f(time, (now - t0) / 1000);
     gl.uniform1f(position, scroll);
     gl.uniform2f(pointer, mouse.x, mouse.y);

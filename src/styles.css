@@ -238,6 +238,16 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
     100% { offset-distance: 100%; rotate: y 12deg; }
   }
 }
+@media (prefers-reduced-motion: no-preference) and (pointer: coarse) {
+  .motion .work-window { offset-path: none; animation-name: touch-orbit; }
+  @keyframes touch-orbit {
+    from { transform: rotate(0deg) translateX(min(1cqw, 1.7cqh)) rotate(0deg) rotateY(12deg); }
+    25% { transform: rotate(90deg) translateX(min(1cqw, 1.7cqh)) rotate(-90deg) rotateX(-9deg); }
+    50% { transform: rotate(180deg) translateX(min(1cqw, 1.7cqh)) rotate(-180deg) rotateY(-12deg); }
+    75% { transform: rotate(270deg) translateX(min(1cqw, 1.7cqh)) rotate(-270deg) rotateX(9deg); }
+    to { transform: rotate(360deg) translateX(min(1cqw, 1.7cqh)) rotate(-360deg) rotateY(12deg); }
+  }
+}
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .work-window { transition: transform .5s var(--ease), background-color .2s, color .2s; }
   .profile-work img { transition: filter .35s var(--ease); }

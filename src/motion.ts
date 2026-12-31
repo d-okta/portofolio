@@ -9,6 +9,7 @@ const ease = 'expo.out';
 const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)] as T[];
 
 export function init() {
+  ScrollTrigger.config({ ignoreMobileResize: true });
   // Smooth scroll, disinkronkan ke ScrollTrigger lewat ticker GSAP (tanpa listener scroll manual).
   const lenis = new Lenis({ anchors: { offset: -64 } });
   document.addEventListener('click', (e) => {
@@ -51,8 +52,12 @@ export function init() {
   pageLinks(lenis);
   magnetic();
   if (home) {
-    if ('requestIdleCallback' in window) requestIdleCallback(background, { timeout: 1400 });
-    else requestAnimationFrame(background);
+    const startBackground = () => {
+      if ('requestIdleCallback' in window) requestIdleCallback(background, { timeout: 1400 });
+      else requestAnimationFrame(background);
+    };
+    if (matchMedia('(pointer: coarse)').matches) intro.then(startBackground);
+    else startBackground();
     // Pin spacers change the document positions after the browser follows a deep link.
     const yearLink = $$<HTMLAnchorElement>('.timeline-head a').some(link => link.hash === location.hash);
     if (['#karya', '#perangkat', '#perjalanan', '#di-balik-layar', '#kontak'].includes(location.hash) || yearLink || (location.hash === '#proyek' && !document.querySelector('.is-choreographed'))) {
@@ -215,6 +220,7 @@ function preloader(lenis: Lenis): Promise<void> {
     const events = new AbortController();
     const options = { signal: events.signal };
     const tl = gsap.timeline();
+    if (matchMedia('(pointer: coarse)').matches) tl.timeScale(1.25);
     const finish = () => {
       if (events.signal.aborted) return;
       events.abort();
@@ -341,7 +347,6 @@ function filmSequence(stage: HTMLElement, lenis: Lenis, desktop?: { timeline: gs
   stage.classList.add('in-motion');
   const duration = sets.length * filmBeat;
   const start = desktop?.start ?? 0;
-  if (!desktop) field.style.height = `${100 + sets.length * 32}svh`;
   const tl = desktop ? gsap.timeline() : gsap.timeline({ scrollTrigger: {
     trigger: field, start: 'top 64px', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
   } });
@@ -410,7 +415,6 @@ function filmSequence(stage: HTMLElement, lenis: Lenis, desktop?: { timeline: gs
     ScrollTrigger.removeEventListener('refresh', sync);
     clips.flat().forEach(clip => clip.pause());
     stage.classList.remove('in-motion');
-    if (!desktop) field.style.removeProperty('height');
   };
 }
 
@@ -451,6 +455,25 @@ function posterSequence(stage: HTMLElement) {
   return tl;
 }
 
+// Reserve the sticky area first. Build its timeline near the viewport, or before keyboard navigation.
+function prepareStage(stage: HTMLElement, start: () => () => void) {
+  let context: gsap.Context | undefined;
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) activate();
+  }, { rootMargin: `${Math.round(innerHeight * 1.25)}px 0px` });
+  function disconnect() {
+    observer.disconnect();
+    stage.removeEventListener('focusin', activate, true);
+  }
+  function activate() {
+    disconnect();
+    context ??= gsap.context(start);
+  }
+  observer.observe(stage.parentElement!);
+  stage.addEventListener('focusin', activate, true);
+  return () => { disconnect(); context?.revert(); };
+}
+
 function introSequence(lenis: Lenis) {
   const sequence = document.querySelector<HTMLElement>('.intro-sequence');
   if (!sequence) return;
@@ -481,8 +504,23 @@ function introSequence(lenis: Lenis) {
       .from('.hero-preview', { yPercent: 12, duration: .86, ease: 'power2.out' })
       .from('.hero-preview > :is(a, .hero-film)', { opacity: 0, stagger: .12, ease: 'power2.out' }, 0);
   });
-  compact.add(`${flow} and (min-height: 520px)`, () => filmSequence(filmStage, lenis));
+  compact.add(`${flow} and (min-height: 520px)`, () => {
+    const field = filmStage.parentElement!;
+    field.style.height = `${100 + filmStage.querySelectorAll('.film-set').length * 32}svh`;
+    filmStage.classList.add('in-motion');
+    const dispose = prepareStage(filmStage, () => filmSequence(filmStage, lenis));
+    return () => {
+      dispose();
+      filmStage.classList.remove('in-motion');
+      field.style.removeProperty('height');
+    };
+  });
   compact.add(`${flow} and (min-height: 568px)`, () => {
+    posters.classList.add('is-revealing');
+    const dispose = prepareStage(posters, startPosters);
+    return () => { dispose(); posters.classList.remove('is-revealing'); };
+  });
+  function startPosters() {
     const reveal = posterSequence(posters);
     // On short phones, let the title leave as the wall fills the available height.
     reveal.to(posters.children, { y: () => Math.min(0, innerHeight - 64 - posters.offsetHeight), duration: 1.4 }, 1.7);
@@ -495,11 +533,8 @@ function introSequence(lenis: Lenis) {
       }
     };
     posters.addEventListener('focusin', focus);
-    return () => {
-      posters.classList.remove('is-revealing');
-      posters.removeEventListener('focusin', focus);
-    };
-  });
+    return () => posters.removeEventListener('focusin', focus);
+  }
   gsap.matchMedia().add('(min-width: 901px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)', () => {
     sequence.classList.add('is-choreographed', 'is-stacked');
     const stage = sequence.querySelector<HTMLElement>('.intro-stage')!;

@@ -44,12 +44,15 @@ if (contact && accessKey) {
       contact.reset();
       status.textContent = text('Pesan terkirim. Terima kasih!', 'Message sent. Thank you!');
     } catch {
-      status.textContent = text('Pengiriman belum terkonfirmasi. Coba lagi atau gunakan email di bawah.', 'Delivery unconfirmed. Try again or use the email below.');
+      status.textContent = text('Pengiriman belum terkonfirmasi. Coba lagi atau salin email di footer.', 'Delivery unconfirmed. Try again or copy the email in the footer.');
     } finally {
       fields.disabled = false;
     }
   });
-  contact.hidden = false;
+  for (const link of $$('.contact-note a')) {
+    link.dataset.open = 'contact-dialog';
+    link.setAttribute('aria-haspopup', 'dialog');
+  }
 }
 
 const copyMail = document.querySelector<HTMLButtonElement>('.copy-mail');

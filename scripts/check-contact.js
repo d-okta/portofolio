@@ -12,8 +12,11 @@
   const status = document.querySelector('.copy-status');
   if (!email.href.startsWith(`mailto:${email.textContent}?`)) throw Error('Email link mismatch');
   if (document.querySelectorAll('.contact-links a[href^="https://"]').length !== 3) throw Error('Missing social links');
-  const form = document.querySelector('.contact-form:not([hidden])');
-  if (form) {
+  const form = document.querySelector('.contact-form');
+  if (email.dataset.open) {
+    const dialog = form.closest('dialog');
+    email.click();
+    if (!dialog.open) throw Error('Contact dialog did not open');
     const original = window.fetch;
     const result = form.querySelector('[role=status]');
     const message = form.elements.message;
@@ -30,6 +33,10 @@
       draft[0].value = 'Test';
       draft[1].value = 'test@example.com';
       message.value = 'Test';
+      form.querySelector('[data-close]').click();
+      if (dialog.open) throw Error('Contact dialog did not close');
+      document.querySelector('.contact-title a').click();
+      if (!dialog.open || message.value !== 'Test') throw Error('Draft lost on reopen');
       form.requestSubmit();
       form.requestSubmit();
       await new Promise(resolve => setTimeout(resolve, 0));
@@ -41,6 +48,7 @@
       window.fetch = original;
       draft.forEach((field, i) => field.value = values[i]);
       result.textContent = '';
+      dialog.close();
     }
   }
   if (button.hidden) return;

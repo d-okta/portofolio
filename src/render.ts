@@ -501,9 +501,14 @@ function footer() {
     </div>
     <div class="contact-note">
       <p class="contact-kicker">${t({ id: 'Terbuka untuk freelance', en: 'Available for freelance' })}</p>
-      <h2 class="contact-title" id="contact-title"><span lang="id">Ada proyek?<br>Tulis ke saya.</span><span lang="en">Got a project?<br>Write to me.</span></h2>
+      <h2 class="contact-title" id="contact-title"><a href="mailto:${EMAIL}?subject=${subject}"><span lang="id">Ada proyek?<br>Tulis ke saya.</span><span lang="en">Got a project?<br>Write to me.</span></a></h2>
       <svg class="desk-underline" aria-hidden="true" viewBox="0 0 300 16" fill="none"><path d="M4 12Q104 -3 297 6Q198 4 77 14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-      <form class="contact-form" hidden method="post" action="https://api.web3forms.com/submit" aria-labelledby="contact-title">
+      <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="message-title" data-lenis-prevent>
+      <form class="contact-form" method="post" action="https://api.web3forms.com/submit">
+        <header>
+          <h2 id="message-title" tabindex="-1" autofocus>${t({id:'Tulis ke saya.', en:'Write to me.'})}</h2>
+          <button type="button" data-close>${t({id:'Tutup', en:'Close'})}</button>
+        </header>
         <fieldset>
           <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">
           <label>${t({id:'Nama', en:'Name'})}<input name="name" autocomplete="name" required maxlength="100" pattern=".*\\S.*"></label>
@@ -514,6 +519,7 @@ function footer() {
         </fieldset>
         <p role="status"></p>
       </form>
+      </dialog>
       <a class="contact-mail" href="mailto:${EMAIL}?subject=${subject}">${EMAIL}</a>
       <button type="button" class="copy-mail" hidden>${t({id: 'Salin email', en: 'Copy email'})}</button>
       <p class="copy-status" role="status"></p>

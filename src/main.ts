@@ -266,6 +266,10 @@ for (const a of $$<HTMLAnchorElement>('[data-open]')) {
     e.preventDefault();
     const template = d.querySelector('template');
     if (template) template.replaceWith(template.content);
+    if (d.id === 'contact-dialog') {
+      const note = a.closest('.contact-note')!.getBoundingClientRect();
+      d.style.setProperty('--note-y', `${note.top + note.height / 2 - innerHeight / 2}px`);
+    }
     d.showModal();
     window.dispatchEvent(new Event('dialogopen'));
   });

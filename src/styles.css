@@ -1401,15 +1401,32 @@ html:not(.motion) :is(.timeline, .tl-list li) { scroll-margin-top: 80px; }
 .contact-title a:hover { color: var(--accent); }
 .contact-dialog { width: min(32rem, 100% - 2rem); max-width: none; max-height: calc(100dvh - 2rem); padding: 0; border: 0; background: var(--bg); color: var(--ink); overscroll-behavior: contain; }
 .contact-dialog::backdrop { background: rgb(14 14 14 / .58); }
+.contact-form h2 svg { display: block; width: 100%; color: var(--accent); }
 html:has(.contact-dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .contact-dialog, .contact-dialog::backdrop { transition: opacity .24s, transform .36s var(--ease), display .36s allow-discrete, overlay .36s allow-discrete; }
-  .contact-dialog:not([open]), .contact-dialog:not([open])::backdrop { opacity: 0; }
-  .contact-dialog:not([open]) { transform: translateY(1.5rem) scale(.97); }
-  @starting-style {
-    .contact-dialog[open], .contact-dialog[open]::backdrop { opacity: 0; }
-    .contact-dialog[open] { transform: translateY(1.5rem) scale(.97); }
+  .contact-dialog, .contact-dialog::backdrop {
+    transition: opacity .32s, display .42s allow-discrete, overlay .42s allow-discrete,
+      transform .42s cubic-bezier(.55,0,.28,1), clip-path .42s cubic-bezier(.55,0,.28,1);
   }
+  .contact-dialog {
+    --fold: perspective(950px) translateY(var(--note-y, 0px)) rotate(-7deg) rotateX(54deg) scale(.74);
+    position: fixed; inset: 0; clip-path: inset(0);
+  }
+  .contact-dialog:not([open])::backdrop { opacity: 0; }
+  .contact-dialog:not([open]) { transform: var(--fold); clip-path: inset(50% 0); }
+  .contact-dialog[open] { transition: transform .68s cubic-bezier(.18,.85,.23,1.12), clip-path .52s var(--ease); }
+  @starting-style {
+    .contact-dialog[open]::backdrop { opacity: 0; }
+    .contact-dialog[open] { transform: var(--fold); clip-path: inset(50% 0); }
+  }
+  .contact-dialog[open] h2 path { stroke-dasharray: 1; animation: sign-note .52s .32s ease-out backwards; }
+  .contact-dialog[open] fieldset > :is(label, p, button) { animation: reveal-field .38s var(--ease) var(--delay, .19s) backwards; }
+  .contact-form label:nth-of-type(2) { --delay: .25s; }
+  .contact-form label:nth-of-type(3) { --delay: .31s; }
+  .contact-form fieldset p { --delay: .37s; }
+  .contact-form button[type=submit] { --delay: .43s; }
+  @keyframes sign-note { from { stroke-dashoffset: 1; } }
+  @keyframes reveal-field { from { opacity: 0; translate: 0 1.2rem; } }
 }
 .contact-form { padding: clamp(1rem, 5vw, 2rem); }
 .contact-form header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }

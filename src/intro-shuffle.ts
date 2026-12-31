@@ -75,7 +75,12 @@ export function introShuffle(deck: HTMLElement, layers: HTMLElement[], faces: HT
         slide = -Math.max(travel * .5, travel - rightRoom);
         motion.to(covers, { x: travel + slide, duration: draw }, 0);
       }
-      motion.set(card, { zIndex: 1 }, draw);
+      // A slow frame can skip the separated pose in either direction.
+      const timeline = motion;
+      timeline.set(card, { zIndex: 1 }, draw).addPause(draw, () => {
+        if (timeline.reversed()) timeline.time(draw - .001, true);
+        requestAnimationFrame(() => { if (motion === timeline) timeline.resume(); });
+      });
     }
     // Tall decks tilt the nested face; short decks tilt the card itself.
     const rotation = card === faces[next] ? 0 : -Number(gsap.getProperty(faces[next], 'rotation'));

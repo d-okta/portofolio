@@ -1,5 +1,12 @@
 // Run at #kontak. Stub clipboard access so the check preserves the user's clipboard.
 (async () => {
+  const wave = document.querySelector('.desk-wave');
+  if (wave.classList.contains('in-view') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const positions = () => [...wave.children].map(path => getComputedStyle(path).translate);
+    const before = positions();
+    await new Promise(resolve => setTimeout(resolve, 400));
+    if (positions().some((x, i) => x === before[i])) throw Error('Footer wave stopped while idle');
+  }
   const email = document.querySelector('.contact-mail');
   const button = document.querySelector('.copy-mail');
   const status = document.querySelector('.copy-status');

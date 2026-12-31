@@ -5,6 +5,11 @@ const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document
 const root = document.documentElement;
 const motion = root.classList.contains('motion');
 
+const wave = document.querySelector('.desk-wave');
+if (wave) new IntersectionObserver(([entry]) => {
+  wave.classList.toggle('in-view', entry.isIntersecting);
+}).observe(wave);
+
 const copyMail = document.querySelector<HTMLButtonElement>('.copy-mail');
 if (copyMail && navigator.clipboard?.writeText) {
   const mail = document.querySelector<HTMLAnchorElement>('.contact-mail')!;

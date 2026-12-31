@@ -18,9 +18,11 @@ void main(){
     vec2 w = vec2(fbm(q + t * .04), fbm(q + 4.3 - t * .03));
     float f = fbm(q + 2. * w + (m - uv) * .25);
     c = mix(bg, mix(lilac, cobalt, s), smoothstep(.45, .85, f) * .55);
-    c = mix(c, vec3(1.), smoothstep(.6, .2, f) * .35);
+    c = mix(c, vec3(1.), (1. - smoothstep(.2, .6, f)) * .35);
 
-  o = vec4(c, 1.);
+  // Static sub-level dither softens bands in the nearly white gradient.
+  float d = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584))));
+  o = vec4(c + (d - .5) / 255., 1.);
 }`;
 
 export function start(canvas: HTMLCanvasElement) {
@@ -40,25 +42,29 @@ export function start(canvas: HTMLCanvasElement) {
   const touch = matchMedia('(pointer: coarse)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let range = 1;
-  const resize = () => {
+  canvas.width = 0;
+  new ResizeObserver(([{ contentRect: { width, height } }]) => {
+    if (!width || !height) return;
     // The mesh has no sharp edges; cap its longest side at 960 pixels.
-    const scale = Math.min(touch.matches ? .5 : .75, 960 / Math.max(innerWidth, innerHeight));
-    canvas.width = Math.round(innerWidth * scale); canvas.height = Math.round(innerHeight * scale);
+    const scale = Math.min(touch.matches ? .5 : .75, 960 / Math.max(width, height));
+    canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(resolution, canvas.width, canvas.height);
-  };
-  resize(); addEventListener('resize', resize);
+    // Resizing clears the buffer even while fast scrolling suspends the animation.
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }).observe(canvas);
   new ResizeObserver(() => { range = Math.max(1, document.documentElement.scrollHeight - innerHeight); }).observe(document.body);
 
   const mouse = { x: .5, y: .5, tx: .5, ty: .5 };
   addEventListener('pointermove', (e) => { mouse.tx = e.clientX / innerWidth; mouse.ty = 1 - e.clientY / innerHeight; }, { passive: true });
   let scroll = 0;
+  gl.uniform2f(pointer, mouse.x, mouse.y);
   const t0 = performance.now();
   let last = 0;
   let previousY = scrollY;
   const frame = (now: number) => {
     requestAnimationFrame(frame);
-    if (document.hidden || reduced.matches || now - last < (touch.matches ? 48 : 32)) return;
+    if (!canvas.width || document.hidden || reduced.matches || now - last < (touch.matches ? 48 : 32)) return;
     const elapsed = Math.min(100, now - last);
     last = now;
     const y = scrollY;

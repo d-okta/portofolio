@@ -265,7 +265,8 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
   .profile-scene { flex-basis: 18rem; max-height: 73vw; }
   .profile-portrait { width: min(80cqh, 54%); }
   .profile-scene .portrait-orbit { mask-image: none; }
-  .profile-copy { position: static; padding: 1.3rem var(--pad); align-items: center; gap: 1.5rem; border-top: 1px solid var(--line); }
+  .profile-portrait { mask-image: linear-gradient(black 78%, rgb(0 0 0 / .85) 85%, transparent); }
+  .profile-copy { position: static; padding: 1.3rem var(--pad); align-items: center; gap: 1.5rem; }
   .profile-bio { width: auto; }
   .profile-actions { flex: none; }
   .profile-works {
@@ -278,7 +279,7 @@ html:not(.motion) .hero { scroll-margin-top: 64px; }
   .profile-title { display: block; text-align: center; font-size: min(16vw, 8.3svh); }
   .profile-scene { flex-basis: 12rem; max-height: 95vw; }
   .profile-portrait { width: min(80cqh, 70%); }
-  .profile-scene .portrait-orbit { width: 119%; max-width: none; left: -9.5%; }
+  .profile-scene .portrait-orbit { width: 106%; max-width: none; left: -3%; }
   .profile-copy { flex-direction: column; text-align: center; gap: 1rem; padding: 1rem var(--pad) 1.4rem; }
   .profile-bio { text-wrap: balance; line-height: 1.35; }
   .profile .hero-status { margin-bottom: .75rem; }

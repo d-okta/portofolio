@@ -13,6 +13,15 @@
       await new Promise(requestAnimationFrame);
     }
   };
+  const mesh = document.querySelector('canvas.bg');
+  if (mesh) {
+    const observer = new MutationObserver(() => {});
+    observer.observe(mesh, { attributes: true, attributeFilter: ['width', 'height'] });
+    window.dispatchEvent(new Event('resize'));
+    const cleared = observer.takeRecords().length;
+    observer.disconnect();
+    if (cleared) throw Error('Resize without a size change cleared the mesh');
+  }
   const deck = document.querySelector('.hero-preview');
   const cards = [...deck.querySelectorAll(':scope > :is(a, .hero-film)')];
   const boxes = () => cards.map(card => card.getBoundingClientRect());

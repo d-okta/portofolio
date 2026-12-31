@@ -13,6 +13,21 @@
       await new Promise(requestAnimationFrame);
     }
   };
+  const deck = document.querySelector('.hero-preview');
+  const cards = [...deck.querySelectorAll(':scope > :is(a, .hero-film)')];
+  const boxes = () => cards.map(card => card.getBoundingClientRect());
+  const stacked = boxes();
+  if (cards.length !== 4 || Math.max(...stacked.map(r => r.left)) >= Math.min(...stacked.map(r => r.right)) ||
+      Math.max(...stacked.map(r => r.top)) >= Math.min(...stacked.map(r => r.bottom))) throw Error('Cards must start stacked');
+  document.querySelector('.profile [href="#proyek"]').click();
+  await waitFor(() => Math.abs(document.querySelector('.hero').getBoundingClientRect().top - 64) < 1);
+  const [a,b,c,d] = boxes();
+  if (a.right >= b.left || c.right >= d.left || Math.max(a.bottom,b.bottom) >= Math.min(c.top,d.top)) throw Error('Cards did not open into two rows');
+  for (const card of cards) {
+    const r = card.getBoundingClientRect();
+    const link = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('a');
+    if (!link || !card.contains(link)) throw Error('Unreachable discipline');
+  }
   if (stage.querySelectorAll('video').length !== 14) throw Error('Missing clips');
   for (const [i, group] of groups.entries()) {
     scrollTo(0, top + span * (i + .55) / groups.length);

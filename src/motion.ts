@@ -500,9 +500,27 @@ function introSequence(lenis: Lenis) {
       y: 24, opacity: 0, stagger: i => i % 2 * .15,
       scrollTrigger: { trigger: '.manifesto-text', start: 'top 95%', end: 'center 60%', scrub: true },
     });
+  });
+  compact.add(`${flow} and (min-width: 901px)`, () => {
     gsap.timeline({ scrollTrigger: { trigger: '.hero-preview', start: 'top bottom', end: 'center 80%', scrub: true } })
       .from('.hero-preview', { yPercent: 12, duration: .86, ease: 'power2.out' })
       .from('.hero-preview > :is(a, .hero-film)', { opacity: 0, stagger: .12, ease: 'power2.out' }, 0);
+  });
+  compact.add('(max-width: 900px) and (min-height: 520px) and (prefers-reduced-motion: no-preference)', () => {
+    const deck = sequence.querySelector<HTMLElement>('.hero-preview')!;
+    const cards = deck.querySelectorAll(':scope > :is(a, .hero-film)');
+    const fan = gsap.from(cards, {
+      xPercent: i => i % 2 ? -53 : 53, yPercent: i => i < 2 ? 54 : -54,
+      rotation: i => [8, -5, 3, -7][i], scale: .96, stagger: .045, ease: 'sine.inOut',
+      scrollTrigger: {
+        trigger: deck, scrub: true,
+        start: () => `top ${Math.max(deck.offsetTop + 230, innerHeight * .95 - deck.offsetHeight / 2)}px`,
+        end: () => `top ${Math.max(deck.offsetTop + 88, innerHeight * .44)}px`,
+      },
+    });
+    const reveal = () => fan.progress(1);
+    deck.addEventListener('focusin', reveal);
+    return () => deck.removeEventListener('focusin', reveal);
   });
   compact.add(`${flow} and (min-height: 520px)`, () => {
     const field = filmStage.parentElement!;

@@ -1397,6 +1397,16 @@ html:not(.motion) :is(.timeline, .tl-list li) { scroll-margin-top: 80px; }
 .contact-title { font-size: clamp(2.5rem, 5vw, 5rem); line-height: 1; letter-spacing: -.045em; font-weight: 600; margin-top: 1.25rem; }
 .desk-underline { display: block; width: 62%; margin: 0 auto 1.4rem; color: var(--accent); }
 .contact-mail { display: block; width: fit-content; max-width: 100%; margin: auto; font-size: clamp(1rem, 1.6vw, 1.45rem); font-weight: 500; text-underline-offset: .22em; overflow-wrap: anywhere; min-height: 44px; }
+.contact-note:has(.contact-form:not([hidden])) { rotate: none; }
+.contact-form { margin: 0 auto 1.25rem; max-width: 29rem; padding-inline: 4%; }
+.contact-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: .875rem; }
+.contact-form label { text-align: left; font-size: 1rem; font-weight: 500; }
+.contact-form :is(input:not([hidden]), textarea) { display: block; width: 100%; min-height: 44px; padding: .6rem; border: 1px solid var(--muted); border-radius: 0; background: white; color: var(--ink); font: 400 1rem/1.4 'General Sans', sans-serif; resize: vertical; }
+.contact-form p { font-size: .875rem; }
+.contact-form [role=status]:not(:empty) { margin-top: .75rem; font-weight: 500; }
+.contact-form button { justify-self: center; cursor: pointer; }
+.contact-form button:disabled { cursor: wait; }
+.contact-form:not([hidden]) + .contact-mail { font-size: clamp(.875rem, 4vw, 1rem); }
 .contact-mail:hover { color: var(--accent); }
 .copy-mail { min-height: 44px; padding: .5rem 1.45rem; border: 1px solid var(--accent); background: var(--accent); color: white; border-radius: 999px; font-size: .95rem; cursor: pointer; transition: color .25s, background .25s; }
 .copy-mail:hover { background: transparent; color: var(--accent); }

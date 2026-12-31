@@ -10,6 +10,45 @@ if (wave) new IntersectionObserver(([entry]) => {
   wave.classList.toggle('in-view', entry.isIntersecting);
 }).observe(wave);
 
+const contact = document.querySelector<HTMLFormElement>('.contact-form');
+const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+if (contact && accessKey) {
+  const fields = contact.querySelector('fieldset')!;
+  const message = contact.querySelector('textarea')!;
+  const status = contact.querySelector('[role="status"]')!;
+  const text = (id: string, en: string) => root.lang === 'en' ? en : id;
+  contact.addEventListener('input', () => {
+    message.setCustomValidity('');
+    status.textContent = '';
+  });
+  contact.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (fields.disabled) return;
+    if (!message.value.trim()) {
+      message.setCustomValidity(text('Tulis pesanmu dulu.', 'Enter a message.'));
+      message.reportValidity();
+      return;
+    }
+    const data = new FormData(contact);
+    if (data.has('botcheck')) return;
+    data.set('access_key', accessKey);
+    data.set('subject', 'Pesan dari portofolio Diandra');
+    fields.disabled = true;
+    status.textContent = text('Mengirim pesan…', 'Sending message…');
+    try {
+      const response = await fetch(contact.action, { method: 'POST', body: data, signal: AbortSignal.timeout(20000) });
+      if (!response.ok || (await response.json()).success !== true) throw Error('Submission failed');
+      contact.reset();
+      status.textContent = text('Pesan terkirim. Terima kasih!', 'Message sent. Thank you!');
+    } catch {
+      status.textContent = text('Pengiriman belum terkonfirmasi. Coba lagi atau gunakan email di bawah.', 'Delivery unconfirmed. Try again or use the email below.');
+    } finally {
+      fields.disabled = false;
+    }
+  });
+  contact.hidden = false;
+}
+
 const copyMail = document.querySelector<HTMLButtonElement>('.copy-mail');
 if (copyMail && navigator.clipboard?.writeText) {
   const mail = document.querySelector<HTMLAnchorElement>('.contact-mail')!;

@@ -12,6 +12,36 @@
   const status = document.querySelector('.copy-status');
   if (!email.href.startsWith(`mailto:${email.textContent}?`)) throw Error('Email link mismatch');
   if (document.querySelectorAll('.contact-links a[href^="https://"]').length !== 3) throw Error('Missing social links');
+  const form = document.querySelector('.contact-form:not([hidden])');
+  if (form) {
+    const original = window.fetch;
+    const result = form.querySelector('[role=status]');
+    const message = form.elements.message;
+    const draft = [form.elements.namedItem('name'), form.elements.email, message];
+    const values = draft.map(field => field.value);
+    let calls = 0;
+    try {
+      window.fetch = async (url, { body }) => {
+        calls++;
+        if (url !== 'https://api.web3forms.com/submit' || !body.get('access_key') || body.get('message') !== 'Test') throw Error('Invalid payload');
+        return { ok: true, json: async () => ({ success: calls === 2 }) };
+      };
+      draft[0].value = 'Test';
+      draft[1].value = 'test@example.com';
+      message.value = 'Test';
+      form.requestSubmit();
+      form.requestSubmit();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (calls !== 1 || !result.textContent || !message.value) throw Error('Failed submission lost the draft or submitted twice');
+      form.requestSubmit();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (calls !== 2 || !result.textContent || message.value) throw Error('Successful submission did not reset');
+    } finally {
+      window.fetch = original;
+      draft.forEach((field, i) => field.value = values[i]);
+      result.textContent = '';
+    }
+  }
   if (button.hidden) return;
   const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
   let copied;

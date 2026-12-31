@@ -36,7 +36,10 @@ if (contact && accessKey) {
     fields.disabled = true;
     status.textContent = text('Mengirim pesan…', 'Sending message…');
     try {
-      const response = await fetch(contact.action, { method: 'POST', body: data, signal: AbortSignal.timeout(20000) });
+      const response = await fetch(contact.action, {
+        method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(data)), signal: AbortSignal.timeout(20000),
+      });
       if (!response.ok || (await response.json()).success !== true) throw Error('Submission failed');
       contact.reset();
       status.textContent = text('Pesan terkirim. Terima kasih!', 'Message sent. Thank you!');

@@ -23,7 +23,8 @@
     try {
       window.fetch = async (url, { body }) => {
         calls++;
-        if (url !== 'https://api.web3forms.com/submit' || !body.get('access_key') || body.get('message') !== 'Test') throw Error('Invalid payload');
+        const data = JSON.parse(body);
+        if (url !== 'https://api.web3forms.com/submit' || !data.access_key || data.message !== 'Test') throw Error('Invalid payload');
         return { ok: true, json: async () => ({ success: calls === 2 }) };
       };
       draft[0].value = 'Test';

@@ -489,7 +489,11 @@ function header(current: string) {
 function footer() {
   const subject = encodeURIComponent('Proyek freelance');
   return `<footer class="contact" id="kontak" aria-labelledby="contact-title">
-  <svg class="desk-wave" aria-hidden="true" viewBox="0 0 1200 60" preserveAspectRatio="none"><path fill="currentColor" d="M0 34Q150 -16 360 24T790 26T1200 22V60H0Z"/></svg>
+  <svg class="desk-wave" aria-hidden="true" viewBox="0 0 1200 100" preserveAspectRatio="none" fill="currentColor">
+    <path opacity=".18" d="M-300 40Q-150 -25 0 40T300 40T600 40T900 40T1200 40T1500 40V102H-300Z"/>
+    <path opacity=".36" d="M-300 50C-120 50 -90 12 90 12S330 84 510 84S750 12 930 12S1170 84 1350 84H1500V102H-300Z"/>
+    <path d="M-300 60Q-100 0 100 60T500 60T900 60T1300 60T1700 60V102H-300Z"/>
+  </svg>
   <div class="desk">
     <div class="desk-photos" aria-hidden="true">
       <img src="/img/behind/boom-small.webp" alt="" width="800" height="533" loading="lazy">
